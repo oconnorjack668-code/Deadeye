@@ -483,6 +483,14 @@ Report: [qa 2026-11-16](qa/2026-11-16-qa.md) B3 · for support-triage to check b
 - Founder checklist: pending.
 - Result:
 
+## C5 · Self-counting team assignment · idea
+- Hypothesis: a coach who can set "make 100 shots by Sunday" and see who reached it (the tracker counts, not the player) posts weekly; players with a set target log a first session sooner. Named in the 22 Oct pricing handoff as the first paid coach feature; a stronger week 2 for any shooting-focused club trial.
+- Change: a target type on a team assignment (shots tracked or made by the due date); done when the player's own tracked sessions reach it. Coach sees done / not yet per player and the team total, as today. No new data to the coach beyond done and the team total. Full text and safety conditions: `docs/agent-os/clubs/2026-11-16-clubs.md` (C5 box).
+- Signal: assignments posted per coach per week; players on a team logging a first session within 7 days.
+- Safety: idea PASS WITH CONDITIONS (safety-reviewer, 16 Nov): teammates already see weekly shots on the team page, so C5 adds no target progress there; no overdue nudge or list of who has not finished to anyone but the coach; team total to players only at 3 or more; capped target, no streak or badge tied to it; store only done and the team total, with RLS, export and deletion. Review the branch when built.
+- Founder checklist: pending.
+- Result:
+
 ## D1 · "Watch it back" on the tracker review · review (exp/D1-watch-it-back)
 - Hypothesis: since #118 an uploaded clip is checked frame by frame without playing (`clipDecoder.ts`), which is quicker and more accurate, but the player never sees the tracking. The founder (20 Nov): a player "can't see the video tracking the makes and misses and it can't see if the tracker is making a mistake because it's not watching playback". Review today has a per-shot replay (`ShotReplay`), Make/Miss toggles, Unclear buttons, and "Add make / Add miss" with no time; shots the tracker never saw can only be found by watching the clip somewhere else.
 - Change: a "Watch it back" player on the review step (`src/components/video/ShotTracker.tsx`) that plays the whole clip with the same MAKE/MISS and count drawn from the run's `OverlayTimeline` (`overlayTimeline.ts`, `overlayArt.ts`, as `TrackerVideoExport` does). Tap pauses; paused on a called shot, one tap flips it; paused elsewhere, "Add a make here" / "Add a miss here" adds a shot at that time (so it can be replayed and charted). Decode mode stays as it is. Mockup first: `docs/agent-os/design/` (designer, 2026-11-20); founder approves before build.
@@ -545,3 +553,14 @@ The polish round replaced the first review mockups for D2 to D7 and D1: build fr
 - Built 2026-11-23 with the landing polish: openings, slogans (`src/lib/slogans.ts`), page loader. Not in this branch: the tracker decode screen (its file, `ShotTracker.tsx`, belongs to another builder; `DecodeProgress` still to build).
 - Change: openings A, B2 and C rotating per cold open (0.8 s minimum, tap to skip, never on page changes, reduced-motion still); a new slogan each visit from the founder's picks (`marketing/2026-11-22-slogans.md`); page loader pill after 400 ms; tracker decode screen with tips rotating three times then holding. Spec: `design/2026-11-22-loading.md`.
 - Build: the tracker decode screen is built with D1 on `exp/D1-watch-it-back` (both live in `ShotTracker.tsx`); status review. Openings, slogans and the page loader are separate.
+
+## G1 · "Beat my number" share card after a session · idea
+
+Report: [2026-11-30 outreach](outreach/2026-11-30-outreach.md)
+
+- Hypothesis: a player who has logged a session has the best reason to pass Deadeye on, and a friend who gets a number to beat has a reason to log one. Word of mouth already brings sign-ups (35 all-time answered "A friend or teammate", 0 first sessions) but nothing hands the friend a first task.
+- Change: after a saved session, a share card ("made 7 in one minute, beat it") the player sends in their own chat; link is the plain address, no code, no name or photo by default, no reward, no count of invites. Designer makes the card (D7 share cards are the base).
+- Signal: first sessions from "A friend or teammate" sign-ups. Hint only under 30.
+- Safety: needed before build (reaches under-18s; player passes it on themselves, nothing sent for them).
+- Founder checklist: <from release-checker>
+- Result:
