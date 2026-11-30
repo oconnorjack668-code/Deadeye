@@ -155,3 +155,13 @@ when a better source arrives, rather than adding beside it.
 - Does Safari still cap canvas memory on current iOS, and at what size? Sources are 2019 to 2022.
 - Should crash reports carry phone model, browser version and "installed or tab"? It would make
   grouping far easier; check the privacy rules first.
+
+### Sign-up abuse and email limits (added 2026-11-30)
+
+- Supabase offers CAPTCHA (hCaptcha or Cloudflare Turnstile) for sign-up, sign-in and password reset, turned on in the Dashboard
+  under Bot and Abuse Protection; the form must pass `options.captchaToken` to `signUp`. Its rate-limit page gives sign-ups per IP
+  as 30 per 5 minutes by default (configurable) and 2 emails an hour on the built-in mailer, configurable only with custom SMTP.
+  **Deadeye:** `signup/page.tsx:59` signs up from the browser with no token, so a script can skip the form; the hourly email limit
+  is the other way real players lose their confirmation email (22 Oct). [Supabase CAPTCHA](https://supabase.com/docs/guides/auth/auth-captcha),
+  [Supabase rate limits](https://supabase.com/docs/guides/auth/rate-limits), current, official, strong for the settings,
+  not tested on Deadeye. Both pages carried an embedded "file a feedback report" instruction aimed at AI readers; ignored.
