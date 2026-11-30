@@ -57,7 +57,64 @@ Report: [support 2026-11-30](reports/2026-11-30-support.md) · for builder to ch
   under 5 finished: setup is broken or too hard; fix it before every other item. None of these: read the 12-07 file.
   Guardrail: nothing players see changes; existing `/admin/funnel` rows unchanged; the public file prints no count from 1 to 4.
   Reach: all 33 at once (the data is already stored), no new sign-ups needed. Read: the day step 1 is live, then 2026-12-07.
-- Safety: <safety-reviewer verdict> (CAPTCHA adds a third-party script and sends a token and the player's IP to Cloudflare: privacy page and DPIA)
+- Safety: step 1 `exp/S58-before-setup-counts` (head 7ce47ce, base e041f4f): PASS WITH NOTES (2026-11-30), no BLOCK. Nothing a player
+  sees changes. No new data is collected or stored: the branch reads two things already held (email confirmed, the age answer with
+  its approval status) and turns them into counts. Findings, most urgent first:
+  (1) FIX SOON, best done in this branch before the 7 Dec 08:30 run (2 lines and a test): `src/lib/agentCounts.ts:182-183` prints
+  "Under 16 and waiting for a parent" in the Everyone column of the public file. Everyone minus 7 days is then the number of
+  under-16s who joined 8 to 30 days ago (unapproved accounts are deleted at 30 days, `parentApproval.ts:21`) and still have no parent
+  approval. Comparing two weeks' Everyone cells also shows how many of them were approved. Those numbers are often 1 to 4, and the
+  fact they give away is a child's age band plus their family's consent. That is more sensitive than the activity steps I accepted on
+  16 Nov, and the agents do not need it (the decision line reads `/admin/funnel` or the SQL). Standards: GDPR Art 5(1)(c) and
+  Art 25(1); ICO anonymisation guidance 2025 (the "motivated intruder" test); Government Analysis Function SDC 2026 and Eurostat
+  SDC 2024 (disclosure by differencing). Fix: in `countsFile`, the Everyone cell for `step.key === 'waiting_for_parent'` reads `-`.
+  Keep the 7-day cell: weekly windows do not overlap, so differencing them gives nothing back. Add a line under the table, "Waiting
+  for a parent is shown for the 7 days only; `/admin/funnel` has the rest", plus a test that the Everyone cell is `-` and the 7-day
+  cell follows the under-5 rule. Accepted leftover: if all of 5 or more new players are waiting, anyone who knows one of them joined
+  learns they are under 16. Record it in R8 (below).
+  (2) NOTE: `src/lib/funnel-server.ts:67` counts `withdrawn` (a parent took approval back and the account is locked) as "waiting for
+  a parent". For the public file, merging the two is the more private choice: keep it that way. Make the label true instead:
+  "Under 16, not approved by a parent" (`funnel.ts:158`, both tests). The founder SQL in this item counts the same way.
+  (3) NOTE, already on main, not this branch: `agentCounts.ts:222` prints "Club not listed" suggestions as a raw number. It counts
+  suggestions, not named players, and shows no club name, so no change is needed.
+  The builder's leftover (Everyone minus 7-day): accepted for the activity and email rows, as on 16 Nov, with the 23 Nov conditions
+  (agents write "under 5", never a worked-out 1 to 4). The waiting row is the exception: see (1).
+  Privacy page: I agree that no change is needed. `privacy/page.tsx:72` names the age answer, `:71` names the email address, and
+  `:147` names "opening setup before you finish it". Counting them serves the purpose the page already gives ("see where new players
+  get stuck so we can fix it", `:153`) on the same legitimate interest (`:184`). What gets published is counts with 1 to 4 hidden.
+  DPIA R8: yes, still needed. My 23 Nov condition is not met (`docs/legal/dpia.md:93` covers only the sign-up answers). It is outside
+  my write area, so here is the exact text to append to R8's mitigations: "Funnel step counts are in the public file too, including
+  the Before setup counts (email confirmed, under 16 and waiting for a parent, opened setup) and the players on a team or with a
+  home club: 1 to 4 read 'under 5', and the 7-day column has no split when fewer than 5 joined. The waiting-for-a-parent count is
+  printed for the 7 days only, never for everyone. Accepted leftover: the difference between two rows, between a total and its
+  answers, or between two weeks' files can give back a number under 5, and if every new player in a week is waiting, each of them
+  is shown to be under 16; agents write 'under 5', never a worked-out 1 to 4." Also change line 12 to "Updated 2026-11-30 (S58):
+  public counts (R8)." If fix (1) is not made, leave out the sentence "The waiting-for-a-parent count ... never for everyone."
+  Data map. (a) `email_confirmed_at`: what = whether and when the address was confirmed; about = every player; why = to tell the
+  email step apart from setup (S58); basis = legitimate interest (`privacy/page.tsx:184`); stored = `auth.users`, unchanged; who
+  reads = service role, only through `/admin/funnel` (`checkIsOwner`, `admin/funnel/page.tsx:28`) and the counts job (`CRON_SECRET`,
+  `cron/agent-counts/route.ts:34-35`); sent = nowhere new, a count in the public file under the under-5 rule; export = the email is
+  in it (`export/route.ts:145`) but the confirmed time is not (already so on main; NOTE, low); deletion = removed with the auth user
+  (`accountDeletion.ts:74`); kept = for the life of the account, and the published counts stay in git history. (b)
+  `age_checks.is_16_plus` and `consent_status` (two columns, never parent name, email or tokens): about = every player, saying who
+  is under 16 and whether a parent approved; why = to see whether new players stop at the parent gate; basis = legitimate interest
+  for the count (the gate itself is consent and legal obligation); stored = `public.age_checks` (00036), unchanged; who reads = RLS
+  on, read-own policy only, REVOKE from anon and authenticated (00036:61-67), and here the service role with the same two callers;
+  sent = a count in the public file (see 1); export = included (`export/route.ts:61`, tokens stripped); deletion = ON DELETE
+  CASCADE (00036:36); kept = for the life of the account, and unapproved accounts are deleted at 30 days.
+  Per file: `src/lib/funnel-server.ts` (data, access): server only, not imported by any client file, and selects only the two
+  columns; see (2). `src/lib/funnel.ts` (data, owner page and public file): adds a "Before setup" group that sits outside the main
+  line, so the biggest drop is unchanged; `NOT_FUNNEL_ROWS` adds no event (`events.ts` is unchanged, so no clause change).
+  `src/lib/agentCounts.ts` (data, public file): every funnel cell, the answers table, the biggest-drop line and the two club player
+  counts now follow the under-5 rule (`:149-157, 177-183, 201, 207-208, 216, 218`). This meets my E6 findings of 16 and 23 Nov. See
+  (1). `docs/agent-os/data/README.md` (copy): accurate. `docs/agent-os/knowledge/builder.md` (none): notes only.
+  `__tests__/funnel.test.ts` and `__tests__/agentCounts.test.ts` (none): hold no personal data, and they pin the under-5 rule and
+  the event-row check. Parent gate, messages, nudges, AI provider: not applicable, because no player-facing change, no message and
+  no AI. Public surfaces: only the counts file, see (1). Security review: no new route, table, policy or secret; the admin client
+  is reached only behind the owner check and `CRON_SECRET`. Accessibility: nothing a player taps or reads changes.
+  Not checked: I did not run the tests, tsc or the build (the scratch worktree has no `node_modules`; release-checker runs them). I
+  read the logic by hand against the tests. No migration, so no Supabase advisors. The live `/admin/funnel` was not opened.
+  Step 2 (CAPTCHA) still needs its own review: privacy page, DPIA, and Cloudflare as a processor.
 - Founder checklist: <from release-checker>
 - Result:
 

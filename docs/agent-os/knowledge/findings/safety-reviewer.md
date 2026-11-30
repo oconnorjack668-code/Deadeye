@@ -1,4 +1,4 @@
-Skills: all 5 loaded (2026-11-30 drafts review)
+Skills: all 5 loaded (2026-11-30 S58 step 1 review)
 
 # Safety reviewer findings
 
@@ -295,6 +295,22 @@ when a better source arrives, rather than adding beside it.
   stay on `/admin/funnel`, which only the owner can open.
   [Revenue SDC protocol](https://revenue.ie/en/corporate/documents/statistics/about/statistical-disclosure-control.pdf), 2019, regulator (Irish public body);
   [ICO anonymisation guidance summary](https://www.rpclegal.com/snapshots/data-protection/summer-2025/ico-publishes-new-guidance-on-anonymisation-and-pseudonymisation/), 2025, practitioner (of benchmark).
+
+- Disclosure by differencing: the UK Government Analysis Function's
+  introduction to statistical disclosure control (Aug 2026) warns that
+  "disclosure by differencing one table from another can occur" when tables
+  overlap, and says to keep the same breakdowns at every level; Eurostat's
+  2024 SDC guidelines for census and demographic tables treat differencing as a
+  core risk. Hiding cells of 1 to 4 does not stop it: a total minus an
+  overlapping subtotal, or this week's total minus last week's, can still
+  give one back. Neither does it stop group (attribute) disclosure, where
+  everyone in a cell shares the trait.
+  **For Deadeye:** in the public counts file, an all-time column next to a
+  7-day column is a differencing pair. Accept that for activity steps (low
+  harm), but print age or parent-approval counts for non-overlapping weekly
+  windows only, and record the leftover in DPIA R8 (S58, 2026-11-30).
+  [Government Analysis Function, An introduction to SDC](https://analysisfunction.civilservice.gov.uk/policy-store/an-introduction-to-sdc/), 2026, benchmark (UK official statistics);
+  [Eurostat, SDC guidelines for census and demographics data](https://ec.europa.eu/eurostat/web/products-manuals-and-guidelines/w/ks-01-24-014), 2024, benchmark.
 
 ## Open questions
 
