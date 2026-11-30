@@ -3,11 +3,11 @@
     {
       "ask": "Ask the activation analyst why players who finish setup never log a session, using this week's funnel.",
       "id": "activation-analyst",
-      "lastRun": "2026-11-09T12:24:00Z",
+      "lastRun": "2026-11-30T12:30:00Z",
       "lessons": 3,
       "name": "Activation analyst",
       "num": 1,
-      "output": "Report: biggest drop is setup to first session (21 of 24). E4 marked NEXT, E5 and E6 added.",
+      "output": "Biggest drop moved to joining to setup (40 of 68 lost; 0 of 33 new). S58 kept as NEXT.",
       "researched": "2026-11-16",
       "role": "Lead. Reads the funnel, picks the one experiment marked NEXT.",
       "schedule": "Mondays 09:00",
@@ -17,11 +17,11 @@
     {
       "ask": "Ask the builder to fix the three follow-up notes on E4 in a small PR.",
       "id": "builder",
-      "lastRun": "2026-11-09T12:24:00Z",
+      "lastRun": "2026-11-30T12:30:00Z",
       "lessons": 18,
       "name": "Builder",
       "num": 2,
-      "output": "Built E4 on exp/E4-dashboard-reminder (PR #74).",
+      "output": "Built S58 step 1 (PR #177): Before setup counts, small numbers hidden. 1952 tests pass.",
       "researched": "2026-11-23",
       "role": "Builds the NEXT experiment on its own branch, with tests.",
       "schedule": "Mondays, after the analyst",
@@ -31,11 +31,11 @@
     {
       "ask": "Ask the safety reviewer to check the C4 consent wording for parents of 16 and 17 year olds.",
       "id": "safety-reviewer",
-      "lastRun": "2026-11-09T12:24:00Z",
+      "lastRun": "2026-11-30T12:30:00Z",
       "lessons": 6,
       "name": "Safety reviewer",
       "num": 3,
-      "output": "E4: PASS with three non-blocking notes.",
+      "output": "PR #177 passed with notes (fixed). All week's drafts passed with notes.",
       "researched": "2026-11-23",
       "role": "Checks every branch for under-18s, parents, personal data and messages.",
       "schedule": "On every agent PR",
@@ -45,11 +45,11 @@
     {
       "ask": "Ask the release checker for the after-deploy checklist for PR #74.",
       "id": "release-checker",
-      "lastRun": "2026-11-09T12:24:00Z",
+      "lastRun": "2026-11-30T12:30:00Z",
       "lessons": 9,
       "name": "Release checker",
       "num": 4,
-      "output": "E4 checklist: no migration, no env vars, 5 checks after deploy.",
+      "output": "PR #177 passed: types, lint, tests, no migration.",
       "researched": "2026-11-07",
       "role": "Types, lint, tests, migrations, env vars, and your step-by-step checklist.",
       "schedule": "On every agent PR",
@@ -59,11 +59,11 @@
     {
       "ask": "Ask support triage to check last night's live errors in Vercel.",
       "id": "support-triage",
-      "lastRun": "2026-11-09T14:14:00Z",
+      "lastRun": "2026-11-30T12:30:00Z",
       "lessons": 9,
       "name": "Support triage",
       "num": 5,
-      "output": "Morning check: 0 live errors, deploy READY, no P1.",
+      "output": "Found S58 (P1, provisional): 33 sign-ups, none in setup. 4 crash reports need the founder paste.",
       "researched": "2026-11-16",
       "role": "Reads problem and crash reports, finds the cause, ranks fixes.",
       "schedule": "Daily 08:00 (morning check)",
@@ -73,11 +73,11 @@
     {
       "ask": "Ask marketing to script the 5-spot challenge video shot by shot.",
       "id": "marketing",
-      "lastRun": "2026-11-09T12:16:00Z",
+      "lastRun": "2026-11-30T12:30:00Z",
       "lessons": 11,
       "name": "Marketing",
       "num": 6,
-      "output": "7 video ideas, a Mon to Sun calendar, 2 founder posts, a 3-opening test.",
+      "output": "Plan: setup screen recording post and three more; Play Store listing draft (S47).",
       "researched": "2026-11-09",
       "role": "TikTok and Instagram ideas, scripts and posts. Drafts only.",
       "schedule": "Mondays, and Thursdays 10:00",
@@ -87,11 +87,11 @@
     {
       "ask": "Ask club growth to prep me for a call with the Wexford Blazers coach.",
       "id": "club-growth",
-      "lastRun": "2026-11-09T12:17:00Z",
+      "lastRun": "2026-11-30T12:30:00Z",
       "lessons": 2,
       "name": "Club growth",
       "num": 7,
-      "output": "Blazers trial plan and call prep; Enniscorthy and Gorey drafts; C4 added.",
+      "output": "Blazers paused to January; Enniscorthy and Kilkenny drafts ready.",
       "researched": "2026-11-07",
       "role": "Finds clubs, drafts outreach, plans and tracks trials.",
       "schedule": "Mondays, and the 1st of the month",
@@ -129,11 +129,11 @@
     {
       "ask": "Ask player outreach where to find the next ten players and draft the first posts for me.",
       "id": "player-outreach",
-      "lastRun": null,
+      "lastRun": "2026-11-30T12:30:00Z",
       "lessons": 5,
       "name": "Player outreach",
       "num": 10,
-      "output": "Set up 11 Nov. Routes list started; first job: the message to 5 players you know, and a tracking link per route.",
+      "output": "No route brought a first session; 33 friend sign-ups unexplained. Drafts ready.",
       "researched": "2026-11-11",
       "role": "Finds communities, adult creators, events and partners that bring in players, and drafts what you send. Never contacts anyone.",
       "schedule": "Mondays",
@@ -143,11 +143,11 @@
     {
       "ask": "Ask the QA tester to check the live app on a phone screen and tell me what's broken.",
       "id": "qa-tester",
-      "lastRun": null,
+      "lastRun": "2026-11-30T12:30:00Z",
       "lessons": 3,
       "name": "QA tester",
       "num": 11,
-      "output": "Set up 11 Nov. Nine main journeys to walk each run with the tester account.",
+      "output": "Signed-out check: 11 of 12 passed. The demo still sticks on Starting when the clip fails (S41).",
       "researched": "2026-11-11",
       "role": "Tests the live app like a new player on a phone, and reports what is broken before players find it.",
       "schedule": "Mondays (signed-out in the cloud), full run in a local session",
@@ -156,6 +156,13 @@
     }
   ],
   "backlog": [
+    {
+      "id": "S58",
+      "link": "https://github.com/oconnorjack668-code/Deadeye/pull/177",
+      "status": "review",
+      "title": "Count where new sign-ups stop before setup",
+      "why": "33 joined this week and none reached setup. PR #177 shows where they stop and hides small numbers in the public file."
+    },
     {
       "id": "E4",
       "link": "https://github.com/oconnorjack668-code/Deadeye/pull/74",
@@ -173,7 +180,7 @@
       "id": "E6",
       "status": "idea",
       "title": "Markers for the dashboard and the Today card",
-      "why": "A stall before the logger looks like no activity."
+      "why": "Paused behind S58; its small-number fix moved into PR #177."
     },
     {
       "id": "C4",
@@ -492,20 +499,20 @@
     "coaches": 0,
     "directory": 277,
     "leagues": 39,
-    "oneThing": "Settle with the Wexford Blazers: a head coach, one team, a start date and a decision date.",
+    "oneThing": "Send one club message (Enniscorthy or Kilkenny Stars). The Blazers are paused until January.",
     "rows": [
       {
         "club": "Wexford Blazers",
         "county": "Wexford",
         "levels": "Girls and boys U9 to U18",
-        "next": "Agree coach, team and start date by about 16 Nov",
-        "stage": "talking"
+        "next": "Paused until the week of 4 Jan 2027 (no start date by 30 Nov)",
+        "stage": "paused"
       },
       {
         "club": "Enniscorthy BC",
         "county": "Wexford",
         "levels": "Underage from age 7",
-        "next": "Draft ready; send after the Blazers date",
+        "next": "New message drafted and checked (30 Nov); founder sends it",
         "stage": "target"
       },
       {
@@ -615,15 +622,20 @@
         "date": "2026-11-09",
         "first": 3,
         "setup": 24
+      },
+      {
+        "date": "2026-11-30",
+        "first": 3,
+        "setup": 28
       }
     ],
     "main": [
       {
-        "n": 33,
+        "n": 68,
         "step": "Joined"
       },
       {
-        "n": 24,
+        "n": 28,
         "step": "Finished setup"
       },
       {
@@ -641,11 +653,11 @@
     ],
     "tracker": [
       {
-        "n": 3,
+        "n": 5,
         "step": "Opened the tracker"
       },
       {
-        "n": 3,
+        "n": 5,
         "step": "Set the rim"
       },
       {
@@ -663,29 +675,29 @@
     ],
     "welcome": [
       {
-        "n": 7,
+        "n": 11,
         "step": "Saw the welcome screen"
       },
       {
-        "n": 1,
+        "n": 2,
         "step": "Played the sample clip"
       },
       {
-        "n": 1,
+        "n": 2,
         "step": "Watched it to the end"
       }
     ]
   },
   "health": [
     {
-      "detail": "Saves its work to GitHub again since 9 Nov. The runs on 26 Oct, 2 Nov and the first one on 9 Nov were lost.",
+      "detail": "Ran 30 Nov: every agent finished; one pull request built (PR #177).",
       "name": "Weekly agent run",
       "status": "ok"
     },
     {
-      "detail": "The agents' extra skills load in the cloud since 9 Nov.",
+      "detail": "Weekly run 30 Nov: humanizer missing for marketing and player outreach, modern-web-guidance missing for the builder. Install them with /plugin (S59).",
       "name": "Agent skills",
-      "status": "ok"
+      "status": "warn"
     },
     {
       "detail": "This week's numbers were saved on Monday at 08:43.",
@@ -703,17 +715,17 @@
       "status": "ok"
     },
     {
-      "detail": "No errors on the live site in the last 24 hours (checked 30 Nov).",
+      "detail": "No server errors in the last 24 hours (checked 30 Nov). 4 crash reports open; paste them from Owner tools so support can rank them.",
       "name": "Errors and crash reports",
       "status": "ok"
     },
     {
-      "detail": "Nobody has joined since 24 Oct. Getting new players in is the priority.",
+      "detail": "33 people joined in the week to 30 Nov, but none of them reached setup. The cause is not known yet: check sign-up today (S58).",
       "name": "New players",
       "status": "warn"
     },
     {
-      "detail": "1 open, checks green: PR #95 (agent scheduled runs) (checked 30 Nov).",
+      "detail": "3 open: PR #177 (sign-up counts, S58), PR #178 (status notes), PR #95 (agent runs). Checks pending on the new two (30 Nov).",
       "name": "Code changes",
       "status": "ok"
     }
@@ -758,13 +770,18 @@
   ],
   "log": [
     {
-      "at": "2026-11-30T08:09:48Z",
-      "text": "Morning check: no live errors in 24 hours, live site on the newest version (PR #176), 1 pull request open with green checks.",
+      "at": "2026-11-30T12:30:00Z",
+      "text": "Weekly run 30 Nov: 33 new sign-ups but none reached setup (S58). PR #177 built and checked. Blazers paused to January. Drafts for clubs, outreach and posts ready, nothing sent.",
+      "tone": "warn"
+    },
+    {
+      "at": "2026-11-30T09:01:54Z",
+      "text": "To-do list rebuilt from STATUS (main e041f4f): 30 open (1 pull requests), 0 new, 0 gone since the last update.",
       "tone": "ok"
     },
     {
-      "at": "2026-11-29T19:02:17Z",
-      "text": "To-do list rebuilt from STATUS (main e041f4f): 29 open (0 pull requests), 0 new, 1 gone since the last update.",
+      "at": "2026-11-30T08:09:48Z",
+      "text": "Morning check: no live errors in 24 hours, live site on the newest version (PR #176), 1 pull request open with green checks.",
       "tone": "ok"
     },
     {
@@ -851,11 +868,6 @@
       "at": "2026-11-24T00:44:20Z",
       "text": "PR #168 (D4 setup) re-checked at 1a6949f (main docs merged in, code unchanged): safety PASS; typegen, tsc, eslint, 1937 tests pass; 00068 before merge, 00069 after deploy; no env vars.",
       "tone": "good"
-    },
-    {
-      "at": "2026-11-24T00:18:39Z",
-      "text": "PR #168 (D4 setup) checked at de40483: safety PASS (privacy block fixed); typegen, tsc, eslint, 1937 tests pass; migrations 00068 (before merge) and 00069 (after deploy); no env vars.",
-      "tone": "good"
     }
   ],
   "scoreboard": {
@@ -863,15 +875,15 @@
     "goalCount": 10,
     "goalDate": "2026-11-19",
     "goalPct": 40,
-    "joined": 33,
-    "lastSignup": "2026-10-24",
-    "nextRun": "2026-11-16T09:00:00Z",
-    "openCrashes": 0,
+    "joined": 68,
+    "lastSignup": "2026-11-30",
+    "nextRun": "2026-12-07T09:00:00Z",
+    "openCrashes": 4,
     "openProblems": 0,
     "second": 1,
-    "setup": 24,
+    "setup": 28,
     "third": 0
   },
-  "updatedAt": "2026-11-30T08:09:48Z",
-  "updatedBy": "Morning check"
+  "updatedAt": "2026-11-30T12:30:00Z",
+  "updatedBy": "weekly Agent OS run"
 }

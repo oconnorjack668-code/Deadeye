@@ -17,7 +17,7 @@ Each item:
 - Result: <after a week live: the numbers, then kept or dropped>
 ```
 
-## S58 · 33 new sign-ups, none got into setup · NEXT (P1, provisional, found by support-triage 2026-11-30)
+## S58 · 33 new sign-ups, none got into setup · review (exp/S58-before-setup-counts, PR #177) (P1, provisional, found by support-triage 2026-11-30)
 
 Report: [support 2026-11-30](reports/2026-11-30-support.md) · for builder to check the cause first, after the founder's check
 
@@ -57,6 +57,7 @@ Report: [support 2026-11-30](reports/2026-11-30-support.md) · for builder to ch
   under 5 finished: setup is broken or too hard; fix it before every other item. None of these: read the 12-07 file.
   Guardrail: nothing players see changes; existing `/admin/funnel` rows unchanged; the public file prints no count from 1 to 4.
   Reach: all 33 at once (the data is already stored), no new sign-ups needed. Read: the day step 1 is live, then 2026-12-07.
+- Built (2026-11-30, builder, step 1): `exp/S58-before-setup-counts` head 657d9bd, PR #177. `funnel-server.ts` reads `email_confirmed_at` and `age_checks` (`is_16_plus`, `consent_status` only); `funnel.ts` adds the "Before setup" group second (main line stays `groups[0]`): Confirmed their email, Under 16 not approved by a parent, Opened setup; `NOT_FUNNEL_ROWS` lists events deliberately not shown. `agentCounts.ts`: the under-5 rule ported from E6 (7d4ab59) plus the two club player lines; the under-16 row prints `-` under Everyone. Tests: 1952 pass; 8+ new tests fail on main. No migration, no env var, nothing players see.
 - Safety: step 1 `exp/S58-before-setup-counts` (head 7ce47ce, base e041f4f): PASS WITH NOTES (2026-11-30), no BLOCK. Nothing a player
   sees changes. No new data is collected or stored: the branch reads two things already held (email confirmed, the age answer with
   its approval status) and turns them into counts. Findings, most urgent first:
@@ -115,7 +116,65 @@ Report: [support 2026-11-30](reports/2026-11-30-support.md) · for builder to ch
   Not checked: I did not run the tests, tsc or the build (the scratch worktree has no `node_modules`; release-checker runs them). I
   read the logic by hand against the tests. No migration, so no Supabase advisors. The live `/admin/funnel` was not opened.
   Step 2 (CAPTCHA) still needs its own review: privacy page, DPIA, and Cloudflare as a processor.
-- Founder checklist: <from release-checker>
+- Release check (2026-11-30, release-checker, step 1 `exp/S58-before-setup-counts`, head 657d9bd, base e041f4f = `origin/main`, 0 commits
+  behind; branch is on origin): PASS, nothing to send back. `npx next typegen` ran first (fresh worktree). `npx tsc --noEmit` pass.
+  `npx eslint` on the 5 changed code and test files pass, no warnings. `npm test` pass: 175 files passed, 2 skipped; 1952 tests passed,
+  2 skipped. New migrations: none (`supabase/migrations/` untouched, so `docs/check-migrations.sql` needs no rebuild). New `.env.example`
+  variables: none, and the diff has no `process.env`. No change to `vercel.json`, `package.json`, `src/app` or any route; the cron
+  `agent-counts` already existed and has the same schedule. Safety fixes 1 and 2 (commit 657d9bd) match the reviewer's asks: the Everyone
+  cell for `waiting_for_parent` prints `-` (`agentCounts.ts`, `WAITING_FOR_PARENT`), the 7-day cell keeps the under-5 rule, the line
+  "Waiting for a parent is shown for the 7 days only; `/admin/funnel` has the rest." sits under the table, a test pins all three, and the
+  label is "Under 16, not approved by a parent" in `funnel.ts` and `funnel.test.ts`. The safety verdict has a line for all 7 changed files
+  (`funnel-server.ts`, `funnel.ts`, `agentCounts.ts`, `data/README.md`, `builder.md`, both test files). Not checked: the GitHub `checks`
+  workflow (no pull request yet; the founder waits for green before replying `merge`); Vercel build status, preview and
+  `get_runtime_errors` (Vercel tools not connected in this cloud session); no preview screenshot (no Chrome, and the only changed screen is
+  the owner page `/admin/funnel`, which needs the owner account, so it is checked live in step 4). The reviewer read 7ce47ce; 657d9bd only adds the two
+  fixes above (4 files, 26 lines), which I read. Two small notes, no action: (a) when fewer than 5 joined in 7 days both cells of the
+  under-16 row print `-` while the note still says it is shown for 7 days; harmless. (b) The new `age_checks` query runs inside the same
+  `Promise.all` as the others, so if it ever errors, `/admin/funnel` and the Monday counts job fail together (the table exists since 00036
+  and the service role reads it; no migration involved).
+  Top risk: `/admin/funnel` shows an error page, or the 08:30 Monday run of `agent-counts` fails on the new `age_checks` read. Nothing a
+  player sees can break. You would notice an error on `/admin/funnel` straight after the deploy, or "Failed" at `/admin/cron-runs` on
+  7 Dec. Migrations: none, so nothing to undo in Supabase, and rollback is safe with the old code.
+- Founder checklist (no migration, no env var; follow in order):
+  1. Supabase SQL editor: nothing to run for this branch. (Step 3 below is a read-only count you can run now, before the merge.)
+  2. Vercel environment variables: none to set, so no redeploy step. Do not press "Redeploy" on any old deployment; the merge builds the new one.
+  3. Your S58 diagnostic checks (counts only, these work before the merge and are what decide step 2; do not wait for the code):
+     a. Supabase SQL editor: paste the "Founder SQL, counts only" query above (joined, confirmed, opened_setup, waiting_parent,
+        finished_setup, signup_days, most_in_one_hour). "Working" = one row comes back. Note `confirmed`, `waiting_parent`, `opened_setup`.
+     b. Supabase -> Authentication -> Users: look at the 23-30 Nov sign-ups. Do they have real-looking emails? How many show a confirmed
+        time? Supabase -> Logs -> Auth: search for `over_email_send_rate_limit` and any sign-up errors from 23 Nov on. Resend dashboard:
+        any bounces or blocked sends? Write the three answers in this item.
+     c. Phone sign-up test: on your own phone, in a private tab on deadeyeapp.vercel.app, sign up with a fresh test email address you can
+        open (for example a plus address). Time it: does the confirmation email arrive within
+        2 minutes (check spam too)? Open the link on the phone: does it land in setup (name, then the steps) and can you finish it?
+        Write down where it stops, if it does, with a screenshot. This also covers "setup never tried on a phone" (S56). Delete the test
+        account afterwards (Settings, delete account) so it does not count in the funnel.
+     d. Read against the decision line above: confirmed under 5 = the problem is before the app (step 2: your test email in 3c, then
+        CAPTCHA or honeypot after safety); 5 or more confirmed and 5 or more waiting for a parent = the parent gate; 5 or more opened
+        setup and under 5 finished = setup is broken, fix first.
+  4. DPIA (legal text is yours; the agents do not write it). Open `docs/legal/dpia.md`, find R8 (around line 93), and append this to R8's mitigations:
+     "Funnel step counts are in the public file too, including the Before setup counts (email confirmed, under 16 and waiting for a parent,
+     opened setup) and the players on a team or with a home club: 1 to 4 read 'under 5', and the 7-day column has no split when fewer than
+     5 joined. The waiting-for-a-parent count is printed for the 7 days only, never for everyone. Accepted leftover: the difference between
+     two rows, between a total and its answers, or between two weeks' files can give back a number under 5, and if every new player in a
+     week is waiting, each of them is shown to be under 16; agents write 'under 5', never a worked-out 1 to 4."
+     Also change line 12 of the DPIA to: "Updated 2026-11-30 (S58): public counts (R8)." Do this in the same pull request or a docs
+     pull request, before the 7 Dec 08:30 run. (Fix 1 was made, so the sentence about the 7 days only stays in.)
+  5. Merge: wait for the pull request to be opened (the next message names its number) and for its `checks` to be green, then reply in
+     the conversation `merge <PR number>`. `main` is protected, so the merge goes through the pull request, never a direct push. The
+     merge uses the head commit 657d9bd; if the branch gets another commit first, ask for a new release check.
+  6. Live check after Vercel deploys (about 2 minutes), deadeyeapp.vercel.app, signed in as the owner account (`/admin/funnel` is owner-only, `checkIsOwner`): open `/admin/funnel`. Working = the page loads with no error, a new first group
+     called "Before setup" shows three rows (Confirmed their email, Under 16, not approved by a parent, Opened setup) with real numbers,
+     the "Joined" to "Finished setup" rows and the biggest-drop line look the same as before, and the Confirmed their email number
+     matches `confirmed` from 3a (it may differ by owner and test accounts or by new sign-ups). Then open the tester account on a phone:
+     Home and Log shots load as usual (nothing a player sees changed).
+  7. Public file: it is written on Mondays at 08:30 Irish time (next 7 Dec). Open `docs/agent-os/data/` on main then: the file has a
+     "Before setup" table, the under-16 row shows `-` under Everyone, no step shows a raw 1, 2, 3 or 4 (it says "under 5"), and
+     `/admin/cron-runs` shows `agent-counts` as Worked. Do not run `/api/cron/reminders` to test anything: it sends real reminders.
+  8. If it is broken (an error on `/admin/funnel` or `agent-counts` failing): Vercel -> project -> Deployments -> the one before this merge ->
+     Instant Rollback (never "Redeploy" an old deployment), then "Undo Rollback" once a fix is merged, or new merges will not go live.
+     No migration ran, so there is nothing to undo in Supabase.
 - Result:
 
 ## E1 · First log opens in "Enter totals" · kept (shipped 2026-10-22)
