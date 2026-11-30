@@ -49,7 +49,7 @@ Pillar: the tracker on real shots / challenges. Variable this week: a timed chal
 
 ## Beat sheet (target 34 s, vertical 1080x1920)
 
-Crop: action fills y 270 to 1250; hoop, shooter and rebounder in frame. Tight blur on the three sponsor banners allowed (founder, 2026-11-20); no bands or washes. No blur on the shooter. Tight blur on the rebounder's face wherever it is visible (allowed, founder 2026-11-20). The blur is extra privacy, not consent; the consent record below must still be filled in. Skip the face blur only if the written parent consent says his face may be shown. Do not geotag either post.
+Crop: action fills y 270 to 1250; hoop, shooter and rebounder in frame. Tight blur on the three sponsor banners allowed (founder, 2026-11-20); no bands or washes. No blur on the shooter. Rebounder is 18 and consented (founder, 2026-11-30), so no face blur is needed; a tight face blur stays allowed if the founder prefers. Do not geotag either post.
 
 Every attempt cut keeps release to result whole. Misses stay in: 6 from 11 is the honest number.
 
@@ -107,11 +107,11 @@ One test, one change: a timed minute with the number on screen, against the firs
 - [x] Count checked shot by shot at 15 to 30 frames a second (2026-11-30).
 - [x] Works with sound off.
 - [x] Shooter faceless (from behind). Window 0:02 to 1:02; avoid about 1:24 where the shooter looks back over the shoulder.
-- [ ] Rebounder consent record (safety review 2026-11-30, BLOCK until filled): age [x]. If under 18: parent's written consent dated [date], kept at [where], covering public posting of this clip on TikTok and Instagram (Reel, Story, up to three opening versions), no paid promotion, takedown on request; the rebounder agreed too. If 18+: "adult, agreed to TikTok and Instagram posting". No written parent consent means other footage (he is under the hoop, so no re-crop). "Consent confirmed" (founder, 2026-11-20) alone does not meet `docs/agent-os/knowledge/marketing.md`.
+- [x] Rebounder consent record: the rebounder is 18, an adult, and agreed to the video being posted (founder, 2026-11-30). The founder also says everyone in their videos has given consent. Safety-review block cleared.
 - [ ] Founder confirms a parent is OK with "O CONNOR" on the shirt plus a recognisable hall on public posts. Banners get a tight blur.
 - [ ] Founder decides whether "Free to start" counts as money talk (2026-11-30 decision). If yes: end card "Log your number." and captions drop "free to start".
 - [x] One action at the end. "Link in bio" only once the bio link is confirmed live on that account (unconfirmed).
-- [x] safety-reviewer ran 2026-11-30: block on the rebounder consent record above; its other changes are applied here (face blur, "Count yours in Deadeye.", count wording, insert rules, comment and poll rules, softer TikTok caption).
+- [x] safety-reviewer ran 2026-11-30: its block (rebounder consent) is cleared above; its other changes are applied here (face blur, "Count yours in Deadeye.", count wording, insert rules, comment and poll rules, softer TikTok caption).
 
 ## Unconfirmed
 
