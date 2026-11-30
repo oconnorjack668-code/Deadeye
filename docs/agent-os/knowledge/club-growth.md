@@ -16,6 +16,10 @@ None yet.
 What the outcome of earlier work taught (see "Results review" in the agent
 file). Newest first, each with the date, what happened, and the rule.
 
+- 2026-11-30: the Blazers pause date arrived with the three-asks message still unsent (4th week with
+  nothing leaving the founder's desk), so the club was set to `paused` as written, and Enniscorthy and
+  Kilkenny were released. Rule: apply a written pause date on the day, and do not hold new clubs
+  behind a club that has not answered; one message per club, nothing queued behind another.
 - 2026-11-16: safety-reviewer blocked the clubs plan: Gorey's draft pitched U10 and U12 teams and
   the fallback trial team was U13, but Deadeye is 13 and over; the DSCO facts said teammates see
   nothing (the team page shows each teammate's weekly totals, streak and game averages) and left
