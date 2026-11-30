@@ -635,6 +635,6 @@ Report: [2026-11-30 outreach](outreach/2026-11-30-outreach.md)
 - Hypothesis: a player who has logged a session has the best reason to pass Deadeye on, and a friend who gets a number to beat has a reason to log one. Word of mouth already brings sign-ups (35 all-time answered "A friend or teammate", 0 first sessions) but nothing hands the friend a first task.
 - Change: after a saved session, a share card ("made 7 in one minute, beat it") the player sends in their own chat; link is the plain address, no code, no name or photo by default, no reward, no count of invites. Designer makes the card (D7 share cards are the base).
 - Signal: first sessions from "A friend or teammate" sign-ups. Hint only under 30.
-- Safety: needed before build (reaches under-18s; player passes it on themselves, nothing sent for them).
+- Safety: idea PASS WITH CONDITIONS (safety-reviewer, 30 Nov; [report](reports/2026-11-30-safety-drafts.md) section 5): D7 base, name off by default, no photo, age group, club, county or school; plain link with no code, id, UTM or QR id; no record of who opened, joined or beat it, no message to the sender, no share count; no reward, badge, streak or Pro time for sharing; friendly words only, no Pro, price, "free", competition or prize, footer "for players 13+"; a quiet option, never auto-opened, not re-asked; any new event named in the privacy clause; one line on share cards added to the parent page. Review the branch when built.
 - Founder checklist: <from release-checker>
 - Result:

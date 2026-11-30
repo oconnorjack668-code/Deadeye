@@ -1,4 +1,4 @@
-Skills: all 5 loaded (2026-11-18 review of worktree-pricing-yearly-clubs)
+Skills: all 5 loaded (2026-11-30 drafts review)
 
 # Safety reviewer findings
 
@@ -132,6 +132,23 @@ when a better source arrives, rather than adding beside it.
   "just" must not shrink a price; no asking children for personal data
   without parental permission. **For Deadeye:** Pro upsells, founding offers
   and promos are covered. [ASAI Code: Children](https://adstandards.ie/code/children/), 2024, regulator (self-regulatory).
+- Content made to be shared ("virals") can reach anyone, so "it was meant
+  for a selected audience" does not excuse unsuitable content. The UK's CAP
+  treats getting children to tell friends about a product as likely undue
+  pressure (CAP Code rule 5.2.1); chats between children are outside the
+  code, but what the marketer builds to start them is not. No ASAI rule found
+  that says this directly (searched 30 Nov). **For Deadeye:** a share card
+  ("Beat my number", G1) must suit an under-13 or a stranger who sees it, and
+  carry no reward or count for passing it on. [ASA, Remit: viral advertising](https://www.asa.org.uk/advice-online/remit-viral-advertising.html), 2026, benchmark (UK regulator).
+
+### Social posts that collect from viewers
+
+- Instagram Story polls show the poster each voter's username and choice;
+  other viewers see only the totals, and results go after 24 hours. Child
+  safety charities warn young people that votes are not anonymous. **For
+  Deadeye:** a poll on our account collects which named child voted what;
+  read and record totals only, no screenshot of the voter list, no reply to
+  voters. [Instagram announcement](https://about.instagram.com/blog/announcements/introducing-polls-in-instagram-stories), 2017, official (dated, still how polls work per [Childnet](https://www.childnet.com/blog/polls-and-voting-in-instagram-stories), practitioner).
 
 ### Competitions and prizes for children
 
