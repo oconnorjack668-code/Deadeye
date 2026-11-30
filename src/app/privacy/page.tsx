@@ -353,7 +353,7 @@ export default function PrivacyPage() {
           <p>
             The shot tracker&apos;s hoop finder is an RF-DETR model by Roboflow (Apache 2.0), trained by Deadeye on these
             public datasets from Roboflow Universe: &ldquo;ballllls&rdquo; (CC BY 4.0), &ldquo;X-Basket&rdquo; (CC BY
-            4.0), &ldquo;Basketball Shot Tracking&rdquo; (CC BY 4.0) and &ldquo;basketball-computer-vision&rdquo;
+            4.0), &ldquo;Basketball Hoop&rdquo; by rishaan-mehta (CC BY 4.0) and &ldquo;basketball-computer-vision&rdquo;
             (public domain). Thank you to their authors.
           </p>
           <p>

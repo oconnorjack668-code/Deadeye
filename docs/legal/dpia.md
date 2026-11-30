@@ -125,10 +125,18 @@ Likelihood and severity: low, medium, high. Residual is after the measures.
    AI_API_KEY comes from Anthropic and saved a copy of the DPA. Before
    changing AI_CHAT_MODEL, AI_MODEL or AI_PROVIDER, re-check the provider's
    retention for that model (Anthropic's "covered models" differ) and the
-   import wording. Still open (legal advice): sources disagree on whether
-   Anthropic is on the EU-US Data Privacy Framework list; the SCCs are a valid
-   basis either way, but record a check of dataprivacyframework.gov or a short
-   transfer impact assessment. Parents who approved
+   import wording. Data Privacy Framework checked 2026-11-30 on
+   dataprivacyframework.gov/list: no entry for "Anthropic", active or inactive
+   (the same search finds Google LLC, so the search works). Anthropic is not
+   certified, so transfers rely on the SCCs in its DPA, not on the Framework.
+   Short transfer assessment (founder to confirm when signing): what goes is
+   training numbers and profile fields with no name, email, photo or video,
+   or text and screenshots the player chooses to send; Anthropic deletes API
+   data within 30 days and does not train on it under the Commercial Terms;
+   the SCCs bind it to EU-level protection; the risk of US public-authority
+   access to this pseudonymous training data is low. Revisit if Anthropic
+   offers EU data residency for the API, or if the SCCs or the Framework are
+   struck down. Parents who approved
    before 2026-11-11: none to tell; the founder confirmed on 2026-11-11 that
    no under-16 had signed up, so every parent approval is given on the
    updated parent page, which names routine import.
