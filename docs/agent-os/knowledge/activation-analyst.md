@@ -1,6 +1,6 @@
 # Activation analyst knowledge
 
-Last researched: 2026-11-16
+Last researched: 2026-11-30 (sign-up surges and email confirmation)
 
 Rules for this file: `README.md`. Strength: **strong** (meta-analysis, large
 trial), **moderate** (one trial or field study), **practitioner**, **official**.
@@ -14,6 +14,16 @@ None yet.
 
 What the outcome of earlier work taught (see "Results review" in the agent
 file). Newest first, each with the date, what happened, and the rule.
+
+- 2026-11-30: "Joined" jumped from 0 to 33 in a week, all-time "A friend or
+  teammate" went to 35, and 0 of the 33 finished setup or reached any step.
+  Outreach read it as word of mouth the same day (G1). But "Joined" counts
+  every account, confirmed email or not, and the funnel has no step between
+  sign-up and setup (`setup_started` is stored but not printed), so a block,
+  a parent gate and fake accounts all look the same. Rule: when Joined jumps,
+  before reading it as players, check confirmed emails, the answer spread, and
+  whether any of them reached one step; a step with no count is a blind spot.
+  Also, 5 weeks running, no bet could be judged on its idea.
 
 - 2026-11-23: E6 (a marker, no screen change) passed safety on 11-16 but was
   bundled with a privacy clause waiting on the founder and a counts-file fix,
@@ -59,6 +69,10 @@ file). Newest first, each with the date, what happened, and the rule.
       to 27, no range built from it). 0 and 5+ are fine.
 - [ ] Every open bet's read date is checked against whether its change is
       live on main; not live means move the date today and say so.
+- [ ] When Joined jumps, check before calling it players: how many confirmed
+      their email, whether the answers are spread or all the same (the first
+      option on a list is what a form-filling script picks), and whether any
+      reached one recorded step. Say "not yet known to be players" until then.
 - [ ] If a data file matches the previous one row for row, say so and ask the
       founder to check `/admin/funnel`; when "Joined in 7 days" is 0 there is
       no cohort, so no experiment can be read (11-09: none since 10-24).

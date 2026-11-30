@@ -31,6 +31,32 @@ Report: [support 2026-11-30](reports/2026-11-30-support.md) · for builder to ch
   email limit, raise it and check Resend; confirmed but stuck, builder reproduces on the live site. In all cases add a "Started setup" row
   (`setup_started`) to `src/lib/funnel.ts` and a test that every name in `events.ts` is a funnel row.
 - Signal: no new report of this; next Monday's file shows how many new accounts started setup, and "joined" no longer jumps with 0 activity.
+- Activation analyst (2026-11-30, [report](reports/2026-11-30-activation.md)): kept as the one NEXT (it is the new biggest drop, Joined to setup, 40 of 68 lost;
+  0 of 33 new against 27 of 35 before, Fisher p below 0.0001). Setup broken by D4 is not ruled out (never tried on a phone, S56).
+  **Step 1, builder, now (E13 in the report; no screen change, no migration, no approval to wait for):**
+  (a) `src/lib/funnel-server.ts`: keep `email_confirmed_at` from `listUsers` and load `age_checks` (`is_16_plus`, `consent_status`)
+  for the cohort; (b) `src/lib/funnel.ts`: a first group "Before setup": Confirmed their email, Under 16 and waiting for a parent
+  (`is_16_plus` false and not `approved`), Opened setup (`setup_started`); (c) `src/lib/agentCounts.ts`: print 1 to 4 as "under 5"
+  in every step row and in the heard-from 1st-session column, and no 7-day split when fewer than 5 joined in 7 days (E6 safety
+  finding 2, 16 Nov; the 11-30 file printed raw 1-4 counts again); (d) tests in `__tests__/funnel.test.ts` and the agentCounts
+  test, plus support-triage's check that every name in `events.ts` is a funnel row (or listed as not one). Safety-reviewer
+  confirms the privacy page needs nothing new (`setup_started` named since D4 F1; email status and age answer already held;
+  counts only). Builder fallback if "too big": (c) as its own PR first, then (a), (b), (d).
+  **Step 2, by the founder's check:** CAPTCHA (safety first: third party sees under-18s) or E14 honeypot if not players; email
+  settings if real players get no email; builder reproduces on the live site if they confirmed and stalled in setup (P1).
+- Founder SQL, counts only, Supabase SQL editor (works before step 1 ships; owner and test accounts made since 23 Nov are included):
+  `select count(*) joined, count(*) filter (where u.email_confirmed_at is not null) confirmed, count(*) filter (where exists
+  (select 1 from public.app_events e where e.user_id = u.id and e.name = 'setup_started')) opened_setup, count(*) filter (where
+  a.is_16_plus = false and a.consent_status <> 'approved') waiting_parent, count(*) filter (where p.onboarding_completed)
+  finished_setup, count(distinct u.created_at::date) signup_days, (select max(c) from (select count(*) c from auth.users where
+  created_at >= '2026-11-23' group by date_trunc('hour', created_at)) h) most_in_one_hour from auth.users u left join
+  public.age_checks a on a.user_id = u.id left join public.profiles p on p.id = u.id where u.created_at >= '2026-11-23';`
+- Decision line (set 2026-11-30, before any data; joined since 23 Nov, read on `/admin/funnel` or the SQL): confirmed under 5:
+  the problem is before the app (not players, or email not sent); step 2 by the founder's test email. 5 or more confirmed and
+  5 or more waiting for a parent: the parent gate; next is a parent-approval item, safety first. 5 or more opened setup and
+  under 5 finished: setup is broken or too hard; fix it before every other item. None of these: read the 12-07 file.
+  Guardrail: nothing players see changes; existing `/admin/funnel` rows unchanged; the public file prints no count from 1 to 4.
+  Reach: all 33 at once (the data is already stored), no new sign-ups needed. Read: the day step 1 is live, then 2026-12-07.
 - Safety: <safety-reviewer verdict> (CAPTCHA adds a third-party script and sends a token and the player's IP to Cloudflare: privacy page and DPIA)
 - Founder checklist: <from release-checker>
 - Result:
@@ -75,7 +101,7 @@ Report: [2026-10-22](reports/2026-10-22-activation.md) · Branch: `exp/E1-totals
      phone has a mode saved.
 - Live check (2026-10-22, founder): merged to main (pull request 18). A new account's first log opens in
   Enter totals; an account that has logged before still opens in Track every shot.
-- Result (2026-11-09, [report](reports/2026-11-09-activation.md)): 3 of 24 (12%, range 4% to 32%) against 2 of 18 (2% to 34%); a hint only, and the one new session marker is a tracker save. No signups since 2026-10-24, so almost no new player has met it. **kept** by default, not confirmed; re-read after two weeks of new signups. 2026-11-16 ([report](reports/2026-11-16-activation.md)): 3 of 27 (11%, 3% to 29%); `log_opened` is 0 all-time, so no player has met the change yet: not enough players yet, stays **kept**. 2026-11-23 ([report](reports/2026-11-23-activation.md)): unchanged (under 5 of 27), 0 joined in 7 days, `log_opened` still 0: not enough players yet, stays **kept**.
+- Result (2026-11-09, [report](reports/2026-11-09-activation.md)): 3 of 24 (12%, range 4% to 32%) against 2 of 18 (2% to 34%); a hint only, and the one new session marker is a tracker save. No signups since 2026-10-24, so almost no new player has met it. **kept** by default, not confirmed; re-read after two weeks of new signups. 2026-11-16 ([report](reports/2026-11-16-activation.md)): 3 of 27 (11%, 3% to 29%); `log_opened` is 0 all-time, so no player has met the change yet: not enough players yet, stays **kept**. 2026-11-23 ([report](reports/2026-11-23-activation.md)): unchanged (under 5 of 27), 0 joined in 7 days, `log_opened` still 0: not enough players yet, stays **kept**. 2026-11-30 ([report](reports/2026-11-30-activation.md)): first sessions still under 5 of 28; the first logger opens ever (under 5, older joiners), no Finish; 0 of 33 new joiners reached setup, so none could meet it: not enough players yet, stays **kept**.
 
 ## E2 · "Trained already? Log it" for players away from a court · kept (shipped 2026-10-25)
 
@@ -107,7 +133,7 @@ Report: [2026-10-22](reports/2026-10-22-activation.md) · Branch: `agent-os` (co
      today already? Log it by hand" shows under the intro, and opens the logger in Enter totals.
   5. Open Watch the tracker call a session, let it finish: the end card has Open the tracker, Log shots by hand
      and Back to my dashboard.
-- Result: read after two weeks live, from `/admin/funnel` "Everyone", against 2 of 18 (11%). Merged and live 2026-10-25 (PR #45). As of 2026-11-01 no player has signed up since 2026-10-24, so nobody has reached it yet: the two weeks start from the first new signup. 2026-11-09: still none (33 joined, unchanged), welcome answers 0 and logger opens 0. **kept** by default, not confirmed. 2026-11-16 ([report](reports/2026-11-16-activation.md)): 0 of 1 who answered "Not right now" and 0 of 2 who finished the sample opened the logger (logger opens 0 all-time). Hint only (3 players); stays **kept**. 2026-11-23 ([report](reports/2026-11-23-activation.md)): no new answers, logger opens 0; not enough players yet, stays **kept**.
+- Result: read after two weeks live, from `/admin/funnel` "Everyone", against 2 of 18 (11%). Merged and live 2026-10-25 (PR #45). As of 2026-11-01 no player has signed up since 2026-10-24, so nobody has reached it yet: the two weeks start from the first new signup. 2026-11-09: still none (33 joined, unchanged), welcome answers 0 and logger opens 0. **kept** by default, not confirmed. 2026-11-16 ([report](reports/2026-11-16-activation.md)): 0 of 1 who answered "Not right now" and 0 of 2 who finished the sample opened the logger (logger opens 0 all-time). Hint only (3 players); stays **kept**. 2026-11-23 ([report](reports/2026-11-23-activation.md)): no new answers, logger opens 0; not enough players yet, stays **kept**. 2026-11-30 ([report](reports/2026-11-30-activation.md)): "Not right now" and logger opens each up by under 5 (older joiners; which link led to the logger is unknown), no Finish: not enough players yet, stays **kept**.
 
 ## E3 · Markers for the welcome answer and the by-hand logger · kept (shipped 2026-10-25)
 
@@ -142,7 +168,7 @@ Report: [2026-10-22](reports/2026-10-22-activation.md) · Branch: `agent-os` (co
      spot logged. At `/admin/funnel` the new rows show 1 at each step you reached (the page counts players who
      joined in the window, so use a new test account).
   5. The next Monday data file in `docs/agent-os/data/` has the new rows under Welcome and "Logging shots".
-- Result: read in the next data file, then after two weeks. As of 2026-11-01: 0 rows for all four steps, as expected with no signups since 2026-10-24 (not a fault). 2026-11-09: still 0 for real players, so the markers are unverified in production (test accounts are left out of the counts). **kept**; confirm on the first real signup. 2026-11-16: `welcome_court` 1 and `welcome_later` 1 from real players, so `track()` records live and the logger's 0 is a real 0. **kept**, confirmed. 2026-11-23 ([report](reports/2026-11-23-activation.md)): unchanged, **kept**.
+- Result: read in the next data file, then after two weeks. As of 2026-11-01: 0 rows for all four steps, as expected with no signups since 2026-10-24 (not a fault). 2026-11-09: still 0 for real players, so the markers are unverified in production (test accounts are left out of the counts). **kept**; confirm on the first real signup. 2026-11-16: `welcome_court` 1 and `welcome_later` 1 from real players, so `track()` records live and the logger's 0 is a real 0. **kept**, confirmed. 2026-11-23 ([report](reports/2026-11-23-activation.md)): unchanged, **kept**. 2026-11-30 ([report](reports/2026-11-30-activation.md)): `log_opened` recorded live for the first time; **kept**.
 
 ## E4 · Training-days reminder on the dashboard for a player with no session · dropped (shipped 2026-11-09)
 
@@ -213,6 +239,8 @@ Report: [2026-11-09](reports/2026-11-09-activation.md)
   Final read 2026-11-23 ([report](reports/2026-11-23-activation.md)): `reminder_set` 0 (everyone and 7-day), 0 joined in the week, E6 not live, so reach
   is still unknown. Against its line (at least 1): **dropped**. This judges the card, not reminders in general.
   The card can stay until D6 or a clean-up removes it; no build needed to drop it now.
+  2026-11-30 ([report](reports/2026-11-30-activation.md)): reminders on went from 0 to under 5 after the final read; which card or page did it is unknown.
+  The line is not moved: stays **dropped**.
 
 ## E5 · Tracker "no shots detected" offers a by-hand log · idea
 
@@ -231,7 +259,10 @@ Report: [2026-11-09](reports/2026-11-09-activation.md)
 
 Report: [2026-11-23](reports/2026-11-23-activation.md), [2026-11-16](reports/2026-11-16-activation.md) (first proposed [2026-11-09](reports/2026-11-09-activation.md))
 
-- NEXT (2026-11-23): bring `exp/E6-dashboard-seen` (head dbad62f, 124 commits behind main) up to date with main
+- 2026-11-30 (activation, [report](reports/2026-11-30-activation.md)): agreed it waits behind S58. Branch `exp/E6-dashboard-seen` (head 7d4ab59) is 47 commits
+  behind main and never got a PR; rebuild the marker from main rather than merge the branch. Its `agentCounts.ts` under-5 fix
+  moves to S58 step 1 (safety item, not to wait for E6). Read date stays "14 days after merge"; decision line unchanged.
+- Was NEXT (2026-11-23): bring `exp/E6-dashboard-seen` (head dbad62f, 124 commits behind main) up to date with main
   and open the PR. Main has since changed 5 of its 12 files: `privacy/page.tsx` (#137 added the Today card, Video AI
   page and tracker steps to the clause, so the safety-approved wording must be merged with main's, then re-checked
   by safety-reviewer and approved by the founder), `funnel.ts` (Today card group), `events.ts`, `dashboard/page.tsx`
@@ -457,6 +488,31 @@ Report: [2026-11-23](reports/2026-11-23-activation.md)
 
 Safety question first, not scored (2026-11-23): one email to players who set up and saved nothing, pointing back to
 Home. It messages under-18s; safety-reviewer before it is ranked.
+
+## E14 · Honeypot field on sign-up · idea
+
+Report: [report](reports/2026-11-30-activation.md)
+
+- Hypothesis: the 33 sign-ups of 23-30 Nov are a script, not players (OWASP OAT-019 signs: a jump from 0, at least 31 of 33 on
+  the first answer, nothing used). Only if S58's check or step 1 shows that.
+- Change: one hidden field in `(auth)/signup/page.tsx` that people never see (hidden from screen readers too, `aria-hidden`,
+  `tabIndex={-1}`, `autoComplete="off"`); a filled field skips `signUp` and shows the normal Check your email screen. No third
+  party, no new data. Does not stop a script calling the Supabase API directly; CAPTCHA (S58 step 2) does.
+- Signal: Joined in 7 days against confirmed and finished setup. Success: of the next 15 accounts, at least 8 finish setup
+  (27 of 35 did before 23 Nov). Guardrail: the founder's test sign-up and a screen-reader sign-up still work. Read 14 days live.
+- ICE 3/2/5. Safety: <safety-reviewer verdict> · Founder checklist: <from release-checker> · Result:
+
+## E15 · "Check your email" says where to look, and offers a code · idea
+
+Report: [report](reports/2026-11-30-activation.md)
+
+- Hypothesis: barrier **can't**: real players (often on school email or a parent's inbox) never get or never find the link.
+  Only if S58 shows real players who did not confirm.
+- Change: on `(auth)/verify-email/page.tsx`, one line on spam, junk and school filters, and a box for the 6-digit code from the
+  same email (`verifyOtp` with type `signup`; the Supabase template adds `{{ .Token }}`). The link still works.
+- Signal: Confirmed their email (S58 step 1) per joined. Success: at least 10 of the next 15 confirm. Guardrail: no rise in
+  callback errors (`/login?error`). Hint under 30. Read 14 days live.
+- ICE 3/2/3. Safety: <safety-reviewer verdict> · Founder checklist: <from release-checker> · Result:
 
 ## S41 · Landing demo stuck on "Starting…" when the clip download fails · idea (P2, found by qa-tester)
 
