@@ -4,6 +4,7 @@ One line per session, newest first. Open a handoff only when its line matches th
 
 **What is open now is in `docs/STATUS.md`, not here.** The "open: n" counts on lines before 2026-11-11 are what was open that day; many were closed later.
 
+- 2026-11-30 · agent-os-weekly · 33 sign-ups, none reached setup (S58, PR #177); drafts reviewed → [handoff](2026-11-30-agent-os-weekly.md)
 - 2026-11-24 · design-build · Designs approved, D1-D11 and D4 built and live (#160-#168); S56, S57 → [handoff](2026-11-24-design-build.md)
 - 2026-11-24 · d4-setup · Setup for Irish players and age brackets 13-15/16-17/18+ (#168); S55 → [handoff](2026-11-24-d4-setup.md)
 - 2026-11-20 · pricing-stripe · Prices kept; fair use, free week, 2-year founding clubs (#156); Stripe steps → [handoff](2026-11-20-pricing-stripe.md)
