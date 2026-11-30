@@ -7,6 +7,7 @@ Drafts: [2026-11-26-weekend.md](2026-11-26-weekend.md) (weekend 27 to 29 Nov, mi
 for the 9 Nov items; [2026-10-23-first-promo.md](2026-10-23-first-promo.md) for the older ones.
 Results: [results.md](results.md).
 
+- 2026-11-30 · `idea` · **Week of 30 Nov**: 1. "Joined? Three steps, then log it" (screen only, Recommended), 2. Day 10 mid-range (if the series is running), 3. "Deadeye called [x]. I fixed [y].", 4. Story "Trained today? Log it." S47 listing final draft. See [2026-11-30-plan.md](2026-11-30-plan.md) and [2026-11-30-play-store-listing.md](2026-11-30-play-store-listing.md).
 - 2026-11-26 · `idea` · **Weekend 27 to 29 Nov**: Fri Day 5 form spots, Sat optional Story "Day 7 tomorrow", Sun Day 7 vs Day 1 without the competition line (S50 not done). Next: Day 8 depends on S48; "Deadeye called [x]. I fixed [y]." See [2026-11-26-weekend.md](2026-11-26-weekend.md).
 - 2026-11-23 · `idea` · **Week of 23 Nov short list**: Day 1 (50 threes), Day 3 (50 free throws), Day 5 form spots (60-second makes from the 18 Nov footage is BLOCKED, S48). Play Store listing rewrite (S47) drafted. See [2026-11-23-week.md](2026-11-23-week.md).
 - 2026-11-19 · `idea` · **Day 0 carousel**: series trailer, 4 photos of an empty court + the tester's "5-spot 3s" screen, "Starts Monday". Weekend pick for Sat 21 ([2026-11-19-weekend.md](2026-11-19-weekend.md)).
