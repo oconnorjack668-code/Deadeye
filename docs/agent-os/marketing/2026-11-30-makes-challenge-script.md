@@ -15,6 +15,10 @@ Last week taught (knowledge file, first promo): most viewers left at 0:01, so fr
 - NOT in the source footage: any app screen, HUD, clock or count.
 - Tracked copy: the founder ran the clip through Deadeye's tracker and saved `deadeye-tracker-2026-11-30-vertical.mp4` (same folder; 1080x1920, 2:20, full clip, tracker overlay with count, %, source clock, MAKE/MISS flashes). Over 0:02 to 1:02 it calls all 11 attempts the same as the count below: 5/11 at 1:02.
 
+## Chosen (founder, 2026-11-30)
+
+Post **version T, opening A** ("60 SECONDS. HOW MANY?"): `Deadeye shooting videos/s48-renders/s48-makes-T-v1-hookA.mp4` (34.3 s). Opening C kept for a later post as a second test. The founder's face in the last second (about 27.0 to 27.7 s) is fine on the founder's word; the founder chose not to cut it. Before posting: listen once for voices in the hall sound, add the music in each app, confirm "link in bio" is live, check `#60secondchallenge`.
+
 ## The minute: source 1:17.85 to 2:17.85, 9 makes from 11 (founder's pick: the best 60 s in the clip)
 
 Founder, 2026-11-30: use the 60 s window with the most makes. The tracker's full-clip run gives 15 makes from 25 (0:00 to 2:18); the window with the most is the last minute, 9 from 11 (the first minute is 5 from 11). Any other 60 s window has 8 or fewer. Cut file: `s48-best-minute-1m18-2m18.mp4` (Deadeye shooting videos folder; source 77.85 s to 137.85 s, the end of the clip; exactly 60.0 s; the first release is 0.9 s in, the last make goes through at 58.4 s).
