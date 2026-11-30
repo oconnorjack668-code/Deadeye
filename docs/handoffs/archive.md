@@ -2,6 +2,7 @@
 
 Older lines from INDEX.md, newest first. The handoff files themselves stay in this folder.
 
+- 2026-11-09 · new-clips-labelled · New clips labelled; rattle-out fix; phantom calls 24→7 · open: 4 → [handoff](2026-11-09-new-clips-labelled.md)
 - 2026-11-07 · new-test-footage · Crash reports closed; push keys added 7 Nov (done); plan for 3 new clips · open: 1 → [handoff](2026-11-07-new-test-footage.md)
 - 2026-11-03 · rim-finder · Find the hoop for me shipped; live hang fixed (plain worker); checked live · open: 3 → [handoff](2026-11-03-rim-finder.md)
 - 2026-11-03 · tracker-accuracy-bench · Bench suite 67→77%: slow phones, washed-out light; test-library button; rim notebook · open: 3 → [handoff](2026-11-03-tracker-accuracy-bench.md)
