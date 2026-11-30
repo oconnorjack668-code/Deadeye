@@ -1,6 +1,7 @@
 // src/lib/funnel.ts
-// How far the players who joined in a window got: set up, the welcome steps,
-// the tracker, and their first three hoops sessions. Read at /admin/funnel.
+// How far the players who joined in a window got: their email and the parent
+// gate, set up, the welcome steps, the tracker, and their first three hoops
+// sessions. Read at /admin/funnel.
 //
 // Each step counts players who ever reached it, as a share of those who
 // joined. The groups are not one straight line - a player can log shots by
@@ -13,6 +14,10 @@ export interface FunnelPlayer {
   setupDone: boolean;
   /** Their answer to "Where did you hear about Deadeye?" at sign-up (src/lib/heardFrom.ts), if any */
   heardFrom?: string | null;
+  /** Confirmed their email address (auth.users.email_confirmed_at is set) */
+  emailConfirmed?: boolean;
+  /** Said they are under 16 and no parent has approved yet (age_checks, 00036) */
+  waitingForParent?: boolean;
 }
 
 export interface FunnelSession {
@@ -48,6 +53,24 @@ export interface RouteRow {
   /** Logged at least one hoops session: the number a route is judged on */
   firstSession: number;
 }
+
+/**
+ * Events that are not a row here, on purpose: they come after the first
+ * session or belong to one feature, and are read with docs/funnel-counts.sql.
+ * Every other name in EVENT_NAMES must be a row (__tests__/funnel.test.ts).
+ */
+export const NOT_FUNNEL_ROWS: readonly EventName[] = [
+  'watch_back_played',
+  'watch_back_edited',
+  'play_opened',
+  'play_quiz_done',
+  'play_drawn',
+  'film_opened',
+  'film_done',
+  'share_card_shared',
+  'first_result_seen',
+  'first_result_go_again',
+];
 
 const EVENT_STEPS: Array<{ title: string; steps: Array<{ name: EventName; label: string }> }> = [
   {
@@ -127,6 +150,16 @@ export function buildFunnel(players: FunnelPlayer[], events: Array<{ user_id: st
     }
   }
 
+  // Between joining and finishing setup: is the stop before the app (email), at the parent gate, or in setup (S58)
+  const beforeSetup: FunnelGroup = {
+    title: 'Before setup',
+    steps: [
+      { key: 'email_confirmed', label: 'Confirmed their email', count: players.filter((p) => p.emailConfirmed).length },
+      { key: 'waiting_for_parent', label: 'Under 16 and waiting for a parent', count: players.filter((p) => p.waitingForParent).length },
+      { key: 'setup_started', label: 'Opened setup', count: reached.get('setup_started')?.size ?? 0 },
+    ],
+  };
+
   const eventGroups = EVENT_STEPS.map((g) => ({
     title: g.title,
     steps: g.steps.map((s) => ({ key: s.name, label: s.label, count: reached.get(s.name)?.size ?? 0 })),
@@ -153,6 +186,7 @@ export function buildFunnel(players: FunnelPlayer[], events: Array<{ user_id: st
     routes,
     groups: [
       { title: 'Joining and logging', steps: main },
+      beforeSetup,
       ...eventGroups,
     ],
     biggestDrop,

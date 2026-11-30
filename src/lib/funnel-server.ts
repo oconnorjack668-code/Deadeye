@@ -51,16 +51,28 @@ export async function loadFunnel(days: number): Promise<{ funnel: Funnel; exclud
     const cohort = cohortUsers.map((u) => u.id);
     // The optional sign-up answer (src/lib/heardFrom.ts); older accounts have none
     const heardOf = new Map(cohortUsers.map((u) => [u.id, normaliseHeardFrom(u.user_metadata?.heard_from)]));
+    const confirmed = new Set(cohortUsers.filter((u) => u.email_confirmed_at).map((u) => u.id));
 
-    const [profiles, events, sessions, first] = await Promise.all([
+    const [profiles, events, sessions, ageChecks, first] = await Promise.all([
       inBatches<{ id: string; onboarding_completed: boolean }>(cohort, (b) => admin.from('profiles').select('id, onboarding_completed').in('id', b)),
       inBatches<{ user_id: string; name: string }>(cohort, (b) => admin.from('app_events').select('user_id, name').in('user_id', b)),
       inBatches<FunnelSession>(cohort, (b) => admin.from('training_sessions').select('user_id, verified_by_video').in('user_id', b)),
+      // The sign-up age answer and parent approval (00036); only these two columns, never the parent's details
+      inBatches<{ user_id: string; is_16_plus: boolean; consent_status: string }>(cohort, (b) =>
+        admin.from('age_checks').select('user_id, is_16_plus, consent_status').in('user_id', b)
+      ),
       admin.from('app_events').select('day').order('day', { ascending: true }).limit(1).maybeSingle(),
     ]);
     const setup = new Set(profiles.filter((p) => p.onboarding_completed).map((p) => p.id));
+    const waiting = new Set(ageChecks.filter((a) => !a.is_16_plus && a.consent_status !== 'approved').map((a) => a.user_id));
     const funnel = buildFunnel(
-      cohort.map((id) => ({ id, setupDone: setup.has(id), heardFrom: heardOf.get(id) ?? null })),
+      cohort.map((id) => ({
+        id,
+        setupDone: setup.has(id),
+        heardFrom: heardOf.get(id) ?? null,
+        emailConfirmed: confirmed.has(id),
+        waitingForParent: waiting.has(id),
+      })),
       events,
       sessions
     );
