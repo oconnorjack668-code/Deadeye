@@ -108,8 +108,8 @@ One test, one change: a timed minute with the number on screen, against the firs
 - [x] Works with sound off.
 - [x] Shooter faceless (from behind). Window 0:02 to 1:02; avoid about 1:24 where the shooter looks back over the shoulder.
 - [x] Rebounder consent record: the rebounder is 18, an adult, and agreed to the video being posted (founder, 2026-11-30). The founder also says everyone in their videos has given consent. Safety-review block cleared.
-- [ ] Founder confirms a parent is OK with "O CONNOR" on the shirt plus a recognisable hall on public posts. Banners get a tight blur.
-- [ ] Founder decides whether "Free to start" counts as money talk (2026-11-30 decision). If yes: end card "Log your number." and captions drop "free to start".
+- [x] "O CONNOR" on the shirt and a recognisable hall: fine (founder, 2026-11-30: anything about their identity in posted videos is fine). Banners still get a tight blur (sponsors, not identity).
+- [x] "Free to start" stays (founder, 2026-11-30); it is not the money talk ruled out.
 - [x] One action at the end. "Link in bio" only once the bio link is confirmed live on that account (unconfirmed).
 - [x] safety-reviewer ran 2026-11-30: its block (rebounder consent) is cleared above; its other changes are applied here (face blur, "Count yours in Deadeye.", count wording, insert rules, comment and poll rules, softer TikTok caption).
 
