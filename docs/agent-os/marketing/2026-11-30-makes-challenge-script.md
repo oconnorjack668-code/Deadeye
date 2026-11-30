@@ -3,7 +3,7 @@
 Skills: all 10 loaded
 
 Written 2026-11-30 for the video-editor. Founder said yes to the idea on 2026-11-30.
-Founder's choices (2026-11-30): the recommended length (about 34 s, jump-cut minute with a 60 s clock); no founding offer anywhere (not on the video, not in captions); makes counted by Claude from the footage (below).
+Founder's choices (2026-11-30): the recommended length (about 34 s, jump-cut minute with a 60 s clock); no founding offer anywhere (not on the video, not in captions); makes counted from the footage, attempt 10 corrected by the founder, who was there (below).
 Source: `20261118_174626.mp4` (Deadeye shooting videos folder; 1080x2336, 30 fps, 2:18, from behind, fixed phone).
 Last week taught (knowledge file, first promo): most viewers left at 0:01, so frame one is a shot in the air, and the end says "link in bio", not an address to type.
 
@@ -12,37 +12,42 @@ Last week taught (knowledge file, first promo): most viewers left at 0:01, so fr
 - One hoop, left of frame, wall-mounted board. One shooter in a purple top ("O CONNOR" on the back), seen from behind. One rebounder (white tee) fetches the ball. Indoor hall, blue floor.
 - The ball leaves the top of the frame on most shots, then drops into frame. The whole rim stays in view the whole clip.
 - Sponsor banners (McMahons, Pettitt's SuperValu, Drover Foods) sit in the top third.
-- NOT in the footage: any app screen, HUD, clock or count. Nothing here is tracker output.
+- NOT in the source footage: any app screen, HUD, clock or count.
+- Tracked copy: the founder ran the clip through Deadeye's tracker and saved `deadeye-tracker-2026-11-30-vertical.mp4` (same folder; 1080x1920, 2:20, full clip, tracker overlay with count, %, source clock, MAKE/MISS flashes). Over 0:02 to 1:02 it calls all 11 attempts the same as the count below: 5/11 at 1:02.
 
-## The count: 6 makes from 11 attempts (source 0:02 to 1:02)
+## The minute: source 1:17.85 to 2:17.85, 9 makes from 11 (founder's pick: the best 60 s in the clip)
 
-Counted by Claude on 2026-11-30 from hoop close-ups at 15 to 30 frames a second. A make is the ball seen dropping through the net (the net whips on every one). Times are when the ball goes through the rim or leaves it. Clock = source time minus 2 s. Each release is about 1.2 to 1.7 s before the rim time.
+Founder, 2026-11-30: use the 60 s window with the most makes. The tracker's full-clip run gives 15 makes from 25 (0:00 to 2:18); the window with the most is the last minute, 9 from 11 (the first minute is 5 from 11). Any other 60 s window has 8 or fewer. Cut file: `s48-best-minute-1m18-2m18.mp4` (Deadeye shooting videos folder; source 77.85 s to 137.85 s, the end of the clip; exactly 60.0 s; the first release is 0.9 s in, the last make goes through at 58.4 s).
 
-| # | Rim time (source) | Clock | Result | What happens |
-|---|---|---|---|---|
-| 1 | 0:06.3 | 0:04 | Miss | Off the left side of the rim |
-| 2 | 0:11.3 | 0:09 | **Make 1** | Clean, straight through |
-| 3 | 0:17.5 | 0:15 | Miss | Off the board, drops past the right of the rim |
-| 4 | 0:22.0 | 0:20 | **Make 2** | Through, net flips up |
-| 5 | 0:27.2 | 0:25 | Miss | Off the back rim, bounces high to the right |
-| 6 | 0:33.1 | 0:31 | Miss | Front-right rim, drops outside the net. Closest call of the eleven: net does not move, so a miss |
-| 7 | 0:37.3 | 0:35 | **Make 3** | Straight through |
-| 8 | 0:43.0 | 0:41 | **Make 4** | Through, net whips hard |
-| 9 | 0:49.4 to 0:50.4 | 0:47 to 0:48 | Miss | Bounces high off the rim, comes back down, rolls off the left |
-| 10 | 0:54.3 to 0:55.1 | 0:52 to 0:53 | **Make 5** | Bounces up off the rim, drops in |
-| 11 | 0:59.3 to 1:00.0 | 0:57 to 0:58 | **Make 6** | Bounces up off the rim, drops in. Last shot of the minute |
+Every attempt is the founder's jump shot (checked on wide frames before each one). The rebounder's throws back and the one throw at the hoop near 2:05 are not counted (the tracker ignored them too). Each call checked by Claude on hoop close-ups and matches the tracker. Clock = time in the cut file.
 
-The next shot is released about 1:03.5, outside the minute, so it is not counted. N = 6.
+| # | Source | Clock | Result |
+|---|---|---|---|
+| 1 | 1:20.0 | 0:02 | **Make 1** |
+| 2 | 1:24.7 | 0:07 | **Make 2** |
+| 3 | 1:30.2 | 0:12 | **Make 3** |
+| 4 | 1:34.5 | 0:17 | Miss, off the left of the rim |
+| 5 | 1:41.5 | 0:24 | **Make 4**, rattles round the rim and drops in |
+| 6 | 1:45.5 | 0:28 | Miss, off the board |
+| 7 | 1:49.8 | 0:32 | **Make 5** |
+| 8 | 1:54.7 | 0:37 | **Make 6** |
+| 9 | 2:01.9 | 0:44 | **Make 7** |
+| 10 | 2:10.4 | 0:53 | **Make 8** |
+| 11 | 2:16.4 | 0:58 | **Make 9**, the fifth in a row (makes 5 to 9; the tracker flashes "5 IN A ROW") |
+
+Watch for: at source 1:58.2 (clock 0:40) something covers the lens for about 0.2 s, and at 1:59 to 2:00 and 2:06 to 2:07 the shooter walks close past the phone. Cut around them (dead time anyway).
+
+Earlier first-minute count (source 0:02 to 1:02, 5 from 11, attempt 10 a miss on the founder's call: the ball bounces outside the front of the rim) is no longer used. The tracker matched it 11 of 11.
 
 ## Ideas, ranked
 
-1. **Chosen: "One minute. 6 makes." jump-cut minute, about 34 s.** The real 60 s window (source 0:02 to 1:02), dead time cut, a clock in the corner that runs honestly from 0:00 to 0:60, and the make count stepping up on each make.
+1. **Chosen: "One minute. 9 makes." jump-cut minute, about 34 s.** The real 60 s window (source 1:17.85 to 2:17.85), dead time cut, a clock in the corner that runs honestly from 0:00 to 0:60, and the make count stepping up on each make.
 2. Real-time minute, about 63 s, no cuts. Not chosen.
 3. Slow-mo cold open. Not chosen; its best part (the last make in slow-mo) is in idea 1.
 
 Three openings for idea 1 (pick one, or post three versions):
 - A: frame one is the ball at the top of its arc, text "60 SECONDS. HOW MANY?"
-- B: frame one is make 4 (0:43.0) going through the net, text "THIS ONE COUNTED."
+- B: frame one is make 3 (source 1:30.2) going through the net, text "THIS ONE COUNTED."
 - C: frame one is the ball in the air, text "ONE BALL. ONE MINUTE." (matches footage: one ball, one rebounder; do not say "own rebounds" or "no rebounder")
 
 Pillar: the tracker on real shots / challenges. Variable this week: a timed challenge with the number on screen, against the first promo (app ad, no number).
@@ -51,40 +56,45 @@ Pillar: the tracker on real shots / challenges. Variable this week: a timed chal
 
 Crop: action fills y 270 to 1250; hoop, shooter and rebounder in frame. Tight blur on the three sponsor banners allowed (founder, 2026-11-20); no bands or washes. No blur on the shooter. Rebounder is 18 and consented (founder, 2026-11-30), so no face blur is needed; a tight face blur stays allowed if the founder prefers. Do not geotag either post.
 
-Every attempt cut keeps release to result whole. Misses stay in: 6 from 11 is the honest number.
+Every attempt cut keeps release to result whole. Misses stay in: 9 from 11 is the honest number.
 
-| Out | Source in | Picture | On-screen text | Sound |
+| Out | Source in (cut file time) | Picture | On-screen text | Sound |
 |---|---|---|---|---|
-| 0.0-2.0 | 0:41.5 to 0:43.3 (make 4) | Hook. Clock and count hidden (this is a look ahead, not the start of the minute). | Opening A, B or C (Anton, white on plate) | Hall sound, the real net sound only if it is on the clip |
-| 2.0-4.5 | 0:02 to 0:06.6 (attempt 1, miss) | The minute starts. Clock 0:00 appears and runs. Count 0. | **DEADEYE** by 3 s, small: "Count yours in Deadeye." | Hall sound |
-| 4.5-25.0 | Attempts 2 to 10, about 2.2 s each, rim times in the table above | One cut per attempt. Clock jumps to each attempt's clock time. Count steps up on makes 1 to 5 (clock 0:09, 0:20, 0:35, 0:41, 0:53). | Count in Geist 900, clock top corner | Soft tick on each count change, music bed under |
-| 25.0-28.0 | 0:58.0 to 1:00.3 (attempt 11, make 6) | Bounce off the rim, then 0.3 to 0.4 s slow-mo as it drops through the net | Count lands on **6** at clock 0:58 | Hit as the ball goes through |
-| 28.0-30.0 | 1:00.3 to 1:02 | Clock runs to 0:60 | **6 MAKES. 60 SECONDS.** | Tick |
-| 30.0-31.5 | App insert (if captured, see below) | Tester account logging 6 of 11 by hand | none | Bed |
-| 31.5-34.0 | End card (zinc-950, red logo) | Hold at least 1.5 s | **What's yours?** then **Log your number. Free to start.** Orange: **Link in bio** | Music out |
+| 0.0-2.0 | 10.6 to 12.6 (make 3) | Hook. Clock and count hidden (a look ahead, not the start of the minute). | Opening A, B or C (Anton, white on plate) | Hall sound, the real net sound only if it is on the clip |
+| 2.0-4.5 | 0.0 to 2.6 (make 1) | The minute starts. Clock 0:00 appears and runs. Count goes to 1. | **DEADEYE** by 3 s, small: "Count yours in Deadeye." | Hall sound |
+| 4.5-24.0 | Attempts 2 to 10, about 2.2 s each (clock times above) | One cut per attempt, release to result whole. Clock jumps to each attempt's time. Count steps up on makes 2 to 8. From make 5 on, a small streak tag "IN A ROW" counts 2, 3, 4. | Count in Geist 900, clock top corner | Soft tick on each count change, music bed under |
+| 24.0-27.5 | 56.6 to 58.9 (make 9) | Release, then 0.3 to 0.4 s slow-mo as it drops through the net | Count lands on **9**; tag **5 IN A ROW** | Hit as the ball goes through |
+| 27.5-29.5 | 58.9 to 60.0 | Clock runs to 0:60 | **9 MAKES. 60 SECONDS.** | Tick |
+| 29.5-31.0 | App insert (see below) | Tester account logging 9 of 11 by hand | none | Bed |
+| 31.0-34.0 | End card (zinc-950, red logo) | Hold at least 1.5 s | **What's yours?** then **Log your number. Free to start.** Orange: **Link in bio** | Music out |
 
-If the app insert is dropped, the end card starts at 30.0 and holds to 34.0.
+If the app insert is dropped, the end card starts at 29.5 and holds to 34.0.
 
-Rules for the numbers: N and each make time come from the footage counted shot by shot (by Claude, 2026-11-30), not from the app. Do not reshoot or choose a window just to raise N.
+Rules for the numbers: the count and make times come from the table above (Claude's check, tracker agrees). The window was picked for the most makes on the founder's word; the clock must still run one unbroken real minute of the clip. Do not reshoot or choose a window just to raise N.
 
-App insert (founder said keep it, 2026-11-30): 1.5 s, tester account only, logging by hand on `/basketball/new` > Enter totals: spot set, 11 shots, tap 6, "Added 6/11", header "6/11 · 55%". Captured 2026-11-30 on the live site in Chrome (desktop window; crop to the centre column, drop the top nav). Files in the founder's `Deadeye shooting videos/s48-app-insert/`: `s48-app-insert-6-of-11.gif` (7 steps), `added-6-of-11-closeup.png` (797x570), `session-header-6-of-11.png` (319x422, low-res: rebuild as a motion graphic from it or re-capture). The session was not saved. Checked: notes field not in shot, no real names (account shows "Test"), no friends, leaderboard, Today screen, price or founding-offer text. Cut before any save screen. Never show it as if the app tracked this footage.
+App insert (founder said keep it, 2026-11-30; hand-counted version only): 1.5 s, tester account only, logging by hand on `/basketball/new` > Enter totals: spot set, 11 shots, tap the make count. **The captures below show 6/11, an old count: re-capture with 9 ("Added 9/11", header "9/11 · 82%") before use.** Captured 2026-11-30 on the live site in Chrome (desktop window; crop to the centre column, drop the top nav). Files in the founder's `Deadeye shooting videos/s48-app-insert/`: `s48-app-insert-6-of-11.gif` (7 steps), `added-6-of-11-closeup.png` (797x570), `session-header-6-of-11.png` (319x422, low-res: rebuild as a motion graphic from it or re-capture). The session was not saved. Checked: notes field not in shot, no real names (account shows "Test"), no friends, leaderboard, Today screen, price or founding-offer text. Cut before any save screen. Never show it as if the app tracked this footage.
+
+## Version T: tracked (founder wants both versions to compare)
+
+Same 34 s structure and openings, with Deadeye's own overlay (count, %, clock, MAKE/MISS, streak flashes) instead of the added count and clock. Do not cut it from `deadeye-tracker-2026-11-30-vertical.mp4`: that run covers the whole clip, so at the start of the best minute its counter already reads 6/14 and it ends on 15/25. The founder re-runs the tracker on `s48-best-minute-1m18-2m18.mp4` so the counter runs 0/0 to 9/11 and its clock 0:00 to 1:00, then saves the vertical video; that file is the source for version T. Check its 11 calls against the table above before use. Hook text option: "DEADEYE COUNTED THIS ONE." No app insert needed.
 
 ## Words and claims
 
 - Voice-over: none. Captions carry it, so it works muted. The shooter's own voice is not used. Check the clip's audio for voices before keeping any original sound; if anyone speaks, replace with music and ball sounds.
 - Music: one track from TikTok's Commercial Music Library, chosen by the founder in the app at posting; Instagram uses a track from Meta's Sound Collection (never the TikTok one). Steady beat, no lyrics. No track is picked here.
-- Claims I will stand behind: "60 seconds" (the clock is source time), "6 makes" (counted shot by shot from the footage, said in the Instagram caption), "Free to start" (landing page says so).
-- Claims I will not make: that the tracker counted this clip, "every shot", "never misses", "100% accurate", "go pro", any urgency.
+- Claims I will stand behind: "60 seconds" (the clock is source time), "9 makes" (counted, tracker agrees), "5 in a row" (makes 5 to 9), "Free to start" (landing page says so).
+- Hand-counted version: do not say the tracker counted it. Tracked version: "Tracked in Deadeye" is true for this clip (founder's tracked file, 11 of 11 calls correct).
+- Claims I will not make: "every shot", "never misses", "100% accurate", "go pro", any urgency.
 - No founding offer and no money talk anywhere in this post (founder, 2026-11-30).
 
 ## Captions and hashtags (founder posts; nothing is posted by me)
 
 **TikTok:**
-> 60 seconds, one ball, 6 makes. That's the number to beat. What's yours? Any score counts. Log it in Deadeye, free to start. Link in bio.
+> 60 seconds, one ball, 9 makes. That's the number to beat. What's yours? Any score counts. Log it in Deadeye, free to start. Link in bio.
 > #DeadeyeDaily #basketballireland #shootingdrill #60secondchallenge #hoops
 
 **Instagram (Reel):**
-> 60 seconds. One ball. 6 makes from 11, counted shot by shot from the footage.
+> 60 seconds. One ball. 9 makes from 11, the last five in a row. (Tracked version: "9 from 11, tracked in Deadeye.")
 >
 > Beat it, then log your own number in Deadeye: Hoops, New session, enter your makes. Any score counts. Your first number is the one you beat next time.
 >
@@ -103,10 +113,10 @@ One test, one change: a timed minute with the number on screen, against the firs
 ## Checks run before handing over
 
 - [x] Frame one is action (a make going through); Deadeye named by 3 s.
-- [x] No claim the footage or code does not back; no tracker output implied.
-- [x] Count checked shot by shot at 15 to 30 frames a second (2026-11-30).
+- [x] No claim the footage or code does not back; tracker output only claimed in the tracked version.
+- [x] Best-minute count checked shot by shot on hoop close-ups, every attempt the founder's, tracker agrees 11/11 (2026-11-30).
 - [x] Works with sound off.
-- [x] Shooter faceless (from behind). Window 0:02 to 1:02; avoid about 1:24 where the shooter looks back over the shoulder.
+- [x] Shooter mostly from behind; the founder's face and identity are fine (2026-11-30).
 - [x] Rebounder consent record: the rebounder is 18, an adult, and agreed to the video being posted (founder, 2026-11-30). The founder also says everyone in their videos has given consent. Safety-review block cleared.
 - [x] "O CONNOR" on the shirt and a recognisable hall: fine (founder, 2026-11-30: anything about their identity in posted videos is fine). Banners still get a tight blur (sponsors, not identity).
 - [x] "Free to start" stays (founder, 2026-11-30); it is not the money talk ruled out.
