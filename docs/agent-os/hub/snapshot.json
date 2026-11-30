@@ -698,12 +698,12 @@
       "status": "ok"
     },
     {
-      "detail": "Live and up to date: the latest version (PR #176, 26 Nov) is running (checked 29 Nov).",
+      "detail": "Live and up to date: the latest version (PR #176, 26 Nov) is running (checked 30 Nov).",
       "name": "Live site",
       "status": "ok"
     },
     {
-      "detail": "No errors on the live site in the last 24 hours (checked 29 Nov).",
+      "detail": "No errors on the live site in the last 24 hours (checked 30 Nov).",
       "name": "Errors and crash reports",
       "status": "ok"
     },
@@ -713,7 +713,7 @@
       "status": "warn"
     },
     {
-      "detail": "1 open, checks green: PR #95 (agent scheduled runs) (checked 29 Nov).",
+      "detail": "1 open, checks green: PR #95 (agent scheduled runs) (checked 30 Nov).",
       "name": "Code changes",
       "status": "ok"
     }
@@ -758,13 +758,18 @@
   ],
   "log": [
     {
-      "at": "2026-11-29T08:09:21Z",
+      "at": "2026-11-30T08:09:48Z",
       "text": "Morning check: no live errors in 24 hours, live site on the newest version (PR #176), 1 pull request open with green checks.",
       "tone": "ok"
     },
     {
-      "at": "2026-11-28T19:02:12Z",
-      "text": "To-do list rebuilt from STATUS (main e041f4f): 30 open (1 pull requests), 0 new, 0 gone since the last update.",
+      "at": "2026-11-29T19:02:17Z",
+      "text": "To-do list rebuilt from STATUS (main e041f4f): 29 open (0 pull requests), 0 new, 1 gone since the last update.",
+      "tone": "ok"
+    },
+    {
+      "at": "2026-11-29T08:09:21Z",
+      "text": "Morning check: no live errors in 24 hours, live site on the newest version (PR #176), 1 pull request open with green checks.",
       "tone": "ok"
     },
     {
@@ -851,11 +856,6 @@
       "at": "2026-11-24T00:18:39Z",
       "text": "PR #168 (D4 setup) checked at de40483: safety PASS (privacy block fixed); typegen, tsc, eslint, 1937 tests pass; migrations 00068 (before merge) and 00069 (after deploy); no env vars.",
       "tone": "good"
-    },
-    {
-      "at": "2026-11-24T00:15:00Z",
-      "text": "PR #168 (D4 setup) re-checked at e78b9ca (builder knowledge only): safety still BLOCK, setup_started missing from the privacy policy step list; typegen, tsc, eslint, 73 covering tests pass; no env vars.",
-      "tone": "warn"
     }
   ],
   "scoreboard": {
@@ -872,6 +872,6 @@
     "setup": 24,
     "third": 0
   },
-  "updatedAt": "2026-11-29T08:09:21Z",
+  "updatedAt": "2026-11-30T08:09:48Z",
   "updatedBy": "Morning check"
 }
