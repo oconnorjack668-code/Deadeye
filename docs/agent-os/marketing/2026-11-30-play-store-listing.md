@@ -28,7 +28,7 @@ TRACK YOUR SHOTS
 CHECK YOUR FORM
 - Film your jumper and see a skeleton overlay of your shot
 - See your knee bend, release angle and release time
-- Shot tracking and form check run on your phone. Video is uploaded only if you choose to send a clip to your coach
+- Shot tracking and form check run on your phone. Video is uploaded only if you choose to: to keep a clip in Saved clips, or to send one to your coach
 
 TRAIN WITH A PLAN
 - 168 drills with instructions
@@ -65,6 +65,6 @@ Deadeye is free to start. For players aged 13+; players under 16 need a parent o
 
 **Dropped from the old copy, and why:** "TRACK EVERY SHOT" and "counts your %" (reads as an accuracy promise; the review screen exists to fix calls), "hot and cold zones" and "adjusted for your height" (not in code), "160+ exercises" (count not checkable), "150 drills" (it is 168), "your videos never leave your device" (optional clip upload exists), "unlimited AI coaching" (daily cap), every emoji.
 
-**Screenshots** (README order, tester account only, no minor, no other player's name): dashboard, shot tracker, form check, AI coach report, programmes, IQ quiz, badges. The NBA Style Match shot is optional: the listing no longer mentions it.
+**Screenshots** (README order, adult with written consent, or the founder faceless with a parent's yes; no leaderboard or friends screens; no minor, no other player's name): dashboard, shot tracker, form check, AI coach report, programmes, IQ quiz, badges. The NBA Style Match shot is optional: the listing no longer mentions it.
 
 **Not for this listing yet:** any "Android" line in posts waits until the Play listing is live (STATUS S3; Play build needs a 14-day closed test with 12 testers).
