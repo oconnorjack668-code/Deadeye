@@ -17,6 +17,24 @@ Each item:
 - Result: <after a week live: the numbers, then kept or dropped>
 ```
 
+## S58 · 33 new sign-ups, none got into setup · NEXT (P1, provisional, found by support-triage 2026-11-30)
+
+Report: [support 2026-11-30](reports/2026-11-30-support.md) · for builder to check the cause first, after the founder's check
+
+- Hypothesis: 33 accounts joined 23-30 Nov (35 to 68). In the 7-day column finished setup, welcome and every later step are 0, and all 33
+  gave the same sign-up answer ("A friend or teammate"). Either they are not people (`signup/page.tsx:59` calls `auth.signUp` from the
+  browser with no bot check, so a script can skip the form) or real players are stuck at the email step (hourly email limit, spam, a bad
+  link). Not confirmed: no report text, no Supabase or Vercel access from the cloud. No code fault found in sign-up, verify-email, the
+  callback or D4 setup (migrations 00068/00069 applied 24 Nov).
+- Change: founder check first (Supabase Users: how many of the 33 confirmed; Auth logs: any `over_email_send_rate_limit`; Resend bounces).
+  Then by result: bots, turn on Supabase CAPTCHA (Turnstile) and pass `captchaToken` in `signup/page.tsx:59` and `verify-email/page.tsx:42`;
+  email limit, raise it and check Resend; confirmed but stuck, builder reproduces on the live site. In all cases add a "Started setup" row
+  (`setup_started`) to `src/lib/funnel.ts` and a test that every name in `events.ts` is a funnel row.
+- Signal: no new report of this; next Monday's file shows how many new accounts started setup, and "joined" no longer jumps with 0 activity.
+- Safety: <safety-reviewer verdict> (CAPTCHA adds a third-party script and sends a token and the player's IP to Cloudflare: privacy page and DPIA)
+- Founder checklist: <from release-checker>
+- Result:
+
 ## E1 · First log opens in "Enter totals" · kept (shipped 2026-10-22)
 
 Report: [2026-10-22](reports/2026-10-22-activation.md) · Branch: `exp/E1-totals-first-log` (commit 34cd6a8, 1 commit ahead of main)
@@ -209,7 +227,7 @@ Report: [2026-11-09](reports/2026-11-09-activation.md)
 - Founder checklist: <from release-checker>
 - Result:
 
-## E6 · Marker for a no-session player reaching the dashboard · NEXT
+## E6 · Marker for a no-session player reaching the dashboard · idea (was NEXT; paused behind S58 on 2026-11-30, support-triage P1; returns to NEXT if S58 needs no code)
 
 Report: [2026-11-23](reports/2026-11-23-activation.md), [2026-11-16](reports/2026-11-16-activation.md) (first proposed [2026-11-09](reports/2026-11-09-activation.md))
 
