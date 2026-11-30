@@ -130,7 +130,7 @@ describe('buildFunnel', () => {
     const before = f.groups.find((g) => g.title === 'Before setup');
     expect(before?.steps.map((s) => [s.label, s.count])).toEqual([
       ['Confirmed their email', 2],
-      ['Under 16 and waiting for a parent', 1],
+      ['Under 16, not approved by a parent', 1],
       ['Opened setup', 2],
     ]);
     // The main line, and so the biggest drop, is unchanged

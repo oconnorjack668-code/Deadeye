@@ -155,7 +155,7 @@ export function buildFunnel(players: FunnelPlayer[], events: Array<{ user_id: st
     title: 'Before setup',
     steps: [
       { key: 'email_confirmed', label: 'Confirmed their email', count: players.filter((p) => p.emailConfirmed).length },
-      { key: 'waiting_for_parent', label: 'Under 16 and waiting for a parent', count: players.filter((p) => p.waitingForParent).length },
+      { key: 'waiting_for_parent', label: 'Under 16, not approved by a parent', count: players.filter((p) => p.waitingForParent).length },
       { key: 'setup_started', label: 'Opened setup', count: reached.get('setup_started')?.size ?? 0 },
     ],
   };

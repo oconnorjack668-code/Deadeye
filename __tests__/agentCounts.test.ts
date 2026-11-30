@@ -105,6 +105,21 @@ describe('countsFile', () => {
     expect(big).toContain('- Players who picked a home club: 0');
   });
 
+  // Safety review of S58: Everyone minus the 7 days would give back older under-16s with no parent approval
+  it('shows the under-16 row for the 7 days only, with a line saying so', () => {
+    const row = (count: number) => ({ title: 'Before setup', steps: [{ key: 'waiting_for_parent', label: 'Under 16, not approved by a parent', count }] });
+    const everyone = funnel(24, 18, 6);
+    const week = funnel(17, 12, 6);
+    everyone.groups.push(row(8));
+    week.groups.push(row(6));
+    const file = countsFile('2026-10-26', everyone, week, { reportsNew: 0, reportsOpen: 0, crashesOpen: 0 });
+    expect(file).toContain('| Under 16, not approved by a parent | - | 6 (35%) |');
+    expect(file).toContain('Waiting for a parent is shown for the 7 days only; `/admin/funnel` has the rest.');
+    expect(file).not.toContain('8 (33%)');
+    // Without the row there is no line
+    expect(countsFile('2026-10-26', funnel(24, 18, 6), funnel(17, 12, 6), { reportsNew: 0, reportsOpen: 0, crashesOpen: 0 })).not.toContain('Waiting for a parent');
+  });
+
   it('keeps a 0 as 0: nobody reached it, so nobody can be picked out', () => {
     const file = countsFile('2026-10-26', funnel(24, 18, 0), funnel(17, 12, 0), { reportsNew: 0, reportsOpen: 0, crashesOpen: 0 });
     expect(file).toContain('| Logged a 1st hoops session | 0 (0%) | 0 (0%) |');

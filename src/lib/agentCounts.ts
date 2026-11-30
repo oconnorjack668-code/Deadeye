@@ -157,6 +157,9 @@ function funnelCell(count: number, joined: number): string {
   return isSmall(count) ? publicCount(count) : `${count}${pct(count, joined)}`;
 }
 
+/** The Before setup row (src/lib/funnel.ts) that only the 7-day column shows */
+const WAITING_FOR_PARENT = 'waiting_for_parent';
+
 /** The step count on the main line with this label, to tell if the biggest drop would give a small one away */
 function mainCount(f: Funnel, label: string): number {
   return f.groups[0]?.steps.find((s) => s.label === label)?.count ?? 0;
@@ -180,8 +183,13 @@ export function countsFile(date: string, everyone: Funnel, week: Funnel, reports
     group.steps.forEach((step, i) => {
       const w = week.groups[g]?.steps[i]?.count ?? 0;
       const weekCell = !weekHidden ? funnelCell(w, week.joined) : step.key === 'joined' ? `under ${ROUTE_GROUP_MIN}` : '-';
-      lines.push(`| ${step.label} | ${funnelCell(step.count, everyone.joined)} | ${weekCell} |`);
+      // Everyone minus the 7 days would give back a small count of older under-16s with no approval (safety review of S58)
+      const everyoneCell = step.key === WAITING_FOR_PARENT ? '-' : funnelCell(step.count, everyone.joined);
+      lines.push(`| ${step.label} | ${everyoneCell} | ${weekCell} |`);
     });
+    if (group.steps.some((s) => s.key === WAITING_FOR_PARENT)) {
+      lines.push('', 'Waiting for a parent is shown for the 7 days only; `/admin/funnel` has the rest.');
+    }
   });
   lines.push(
     '',
