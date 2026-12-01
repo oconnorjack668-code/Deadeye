@@ -216,6 +216,28 @@
   "calls": [
     {
       "agent": "release-checker",
+      "detail": "Opened 2026-11-30 from docs/handoff-2026-11-30-agent-os. Check its safety verdict and checks on GitHub before approving.",
+      "group": "live",
+      "id": "pr-178",
+      "kind": "merge",
+      "link": "https://github.com/oconnorjack668-code/Deadeye/pull/178",
+      "onApprove": "The next Claude Code session merges PR #178 if its checks are green and it is up to date with main.",
+      "title": "Merge PR #178: Docs: STATUS and handoff, weekly Agent OS run 2026-11-30",
+      "words": "merge 178"
+    },
+    {
+      "agent": "release-checker",
+      "detail": "Safety PASS (notes: DPIA R8 line before 7 Dec). Checks pass: typegen, tsc, eslint, tests 1952/1952. No migrations, no env vars.",
+      "group": "live",
+      "id": "pr-177",
+      "kind": "merge",
+      "link": "https://github.com/oconnorjack668-code/Deadeye/pull/177",
+      "onApprove": "The next Claude Code session merges PR #177 if its checks are green and it is up to date with main.",
+      "title": "Merge PR #177: S58: count where new sign-ups stop before setup, and hide counts under 5 in the public file",
+      "words": "merge 177"
+    },
+    {
+      "agent": "release-checker",
       "detail": "Opened 2026-11-12 from agent-os. Check its safety verdict and checks on GitHub before approving.",
       "group": "live",
       "id": "pr-95",
@@ -235,23 +257,13 @@
       "title": "Next session: try the new build on your phone"
     },
     {
-      "agent": "Lead",
-      "detail": "public.profiles_age_bracket_bak (37 rows, RLS on, no grants to anon/authenticated) holds every player's age bracket from before 00069 ran (24 Nov), the only way to undo the move (old 18-22 vs 30+ can't be recovered otherwise). Once S56 shows setup and the leaderboard right, drop it (drop table public.profiles_age_bracket_bak;), around 1 Dec. A later migration can also drop the old values (13, 14-17, 18-22, 23-30, 30+) from the CHECK once nothing writes them; re-run 00069 first. Last checked: 2026-11-24: created and counted (37).",
-      "group": "agents",
-      "id": "S57",
-      "kind": "approve",
-      "link": "https://github.com/oconnorjack668-code/Deadeye/blob/main/docs/STATUS.md",
-      "onApprove": "Lead picks this up in the next session and records the result in STATUS (S57).",
-      "title": "Drop the age-bracket backup table after S56 passes"
-    },
-    {
       "agent": "founder",
-      "detail": "Instagram/TikTok series \"Can I become a better shooter by tracking every shot?\": 8 posts over 2 weeks from 23 Nov, faceless by default (the founder is under 18; face or voice needs a parent's written consent), sessions recorded on the tester account. Plan: docs/agent-os/marketing/2026-11-18-shooting-series.md (on PR #144's branch until merged). Check #DeadeyeDaily and #DeadEye in each app before using them. Competition lines (posts 4, 7, 8) only once S50 is done. Last checked: 2026-11-18: plan written, safety-reviewer passed it.",
+      "detail": "Instagram/TikTok series \"Can I become a better shooter by tracking every shot?\": 8 posts over 2 weeks from 23 Nov, faceless by default (the founder is under 18; face or voice needs a parent's written consent), sessions recorded on the tester account. Plan: docs/agent-os/marketing/2026-11-18-shooting-series.md (on PR #144's branch until merged). Check #DeadeyeDaily and #DeadEye in each app before using them. Competition lines (posts 4, 7, 8) only once S50 is done. Last checked: 2026-11-30: not started; the founder has no court for a couple of days. Day 1 moves to the first court day and the 14-day calendar shifts with it (same sessions). Competition lines (posts 4, 7, 8) still wait on S50. 2026-11-18: plan written, safety-reviewer passed it.",
       "group": "yours",
       "id": "S51",
       "kind": "task",
       "link": "https://github.com/oconnorjack668-code/Deadeye/pull/144",
-      "title": "Film the first shooting-series post on Mon 23 Nov"
+      "title": "Film Day 1 of the shooting series once you can get to a court"
     },
     {
       "agent": "founder",
@@ -263,13 +275,14 @@
       "title": "Finish the pre-launch steps (competition is already on)"
     },
     {
-      "agent": "founder",
-      "detail": "Next video idea from marketing: a 60-second makes challenge, filmed from behind by the founder or another adult, phone on a bag, nobody else in the hall (S10). Approve it or pick another; marketing then writes the script. The other idea (the first promo with three openings) is dropped: the founder is not using that video, its quality is not good enough (18 Nov). Last checked: 2026-11-20: new footage 20261118_174626.mp4 (Deadeye shooting videos folder, 2:18, from behind, rebounder consent confirmed, founder's name on shirt fine) suits it; recommended to the founder, no yes yet.",
-      "group": "decide",
+      "agent": "marketing",
+      "detail": "Next video idea from marketing: a 60-second makes challenge, filmed from behind by the founder or another adult, phone on a bag, nobody else in the hall (S10). Approve it or pick another; marketing then writes the script. The other idea (the first promo with three openings) is dropped: the founder is not using that video, its quality is not good enough (18 Nov). Last checked: 2026-11-30: founder said yes. Use 20261118_174626.mp4 (from behind, rebounder consent confirmed); no new filming needed. 2026-11-20: new footage 20261118_174626.mp4 (Deadeye shooting videos folder, 2:18, from behind, rebounder consent confirmed, founder's name on shirt fine) suits it; recommended to the founder, no yes yet.",
+      "group": "agents",
       "id": "S48",
-      "kind": "task",
+      "kind": "approve",
       "link": "https://github.com/oconnorjack668-code/Deadeye/blob/main/docs/STATUS.md",
-      "title": "Say yes or no to a 60-second makes challenge as the next video"
+      "onApprove": "Marketing picks this up in the next session and records the result in STATUS (S48).",
+      "title": "Marketing writes the 60-second makes script from the 18 Nov footage"
     },
     {
       "agent": "marketing",
@@ -322,33 +335,6 @@
     },
     {
       "agent": "founder",
-      "detail": "Idea from the founder (17 Nov): a \"blur my face\" option in Settings for under-18 players. Assumed to mean a player's own choice for clips and share cards they make in the app, not blur as a fix in Deadeye's own promo videos (that would change the founder's 2026-10-20 no-blur rule; founder to say if that was meant). Needs: what it blurs (share cards, saved clips, coach-visible video), a designer mockup, then safety-reviewer (a blurred child can still be recognised by kit, hall or voice, so it is extra protection, never a stand-in for consent). Last checked: 2026-11-17: no blur feature in the app today.",
-      "group": "decide",
-      "id": "S41",
-      "kind": "task",
-      "link": "https://github.com/oconnorjack668-code/Deadeye/blob/main/docs/STATUS.md",
-      "title": "Say what \"blur my face\" should blur, so the designer can draw it"
-    },
-    {
-      "agent": "founder",
-      "detail": "Tracker speed, merged and live 14 Nov: #113 (a7e98ba) half speed when an upload loses frames; #115 (34b12cd) live camera frames cropped on the graphics chip; #118 (9d84e81) uploads decoded with WebCodecs; #119 (d86f0ad) plays the clip instead if decoding scores nothing in 8 s; #120 (d34f1f4) the service worker no longer serves stale tracker workers. Founder, on a phone: reload the app once (to pick up the new service worker), then upload a clip (\"Checking every frame of the clip, without playing it\", faster than the clip's length) and do a short live session (calls should arrive; before... Last checked: 2026-11-14: live site, Chrome, tester: 20 s upload decoded in under 7 s, 3/3 right.",
-      "group": "yours",
-      "id": "S38",
-      "kind": "task",
-      "link": "https://github.com/oconnorjack668-code/Deadeye/pull/113",
-      "title": "On your phone: reload the app, upload a clip, do a short live session"
-    },
-    {
-      "agent": "founder",
-      "detail": "Tracker accuracy, merged 14 Nov in #108 (70ac521), with the four runs that lost calls accepted by the founder: bench 535 to 595 of 656, hold-out clip 5 120 to 133 of 174. Founder: try it in a real session on a phone; /admin/tracker should show fewer switched and never-called shots as sessions are saved. Last checked: 2026-11-14: merged.",
-      "group": "yours",
-      "id": "S37",
-      "kind": "task",
-      "link": "https://github.com/oconnorjack668-code/Deadeye/pull/108",
-      "title": "Use the tracker in a real session on your phone"
-    },
-    {
-      "agent": "founder",
       "detail": "Sign the DPIA (docs/legal/dpia.md, section 7) with the account holder, then its 7 open actions (action 7, routine import, is done apart from S21). Add the marketing footage pipeline (stills go to Anthropic in Claude Code sessions), and Focus Finder AI plans (PR #103). From its safety review: section 1 row (free text, picked weaknesses, position, level, make rates, IQ scores, coach read counts, setup goals; team age group, level, size; contract plus parent consent for 13-15; plan kept for the account's life, text not kept, provider 30 days); R5 support line now shown in the browser; R11... Last checked: 2026-11-13: still DRAFT; sign-up answer row and R8 added on PR #97.",
       "group": "yours",
       "id": "S1",
@@ -358,31 +344,13 @@
     },
     {
       "agent": "founder",
-      "detail": "Hoop model credits (ml/rim-detector/ATTRIBUTION.md): rim-finding shipped 3 Nov, CC BY needs the credit. Done: ballllls, X-Basket, basketball-computer-vision (links added 11 Nov). Missing: the page link for Basketball Shot Tracking (311 images, CC BY 4.0, classes ball, rim, backboard; the Colab file was Basketball Shot Tracking.coco.zip). Not found by the founder or by web search. If it cannot be found, ask whether to drop that dataset and retrain. Last checked: 2026-11-11: 3 of 4 linked.",
-      "group": "yours",
-      "id": "S2",
-      "kind": "task",
-      "link": "https://github.com/oconnorjack668-code/Deadeye/blob/main/docs/STATUS.md",
-      "title": "Find the link for the last hoop dataset, or say drop it and retrain"
-    },
-    {
-      "agent": "founder",
-      "detail": "Billing: Stripe Pro live by 2027-01-08. Every field to fill in, step by step (sandbox A-E, live F), is in docs/handoffs/2026-11-20-pricing-stripe.md (\"Stripe steps\"); the founder does it with their mam, who holds the account (18+) and the payout IBAN. Choices already made: Pick what you need (not Managed Payments), subscriptions and invoices, no Collect tax yet, prices tax-inclusive, free week added by the app. Club billing by 2027-02-01 (ask Claude by mid-December); then the Play Store (docs/play-store/README.md). Last checked: 2026-11-20: sandbox account started; waiting until the founder is with their mam to enter the details.",
+      "detail": "Billing: Stripe Pro live by 2027-01-08. Every field to fill in, step by step (sandbox A-E, live F), is in docs/handoffs/2026-11-20-pricing-stripe.md (\"Stripe steps\"); the founder does it with their mam, who holds the account (18+) and the payout IBAN. Choices already made: Pick what you need (not Managed Payments), subscriptions and invoices, no Collect tax yet, prices tax-inclusive, free week added by the app. Club billing by 2027-02-01 (ask Claude by mid-December); then the Play Store (docs/play-store/README.md); at the Play Store launch (or a club trial with a full team), consider an... Last checked: 2026-11-20: sandbox account started; waiting until the founder is with their mam to enter the details.",
       "due": "2027-01-08",
       "group": "yours",
       "id": "S3",
       "kind": "task",
       "link": "https://github.com/oconnorjack668-code/Deadeye/blob/main/docs/STATUS.md",
       "title": "Stripe Pro live by 8 Jan (domain and email done)"
-    },
-    {
-      "agent": "founder",
-      "detail": "Tuesday video v4: parent/adult consent for the shooter and the bystander in clip 16761, then post with a TikTok/Meta library sound (AI label if the AI voice is used). Last checked: 2026-11-11.",
-      "group": "yours",
-      "id": "S5",
-      "kind": "task",
-      "link": "https://github.com/oconnorjack668-code/Deadeye/blob/main/docs/STATUS.md",
-      "title": "Get consent for the two people in the Tuesday video, then post it"
     },
     {
       "agent": "founder",
@@ -395,15 +363,6 @@
     },
     {
       "agent": "founder",
-      "detail": "Tracker visuals (PR #99): try them on a phone in a real session, inline and full screen sideways; only checked on stills from the sample clip so far. Also decide whether \"N in a row\" should show at phone size (it is left out there when it would cover the full-screen button). Last checked: 2026-11-13.",
-      "group": "yours",
-      "id": "S27",
-      "kind": "task",
-      "link": "https://github.com/oconnorjack668-code/Deadeye/pull/99",
-      "title": "Try the tracker visuals on your phone and decide on \"N in a row\""
-    },
-    {
-      "agent": "founder",
       "detail": "New filming for posts: phone in shot on a bag, head height, not facing windows, nobody else in the hall, a girl player for some posts. Last checked: 2026-11-11.",
       "group": "yours",
       "id": "S10",
@@ -413,30 +372,12 @@
     },
     {
       "agent": "founder",
-      "detail": "Getting players in. Counts 16 Nov (docs/agent-os/data/2026-11-16-funnel.md on the agent-os branch): 35 joined, 27 finished setup, 3 logged a first session; 2 joined in the last 7 days (both set up, 0 first sessions). Not started by the founder (18 Nov): the Wexford Blazers next step (agree a head coach and start date, dated 9 Nov in docs/agent-os/clubs/pipeline.md), the Enniscorthy and Gorey drafts (2026-11-09-clubs.md), and all three outreach routes in docs/agent-os/outreach/routes.md (E0 messages, local media, FDYS: all drafted, none sent). Last checked: 2026-11-18: founder says the Blazers trial and the two club emails are not started; the 13-15 Nov weekend posts were never made.",
+      "detail": "Getting players in. Counts 16 Nov (docs/agent-os/data/2026-11-16-funnel.md on the agent-os branch): 35 joined, 27 finished setup, 3 logged a first session; 2 joined in the last 7 days (both set up, 0 first sessions). Not started by the founder (18 Nov): the Wexford Blazers next step (agree a head coach and start date, dated 9 Nov in docs/agent-os/clubs/pipeline.md), the Enniscorthy and Gorey drafts (2026-11-09-clubs.md), and all three outreach routes in docs/agent-os/outreach/routes.md (E0 messages, local media, FDYS: all drafted, none sent). Last checked: 2026-11-30: founder chose E0 first. A short, casual message with the founding offer (first 100 get 3 months of Pro free) and deadeye.ie is in docs/handoffs/2026-11-30-cleanup-outreach.md; not sent yet. Blazers and the two club emails still not started. 2026-11-18: founder says the Blazers trial and the two club emails are not started; the 13-15 Nov weekend posts were never made.",
       "group": "yours",
       "id": "S11",
       "kind": "task",
       "link": "https://github.com/oconnorjack668-code/Deadeye/blob/main/docs/STATUS.md",
-      "title": "Pick one to start: Blazers trial, the two club emails, or messaging 5 players"
-    },
-    {
-      "agent": "founder",
-      "detail": "Hoop finder: retry with the live camera on a phone (Chrome's permission bubble blocked it in testing). Last checked: unconfirmed since 2026-11-03.",
-      "group": "yours",
-      "id": "S13",
-      "kind": "task",
-      "link": "https://github.com/oconnorjack668-code/Deadeye/blob/main/docs/STATUS.md",
-      "title": "Try \"Find the hoop for me\" with the live camera on your phone"
-    },
-    {
-      "agent": "founder",
-      "detail": "Error tracking: Sentry is not in the app, so support-triage has only Vercel errors (kept about an hour on Hobby). Adding Sentry needs a backlog item and a safety review. Last checked: 2026-11-11.",
-      "group": "decide",
-      "id": "S15",
-      "kind": "task",
-      "link": "https://github.com/oconnorjack668-code/Deadeye/blob/main/docs/STATUS.md",
-      "title": "Decide whether to add Sentry to catch app errors"
+      "title": "Send the E0 message to about 5 people you know (in the 30 Nov handoff)"
     },
     {
       "agent": "Lead",
@@ -459,15 +400,6 @@
     },
     {
       "agent": "founder",
-      "detail": "US transfer for AI data: sources disagree on whether Anthropic is on the EU-US Data Privacy Framework list. Its DPA's EU SCCs cover the transfer either way; record a check of dataprivacyframework.gov or a short transfer impact assessment in the DPIA (action 7). Applies to every AI feature, not only routine import. Last checked: 2026-11-11: raised by the safety re-review.",
-      "group": "decide",
-      "id": "S21",
-      "kind": "task",
-      "link": "https://github.com/oconnorjack668-code/Deadeye/blob/main/docs/STATUS.md",
-      "title": "Get a legal answer on AI data going to the US, then note it in the DPIA"
-    },
-    {
-      "agent": "founder",
       "detail": "Trend board TikTok gap. Done 13 Nov: docs/agent-os/trends/ads.md filled from marketing's scan (written in by the lead on the founder's word; the agent's write was blocked by the older guard in the main checkout, fixed once the main checkout is pulled) plus the Meta Ad Library, Ireland, read in a browser. Left: TikTok Creative Center (Top Ads, Trend Discovery) needs a TikTok for Business login; the founder logs in (free) and pastes UK Trend Discovery, Sports, 7 days, or marketing keeps working without it. Last checked: 2026-11-13: board written; TikTok login gap.",
       "group": "yours",
       "id": "S32",
@@ -484,15 +416,6 @@
       "link": "https://github.com/oconnorjack668-code/Deadeye/blob/main/docs/STATUS.md",
       "onApprove": "Designer, then safety-reviewer picks this up in the next session and records the result in STATUS (S33).",
       "title": "Designer makes the FDYS poster, then the safety reviewer checks it"
-    },
-    {
-      "agent": "founder",
-      "detail": "Film and Plays (docs/plans/film-and-plays.md), merged in #112 and live: Plays (36 library plays, editor, role quiz, team playbook, assigning) is open to everyone. Film (39 starter clips, all free; YouTube does not allow charging for embedded video) is open to players: the founder set FILM_LIVE=true (Production) on 14 Nov and every production deploy since has it (checked 18 Nov: latest is #131, 8298a8e). It went live before the DPIA was signed. Founder: (1) sign the DPIA (S1; rows for plays and film, YouTube as a recipient, R12, R13 added 14 Nov), planned for 19 Nov; if that slips, set... Last checked: 2026-11-18: Vercel env FILM_LIVE (Production, created 14 Nov) and production deploys checked; Film open to players. 2026-11-14: live as the tester: /plays lists the library (12 free), a play animates through its 6 steps, /film shows \"Film is on the way\"; DB has 36 plays, 39 published free clips, 2 packs.",
-      "group": "yours",
-      "id": "S36",
-      "kind": "task",
-      "link": "https://github.com/oconnorjack668-code/Deadeye/pull/112",
-      "title": "Check a few Film clips for adverts and the plays for basketball mistakes"
     }
   ],
   "clubs": {
@@ -710,12 +633,12 @@
       "status": "ok"
     },
     {
-      "detail": "Live and up to date: the latest version (PR #176, 26 Nov) is running (checked 30 Nov).",
+      "detail": "Live and up to date: the newest change on main (PR #184, 30 Nov) is running (checked 1 Dec).",
       "name": "Live site",
       "status": "ok"
     },
     {
-      "detail": "No server errors in the last 24 hours (checked 30 Nov). 4 crash reports open; paste them from Owner tools so support can rank them.",
+      "detail": "No real server errors in the last 24 hours (checked 1 Dec; 1 harmless warning from the reminders job ignored). 4 crash reports open as of 30 Nov; paste them from Owner tools so support can rank them.",
       "name": "Errors and crash reports",
       "status": "ok"
     },
@@ -725,7 +648,7 @@
       "status": "warn"
     },
     {
-      "detail": "3 open: PR #177 (sign-up counts, S58), PR #178 (status notes), PR #95 (agent runs). Checks pending on the new two (30 Nov).",
+      "detail": "3 open, all checks pass: PR #177 (sign-up counts, S58), PR #178 (status notes), PR #95 (agent runs) (checked 1 Dec).",
       "name": "Code changes",
       "status": "ok"
     }
@@ -770,14 +693,24 @@
   ],
   "log": [
     {
+      "at": "2026-12-01T08:10:00Z",
+      "text": "Morning check: no real server errors in 24 hours, live site is the newest version (PR #184), 3 pull requests open with all checks passing.",
+      "tone": "ok"
+    },
+    {
+      "at": "2026-11-30T19:03:12Z",
+      "text": "To-do list rebuilt from STATUS (main f815098): 21 open (3 pull requests), 0 new, 0 gone since the last update.",
+      "tone": "ok"
+    },
+    {
+      "at": "2026-11-30T09:40:00Z",
+      "text": "PR #177 (S58 before-setup counts) checked: safety PASS with notes, all checks pass, no migrations or env vars.",
+      "tone": "ok"
+    },
+    {
       "at": "2026-11-30T12:30:00Z",
       "text": "Weekly run 30 Nov: 33 new sign-ups but none reached setup (S58). PR #177 built and checked. Blazers paused to January. Drafts for clubs, outreach and posts ready, nothing sent.",
       "tone": "warn"
-    },
-    {
-      "at": "2026-11-30T09:01:54Z",
-      "text": "To-do list rebuilt from STATUS (main e041f4f): 30 open (1 pull requests), 0 new, 0 gone since the last update.",
-      "tone": "ok"
     },
     {
       "at": "2026-11-30T08:09:48Z",
@@ -858,16 +791,6 @@
       "at": "2026-11-25T08:09:43Z",
       "text": "Morning check: no live errors in 24 hours; live site is the latest main (c3c14f0, PR #170); 1 pull request open (#95), checks green.",
       "tone": "good"
-    },
-    {
-      "at": "2026-11-24T08:10:04Z",
-      "text": "Morning check: no live errors in 24 hours; live site is the latest main (c3c14f0, PR #170); 1 pull request open (#95), checks green.",
-      "tone": "good"
-    },
-    {
-      "at": "2026-11-24T00:44:20Z",
-      "text": "PR #168 (D4 setup) re-checked at 1a6949f (main docs merged in, code unchanged): safety PASS; typegen, tsc, eslint, 1937 tests pass; 00068 before merge, 00069 after deploy; no env vars.",
-      "tone": "good"
     }
   ],
   "scoreboard": {
@@ -884,6 +807,6 @@
     "setup": 28,
     "third": 0
   },
-  "updatedAt": "2026-11-30T12:30:00Z",
-  "updatedBy": "weekly Agent OS run"
+  "updatedAt": "2026-12-01T08:10:00Z",
+  "updatedBy": "Morning check"
 }
