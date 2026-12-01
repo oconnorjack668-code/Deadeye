@@ -4,6 +4,7 @@ One line per session, newest first. Open a handoff only when its line matches th
 
 **What is open now is in `docs/STATUS.md`, not here.** The "open: n" counts on lines before 2026-11-11 are what was open that day; many were closed later.
 
+- 2026-11-30 · cleanup-outreach · Old items closed, dataset credit, DPF check, E0 message (#179-#182) → [handoff](2026-11-30-cleanup-outreach.md)
 - 2026-11-24 · design-build · Designs approved, D1-D11 and D4 built and live (#160-#168); S56, S57 → [handoff](2026-11-24-design-build.md)
 - 2026-11-24 · d4-setup · Setup for Irish players and age brackets 13-15/16-17/18+ (#168); S55 → [handoff](2026-11-24-d4-setup.md)
 - 2026-11-20 · pricing-stripe · Prices kept; fair use, free week, 2-year founding clubs (#156); Stripe steps → [handoff](2026-11-20-pricing-stripe.md)
@@ -34,4 +35,3 @@ One line per session, newest first. Open a handoff only when its line matches th
 - 2026-11-09 · agent-hub-routines · Deadeye Bench hub; weekly run pushes again; 4 new routines; proxy fix · open: 3 → [handoff](2026-11-09-agent-hub-routines.md)
 - 2026-11-09 · e4-dashboard-reminder · Reminders card on dashboard for zero-session players; reminder_set marker · open: 2 → [handoff](2026-11-09-e4-dashboard-reminder.md)
 - 2026-11-09 · agent-learning-safety · Agents learn from research; streak opt-in under 18; AI safeguards; DPIA draft · open: 4 → [handoff](2026-11-09-agent-learning-safety.md)
-- 2026-11-09 · new-clips-labelled · New clips labelled; rattle-out fix; phantom calls 24→7 · open: 4 → [handoff](2026-11-09-new-clips-labelled.md)
