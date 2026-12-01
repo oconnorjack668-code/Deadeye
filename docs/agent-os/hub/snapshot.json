@@ -416,37 +416,97 @@
       "link": "https://github.com/oconnorjack668-code/Deadeye/blob/main/docs/STATUS.md",
       "onApprove": "Designer, then safety-reviewer picks this up in the next session and records the result in STATUS (S33).",
       "title": "Designer makes the FDYS poster, then the safety reviewer checks it"
+    },
+    {
+      "id": "club-enniscorthy-send",
+      "kind": "approve",
+      "agent": "club-growth",
+      "group": "agents",
+      "title": "Send the Enniscorthy club message (draft ready)",
+      "detail": "Draft in docs/agent-os/clubs/2026-11-30-clubs.md (with the marketing fix \"in Ireland\"), addressed to the club's public Facebook page. Asks for a December chat and one U15+ team in January. You send it yourself; copy a parent in. Approve means you will send it; tell the next run when it has gone.",
+      "onApprove": "Nothing is sent by an agent. Club-growth moves Enniscorthy to contacted once you say it went, and plans one follow-up a week later.",
+      "link": "https://github.com/oconnorjack668-code/Deadeye/blob/agent-os/docs/agent-os/clubs/2026-12-01-monthly.md"
+    },
+    {
+      "id": "club-kilkenny-send",
+      "kind": "approve",
+      "agent": "club-growth",
+      "group": "agents",
+      "title": "Send the Kilkenny Stars club message a week after Enniscorthy",
+      "detail": "Draft in docs/agent-os/clubs/2026-11-30-clubs.md, to the club website contact page. One U15 to U18 team in January; no prices. You send it yourself, about 11 Dec.",
+      "onApprove": "Nothing is sent by an agent. Club-growth moves Kilkenny Stars to contacted once you say it went.",
+      "link": "https://github.com/oconnorjack668-code/Deadeye/blob/agent-os/docs/agent-os/clubs/2026-12-01-monthly.md"
+    },
+    {
+      "id": "club-waterford-vikings-send",
+      "kind": "approve",
+      "agent": "club-growth",
+      "group": "agents",
+      "title": "New: Waterford Vikings message for one U16 team (send 12 Jan)",
+      "detail": "Draft in docs/agent-os/clubs/2026-12-01-monthly.md, to the club website contact page. The club has two U16 boys teams in the Kilkenny South East leagues. Marketing and safety review it before you send in the week of 12 Jan.",
+      "onApprove": "Club-growth asks marketing and the safety reviewer to check the draft; you send it yourself in January.",
+      "link": "https://github.com/oconnorjack668-code/Deadeye/blob/agent-os/docs/agent-os/clubs/2026-12-01-monthly.md"
+    },
+    {
+      "id": "club-carlow-check",
+      "kind": "task",
+      "agent": "founder",
+      "group": "yours",
+      "title": "Look at Carlow Basketball Club's Facebook page: which U15+ teams?",
+      "detail": "Agents cannot open Facebook or Instagram. Tell the next run which teams aged U15 or older the club lists this season (team names only, no people). Not urgent: January.",
+      "link": "https://github.com/oconnorjack668-code/Deadeye/blob/agent-os/docs/agent-os/clubs/2026-12-01-monthly.md"
     }
   ],
   "clubs": {
     "coaches": 0,
-    "directory": 277,
+    "directory": 275,
     "leagues": 39,
-    "oneThing": "Send one club message (Enniscorthy or Kilkenny Stars). The Blazers are paused until January.",
+    "oneThing": "Send the Enniscorthy club message this week (draft ready). Every other club step waits on one message going out.",
     "rows": [
       {
         "club": "Wexford Blazers",
         "county": "Wexford",
         "levels": "Girls and boys U9 to U18",
-        "next": "Paused until the week of 4 Jan 2027 (no start date by 30 Nov)",
-        "stage": "paused"
+        "stage": "paused",
+        "next": "Paused until the week of 4 Jan 2027, then send the three-asks message"
       },
       {
         "club": "Enniscorthy BC",
         "county": "Wexford",
         "levels": "Underage from age 7",
-        "next": "New message drafted and checked (30 Nov); founder sends it",
-        "stage": "target"
+        "stage": "target",
+        "next": "Message drafted and checked; founder sends it by 4 Dec"
+      },
+      {
+        "club": "Kilkenny Stars",
+        "county": "Kilkenny",
+        "levels": "Academy to U10, teams to U18, senior ladies",
+        "stage": "target",
+        "next": "Message drafted; founder sends it a week after Enniscorthy"
+      },
+      {
+        "club": "Waterford Vikings",
+        "county": "Waterford",
+        "levels": "U14, two U16 boys teams, senior men",
+        "stage": "target",
+        "next": "New message drafted (1 Dec); send week of 12 Jan"
+      },
+      {
+        "club": "Carlow BC",
+        "county": "Carlow",
+        "levels": "About 320 players, age 5 to senior",
+        "stage": "target",
+        "next": "Check its current teams on the club social page before a message"
       },
       {
         "club": "Gorey BC",
         "county": "Wexford",
         "levels": "U10, U12, U14",
-        "next": "Draft ready; send after the Blazers date",
-        "stage": "target"
+        "stage": "target",
+        "next": "On hold to Sep 2027: oldest team is under 13"
       }
     ],
-    "teams": 0
+    "teams": 2
   },
   "commands": [
     {
@@ -693,13 +753,18 @@
   ],
   "log": [
     {
-      "at": "2026-12-01T08:10:00Z",
-      "text": "Morning check: no real server errors in 24 hours, live site is the newest version (PR #184), 3 pull requests open with all checks passing.",
+      "at": "2026-12-01T09:34:50Z",
+      "text": "Club growth monthly: 6 clubs (5 to approach, 1 paused), none contacted yet. New club to approach: Waterford Vikings. 8 directory rows re-checked. One thing: send the Enniscorthy message.",
       "tone": "ok"
     },
     {
-      "at": "2026-11-30T19:03:12Z",
+      "at": "2026-12-01T09:01:50Z",
       "text": "To-do list rebuilt from STATUS (main f815098): 21 open (3 pull requests), 0 new, 0 gone since the last update.",
+      "tone": "ok"
+    },
+    {
+      "at": "2026-12-01T08:10:00Z",
+      "text": "Morning check: no real server errors in 24 hours, live site is the newest version (PR #184), 3 pull requests open with all checks passing.",
       "tone": "ok"
     },
     {
@@ -786,11 +851,6 @@
       "at": "2026-11-25T19:25:00Z",
       "text": "PR #171 checked: safety PASS, all release checks green, no migrations or env vars.",
       "tone": "good"
-    },
-    {
-      "at": "2026-11-25T08:09:43Z",
-      "text": "Morning check: no live errors in 24 hours; live site is the latest main (c3c14f0, PR #170); 1 pull request open (#95), checks green.",
-      "tone": "good"
     }
   ],
   "scoreboard": {
@@ -807,6 +867,6 @@
     "setup": 28,
     "third": 0
   },
-  "updatedAt": "2026-12-01T08:10:00Z",
-  "updatedBy": "Morning check"
+  "updatedAt": "2026-12-01T09:34:50Z",
+  "updatedBy": "Club growth monthly"
 }
