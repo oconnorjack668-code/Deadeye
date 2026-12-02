@@ -4,6 +4,7 @@ One line per session, newest first. Open a handoff only when its line matches th
 
 **What is open now is in `docs/STATUS.md`, not here.** The "open: n" counts on lines before 2026-11-11 are what was open that day; many were closed later.
 
+- 2026-12-02 · tracker-from-behind · Double calls fixed (#185, bench 941 vs 896); video length (#189) → [handoff](2026-12-02-tracker-from-behind.md)
 - 2026-12-02 · s58-bench-s48 · Bench: #185 worse on clip2, left closed; S48 posted, PR #187 → [handoff](2026-12-02-s58-bench-s48.md)
 - 2026-12-01 · shot-tracker-early-calls · Early and double shot calls fixed in #185; bench run is S58 → [handoff](2026-12-01-shot-tracker-early-calls.md)
 - 2026-11-30 · cleanup-outreach · Old items closed, dataset credit, DPF check, E0 message (#179-#182) → [handoff](2026-11-30-cleanup-outreach.md)
@@ -33,4 +34,3 @@ One line per session, newest first. Open a handoff only when its line matches th
 - 2026-11-11 · agent-upgrades-and-status · Agents to professional level (#84); STATUS.md loaded into every chat → [handoff](2026-11-11-agent-upgrades-and-status.md)
 - 2026-11-11 · marketing-video-editor · Video-editor agent merged; Tuesday video v4 ready; marketing week plan · open: 7 → [handoff](2026-11-11-marketing-video-editor.md)
 - 2026-11-09 · hq-redesign-worker · Deadeye HQ redesign, chat, hub worker; E4 shipped and checked live · open: 3 → [handoff](2026-11-09-hq-redesign-worker.md)
-- 2026-11-09 · agent-hub-routines · Deadeye Bench hub; weekly run pushes again; 4 new routines; proxy fix · open: 3 → [handoff](2026-11-09-agent-hub-routines.md)
