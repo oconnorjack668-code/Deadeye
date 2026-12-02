@@ -4,6 +4,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { pickRecordingType } from '@/lib/video/highlights';
+import { fixRecordedDuration } from '@/lib/video/mp4Duration';
 import { resolveDuration } from '@/lib/video/liveRecorder';
 import { clockAtMedia, heatLevel, mediaAtClock, overlayAt, replayPicks, type OverlayTimeline } from '@/lib/video/overlayTimeline';
 import { drawBackdrop, drawBall, drawEndCard, drawHud, drawRim, hudUnit, verticalLayout, VERTICAL, type Rect } from '@/lib/video/overlayArt';
@@ -293,7 +294,9 @@ export function TrackerVideoExport({
       await stopped;
       stream.getTracks().forEach((t) => t.stop());
       if (stopState() === 'cancel') return;
-      const blob = new Blob(chunks, { type: type.mimeType.split(';')[0] });
+      // MediaRecorder leaves an MP4's length unset: see mp4Duration
+      const blob = await fixRecordedDuration(new Blob(chunks, { type: type.mimeType.split(';')[0] }));
+      if (stopState() === 'cancel') return;
       const suffix = shape === 'vertical' ? '-vertical' : '';
       setResult({ url: URL.createObjectURL(blob), blob, name: `deadeye-tracker-${localDateString()}${suffix}.${type.extension}`, capped });
     } catch {

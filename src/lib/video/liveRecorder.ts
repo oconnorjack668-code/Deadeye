@@ -11,6 +11,7 @@
 // or left, so it is capped by length and size, and stops quietly at the cap -
 // the tracking itself carries on.
 import { pickRecordingType } from './highlights';
+import { fixRecordedDuration } from './mp4Duration';
 
 /** Enough to see the ball and the net clearly at 1080p without filling a phone. */
 export const RECORD_BITS_PER_SECOND = 3_000_000;
@@ -77,7 +78,8 @@ export function startLiveRecorder(stream: MediaStream, offsetMs: number): LiveRe
       }
       await stopped;
       if (!chunks.length) return null;
-      const blob = new Blob(chunks, { type: type.mimeType.split(';')[0] });
+      // MediaRecorder leaves an MP4's length unset: see mp4Duration
+      const blob = await fixRecordedDuration(new Blob(chunks, { type: type.mimeType.split(';')[0] }));
       chunks.length = 0;
       const file = new File([blob], `deadeye-session.${type.extension}`, { type: blob.type });
       return { file, offsetMs, capped };
