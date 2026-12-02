@@ -4,6 +4,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { highlightWindows, pickRecordingType, reelLengthMs } from '@/lib/video/highlights';
+import { fixRecordedDuration } from '@/lib/video/mp4Duration';
 import { Film, Share2, Download } from 'lucide-react';
 
 /**
@@ -126,7 +127,9 @@ export function HighlightReel({ file, makeTimesMs, makes, attempts }: { file: Fi
       recorder.stop();
       await stopped;
       if (cancelRef.current) return;
-      const blob = new Blob(chunks, { type: type.mimeType.split(';')[0] });
+      // MediaRecorder leaves an MP4's length unset: see mp4Duration
+      const blob = await fixRecordedDuration(new Blob(chunks, { type: type.mimeType.split(';')[0] }));
+      if (cancelRef.current) return;
       setResult({ url: URL.createObjectURL(blob), blob, name: `deadeye-highlights.${type.extension}` });
     } catch {
       setError('Could not build the highlight reel from this video.');
