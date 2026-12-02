@@ -4,6 +4,7 @@ One line per session, newest first. Open a handoff only when its line matches th
 
 **What is open now is in `docs/STATUS.md`, not here.** The "open: n" counts on lines before 2026-11-11 are what was open that day; many were closed later.
 
+- 2026-12-01 · shot-tracker-early-calls · Early and double shot calls fixed in #185; bench run is S58 → [handoff](2026-12-01-shot-tracker-early-calls.md)
 - 2026-11-30 · cleanup-outreach · Old items closed, dataset credit, DPF check, E0 message (#179-#182) → [handoff](2026-11-30-cleanup-outreach.md)
 - 2026-11-24 · design-build · Designs approved, D1-D11 and D4 built and live (#160-#168); S56, S57 → [handoff](2026-11-24-design-build.md)
 - 2026-11-24 · d4-setup · Setup for Irish players and age brackets 13-15/16-17/18+ (#168); S55 → [handoff](2026-11-24-d4-setup.md)
