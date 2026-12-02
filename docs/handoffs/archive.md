@@ -2,6 +2,7 @@
 
 Older lines from INDEX.md, newest first. The handoff files themselves stay in this folder.
 
+- 2026-11-09 · agent-hub-routines · Deadeye Bench hub; weekly run pushes again; 4 new routines; proxy fix · open: 3 → [handoff](2026-11-09-agent-hub-routines.md)
 - 2026-11-09 · e4-dashboard-reminder · Reminders card on dashboard for zero-session players; reminder_set marker · open: 2 → [handoff](2026-11-09-e4-dashboard-reminder.md)
 - 2026-11-09 · agent-learning-safety · Agents learn from research; streak opt-in under 18; AI safeguards; DPIA draft · open: 4 → [handoff](2026-11-09-agent-learning-safety.md)
 - 2026-11-09 · new-clips-labelled · New clips labelled; rattle-out fix; phantom calls 24→7 · open: 4 → [handoff](2026-11-09-new-clips-labelled.md)
