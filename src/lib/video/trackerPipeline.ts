@@ -205,6 +205,9 @@ export function createPipeline(config: PipelineConfig): TrackerPipeline {
       }
       const last = detector.finish();
       if (last) decided.push(last);
+      // A call still held back when the run ended: see SUPERSEDE_MS
+      const rest = detector.takeHeld();
+      if (rest) decided.push(rest);
       return decided;
     },
     shots: () => detector.shots,

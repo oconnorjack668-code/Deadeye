@@ -203,7 +203,31 @@ export const MAKE_MARGIN = 1.1;
  */
 export const MAX_BALL_RIMS_PER_SEC = 25;
 
-const COOLDOWN_MS = 1200; // ignore rim bounces / put-backs right after a decision
+
+// DOUBLE CALLS (2 Dec 2026, founder): "calling misses/makes before the shot
+// reached the rim, so users would have 2 inputs on 1 shot". Filmed from behind
+// the shooter, the raised hands sit above the rim line on screen, beside the
+// hoop. Followed as a ball, a hand coming down after the release crosses the
+// rim line a few half-rims out and was called a miss 0.7 to 2.2 s before the
+// real ball got there, which was then called as well: 4 extra misses in a
+// 60 s re-track (9/15 for 9/11), 9 of 25 on the full 2:18 clip.
+//
+// Nobody shoots twice in that time: the closest two attempts on the bench are
+// 3.05 s apart, and a player has to get the ball back first. So a call is held
+// before it is reported, and if another call comes within SUPERSEDE_MS of it,
+// the later one is the shot and the held one is dropped. The hands come down
+// through the ring on screen too, and were called makes (2 on that clip), so
+// makes are held as well, for less time (MAKE_HOLD_MS): the make sound comes
+// about a second later than it did. The same rule gets a ball that bounces up
+// off the ring and comes back down right: the second call (in, or out the
+// front) replaces the first.
+
+/** A call followed by another within this long, from its crossing, is dropped; a miss is held this long. */
+const SUPERSEDE_MS = 2500;
+/** A make is held this long, from its crossing, before it is reported. */
+const MAKE_HOLD_MS = 1200;
+/** Longest a held call waits on a shot still being followed when its hold is up. */
+const SUPERSEDE_WAIT_MS = 2000;
 const LOST_BALL_MS = 1500; // armed shot with the ball out of view this long -> miss
 const MAX_FLIGHT_MS = 3500;
 const APPROACH_WIDTHS = 3; // ball must be within this many rim widths sideways to count as a shot
@@ -309,49 +333,6 @@ const NEAR = 0.8;
 
 /** Within this many half-rims of the centre, a ball at rim height is at the ring. */
 const TOUCH_SIDE = 1.6;
-
-// EARLY CALLS (1 Dec 2026, founder): misses called before the ball reached
-// the rim or the moment it hit, so balls that then dropped in were lost, and
-// sometimes counted twice - a miss, then a make for the same ball. Three
-// causes, three fixes:
-//
-// 1. A crossing just outside MAKE_MARGIN was a miss on the spot. But a ball is
-//    about a half-rim across in these units, so its centre 1.1 to 1.6 half-rims
-//    out is a ball on the ring itself, and from there it can drop either way.
-//    Such a crossing is now judged after it, like one inside (RING_CONTACT).
-// 2. A ball sitting on or rolling round the ring is at the rim line, neither
-//    above it nor under it, and was ignored while the confirm clock ran down:
-//    at CONFIRM_MS the still net called it a miss as it rolled. While it stays
-//    on the ring the call now waits (ROLL_MS, MAX_ROLL_MS).
-// 3. After any call, a ball still bouncing about the ring once the cooldown
-//    ended came down past the ring twice and started a new shot. After a miss
-//    at the ring, no shot starts while the ball stays around the ring
-//    (REBOUND_MS): the next shot has to come from it leaving first.
-// Tuned on reasoning and the unit cases below, not on the bench clips, which
-// are outside the repo: run the bench suite before trusting the numbers.
-
-/**
- * A crossing within this many half-rims of the centre has the ball touching
- * the ring. TOUCH_SIDE already means that for a ball at rim height.
- */
-const RING_CONTACT = TOUCH_SIDE;
-
-/** At the ring this long after it got there, the ball is sitting on or rolling round it. */
-const ROLL_MS = 200;
-
-/** Longest the call waits on a ball rolling round the ring, from when it first got there. */
-const MAX_ROLL_MS = 2000;
-
-/** After a miss at the ring, how long a ball still around it cannot start a new shot. */
-const REBOUND_MS = 2500;
-
-/** Unseen around the ring this long, the ball has left it and the next shot is a new one. */
-const REBOUND_GAP_MS = 400;
-
-/** "Around the ring" for REBOUND_MS: up to this many rim widths above it... */
-const REBOUND_ABOVE = 3;
-/** ...and down to this many below it. Lower is the player holding it under the hoop. */
-const REBOUND_BELOW = 0.5;
 
 /** Rise, in rim widths, after reaching the ring that counts as a bounce off it. */
 const BOUNCE = 0.2;
@@ -480,13 +461,6 @@ interface Pending {
   first: 'inside' | 'outside' | null;
   /** The first three sightings under the rim, for working out `first`. */
   order: Array<'inside' | 'outside'>;
-  /**
-   * The ball was on the ring - crossed at its edge, or sat on it - so like a
-   * ball seen bouncing off it, a make waits for the late net swing.
-   */
-  ring?: boolean;
-  /** When the ball first got to the ring, for capping how long a roll is waited on. */
-  start?: number;
 }
 
 export class ShotDetector {
@@ -507,6 +481,8 @@ export class ShotDetector {
   /** The followed thing a shot started on, and when it was last seen: see sameBall. */
   private ballId: number | null = null;
   private ballIdSeen = 0;
+  /** A call not yet reported, in case a later call replaces it: see SUPERSEDE_MS. */
+  private held: DetectedShot | null = null;
   /** Time of the latest frame pushed, for finish(). */
   private lastT = 0;
   /** The late-window net movement when the ball hit the ring and vanished, for how sure the miss is. */
@@ -525,9 +501,6 @@ export class ShotDetector {
   private vanished = false;
   /** Recent gaps between frames, ms, and how many tuned frames each is: see TUNED_FRAME_MS. */
   private frameGaps: number[] = [];
-  /** After a miss at the ring, until when a ball around it cannot start a shot, and when it was last there: see REBOUND_MS. */
-  private reboundUntil = 0;
-  private reboundSeen = 0;
   private pace = 1;
   private readonly aspect: number;
   readonly shots: DetectedShot[] = [];
@@ -589,8 +562,51 @@ export class ShotDetector {
     return rim.width > 0 ? (x - rim.x) / (rim.width / 2) : 0;
   }
 
-  /** Feed one frame. Returns a shot when one is decided on this frame. */
+  /**
+   * Feed one frame. Returns a shot when one is ready to report on this frame:
+   * a make when it is decided, a miss SUPERSEDE_MS after it unless a later
+   * call replaced it.
+   */
   push(input: BallObservation): DetectedShot | null {
+    return this.settle(input.t, this.step(input));
+  }
+
+  /**
+   * Holds a miss back, drops a held one that a later call replaces, and
+   * releases a held one whose time is up. See SUPERSEDE_MS.
+   */
+  private settle(t: number, fresh: DetectedShot | null): DetectedShot | null {
+    if (fresh) {
+      const held = this.held;
+      this.held = fresh;
+      if (held && fresh.t - held.t <= SUPERSEDE_MS) {
+        const i = this.shots.lastIndexOf(held);
+        if (i >= 0) this.shots.splice(i, 1);
+        return null;
+      }
+      // Out of its window but not yet released (a shot was being followed):
+      // it stands, and is reported now
+      return held;
+    }
+    const held = this.held;
+    if (!held) return null;
+    const following = this.armedAt !== null || this.pending !== null;
+    const wait = (held.made ? MAKE_HOLD_MS : SUPERSEDE_MS) + (following ? SUPERSEDE_WAIT_MS : 0);
+    if (t - held.t >= wait) {
+      this.held = null;
+      return held;
+    }
+    return null;
+  }
+
+  /** The held call, if any, reported now: for the end of a run, after finish(). */
+  takeHeld(): DetectedShot | null {
+    const out = this.held;
+    this.held = null;
+    return out;
+  }
+
+  private step(input: BallObservation): DetectedShot | null {
     this.notePace(input.t);
     this.lastT = input.t;
     const obs = this.sameBall(input);
@@ -599,15 +615,6 @@ export class ShotDetector {
       // it, not the net moving: see NET_OCCLUDED
       this.netLog.push({ t: obs.t, net: obs.net > NET_OCCLUDED ? 0 : obs.net });
       while (this.netLog.length && this.netLog[0].t < obs.t - CONFIRM_MS * 2) this.netLog.shift();
-    }
-
-    // After a miss at the ring: is the ball still about the ring? See REBOUND_MS
-    if (obs.t < this.reboundUntil) {
-      if (obs.t - this.reboundSeen > this.gapMs(REBOUND_GAP_MS)) this.reboundUntil = 0;
-      else if (obs.ball) {
-        const d = this.depth(obs.ball.x, obs.ball.y);
-        if (this.side(obs.ball.x) <= BOUNCE_SIDE && d > -REBOUND_ABOVE && d < REBOUND_BELOW) this.reboundSeen = obs.t;
-      }
     }
 
     if (obs.t < this.cooldownUntil) return null;
@@ -669,11 +676,6 @@ export class ShotDetector {
       }
       this.lastSeen = obs.t;
       if (this.armedAt === null) {
-        // The ball from the last shot, still bouncing about the ring: see REBOUND_MS
-        if (obs.t < this.reboundUntil) {
-          this.approach = null;
-          return null;
-        }
         // A shot starts with the ball coming down: two sightings above the
         // rim close together, the second lower. One flicker of the backboard
         // glare once started a shot that timed out as a miss, and the pause
@@ -745,11 +747,10 @@ export class ShotDetector {
       const margin = this.side(crossX);
       const at = prev.t + (obs.t - prev.t) * Math.min(1, Math.max(0, fraction));
       const confident = obs.t - prev.t <= this.gapMs(MAX_CROSSING_GAP_MS);
-      if (margin > RING_CONTACT) return this.decide(obs.t, false, confident, margin, at, this.signedSide(crossX));
-      // Inside the ring on screen, or on the ring itself (RING_CONTACT). That
-      // is necessary for a make, not proof of one: see CONFIRM_MS.
-      const ring = margin > MAKE_MARGIN;
-      this.pending = { t: at, start: at, margin, side: this.signedSide(crossX), confident, inside: 0, outside: 0, first: null, order: [], ...(ring ? { ring } : {}) };
+      if (margin > MAKE_MARGIN) return this.decide(obs.t, false, confident, margin, at, this.signedSide(crossX));
+      // Inside the ring on screen. That is necessary for a make, not proof of
+      // one: see CONFIRM_MS.
+      this.pending = { t: at, margin, side: this.signedSide(crossX), confident, inside: 0, outside: 0, first: null, order: [] };
       // When this frame and the one before it just straddle the line, and this
       // one could be a ball sitting on the ring (ON_RING), it placed the
       // crossing and is not also the ball seen under the ring. A ball that
@@ -837,19 +838,7 @@ export class ShotDetector {
         this.lastAbove = { t: obs.t, x: obs.ball.x, y: obs.ball.y };
         return null;
       }
-      // On the ring: at the line within its width, or resting on its edge with
-      // the centre just past it. Not yet under it, so it says nothing about
-      // where it went - and if it is still there ROLL_MS on, it is sitting on
-      // or rolling round the ring, and the call waits for it to come off.
-      const onRing = side <= RING_CONTACT && depth >= -ABOVE && depth < (side >= OFF_THE_SIDE ? ON_RING : BELOW_FROM);
-      if (onRing) {
-        const start = p.start ?? p.t;
-        if (p.first === null && obs.t - p.t >= ROLL_MS && obs.t - start <= MAX_ROLL_MS) {
-          p.start = start;
-          p.t = obs.t;
-          p.ring = true;
-        }
-      } else if (depth >= BELOW_FROM && depth <= BELOW_TO) {
+      if (depth >= BELOW_FROM && depth <= BELOW_TO) {
         // First seen under the ring only after CONFIRM_MS: a made ball drops
         // out of the net well before then, so this one went up off the ring
         // unseen and has come back down. That is a new arrival at the ring,
@@ -889,9 +878,8 @@ export class ShotDetector {
       // Judged on the ball alone, as before the net was watched: a sighting
       // under the ring settles it, and so does running out of time without
       // one, since the crossing itself was inside.
-      // On the ring it could have gone either way, so it needs that sighting.
       if (p.first === 'inside' || elapsed >= CONFIRM_MS) {
-        return this.decide(obs.t, p.ring ? p.first === 'inside' : p.first !== 'outside', p.confident && !p.ring, p.margin, p.t, p.side);
+        return this.decide(obs.t, p.first !== 'outside', p.confident, p.margin, p.t, p.side);
       }
       return null;
     }
@@ -902,7 +890,7 @@ export class ShotDetector {
     // the ring first waits for the late window, which is the only thing that
     // tells a rattle-in from a ball that bounced out towards the camera and fell
     // past the front of the net while it was still shaking from the hit
-    if (moving >= this.frames(NET_FRAMES, 2) && p.first === 'inside' && this.touchedAt === null && !p.ring) return this.decide(obs.t, true, true, p.margin, p.t, p.side);
+    if (moving >= this.frames(NET_FRAMES, 2) && p.first === 'inside' && this.touchedAt === null) return this.decide(obs.t, true, true, p.margin, p.t, p.side);
     if (moving >= this.frames(NET_FRAMES, 2) && p.first === 'inside' && elapsed >= LATE_MS) {
       return this.decide(obs.t, true, late() >= NET_LATE * 2, p.margin, p.t, p.side);
     }
@@ -913,7 +901,7 @@ export class ShotDetector {
       // clip, as many as a swish - unless it moved a great deal more than a
       // rim hit does. And the ball under the ring is not enough either: one
       // that fell past the front of it is there too, with the net still.
-      if (p.first === 'inside' && moving >= this.frames(NET_FRAMES, 2) && this.touchedAt === null && !p.ring) return this.decide(obs.t, true, true, p.margin, p.t, p.side);
+      if (p.first === 'inside' && moving >= this.frames(NET_FRAMES, 2) && this.touchedAt === null) return this.decide(obs.t, true, true, p.margin, p.t, p.side);
       if (p.first === 'inside' && moving >= this.frames(NET_FRAMES, 2) && elapsed < LATE_MS) return null;
       if (p.first === null && moving >= this.frames(NET_FRAMES, 2) && elapsed < LATE_MS) {
         // The net moved and the ball has not been seen since it reached the
@@ -961,6 +949,17 @@ export class ShotDetector {
    * not confident, since the evidence was cut short.
    */
   finish(): DetectedShot | null {
+    return this.settleEnd(this.finishShot());
+  }
+
+  /** At the end of a run nothing more can replace a held miss: see SUPERSEDE_MS. */
+  private settleEnd(fresh: DetectedShot | null): DetectedShot | null {
+    const out = this.settle(this.lastT, fresh);
+    if (out) return out;
+    return this.takeHeld();
+  }
+
+  private finishShot(): DetectedShot | null {
     const t = this.lastT;
     const p = this.pending;
     if (p) {
@@ -1053,7 +1052,6 @@ export class ShotDetector {
    * time is used to find it in the clip.
    */
   private decide(t: number, made: boolean, confident: boolean, crossMargin?: number, at?: number, crossSide?: number): DetectedShot {
-    const reached = this.pending !== null || this.nearAt !== null || this.touchedAt !== null;
     // Started from a lone sighting (SLOW_PACE): no crossing was seen, so the
     // call is never sure and has no margin, whatever the net did
     const lone = this.loneShot;
@@ -1070,17 +1068,15 @@ export class ShotDetector {
       ...(this.touchedAt !== null ? { touchedRim: true } : {}),
     };
     this.shots.push(shot);
-    // A miss at the ring, or down beside it close enough to come off the rim's
-    // outside or the bracket: the ball may bounce about it a while yet, and is
-    // not a new shot while it does. See REBOUND_MS.
-    if (!made && (reached || (crossMargin !== undefined && crossMargin <= BOUNCE_SIDE))) {
-      this.reboundUntil = t + REBOUND_MS;
-      this.reboundSeen = t;
-    }
     // The pause after a call is for the ball bouncing about the ring. One that
     // never got there has nothing to bounce off, and pausing then can only
     // miss the next shot.
-    this.reset(reached ? t + COOLDOWN_MS : t);
+    // Every call is held back and replaced by any call that follows within
+    // SUPERSEDE_MS, so a ball bouncing about the ring after it needs no pause
+    // (there was one, 1.2 s): if it comes down again, in or out, that call is the one
+    // that counts. And the pause would hide the real ball when the call was a
+    // hand.
+    this.reset(t);
     return shot;
   }
 
