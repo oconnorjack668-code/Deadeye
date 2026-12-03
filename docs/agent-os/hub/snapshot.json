@@ -73,11 +73,11 @@
     {
       "ask": "Ask marketing to script the 5-spot challenge video shot by shot.",
       "id": "marketing",
-      "lastRun": "2026-11-30T12:30:00Z",
+      "lastRun": "2026-12-03T10:03:52Z",
       "lessons": 11,
       "name": "Marketing",
       "num": 6,
-      "output": "Plan: setup screen recording post and three more; Play Store listing draft (S47).",
+      "output": "Weekend 4 to 6 Dec drafted: setup screen video, poll Story, series Day 1 if there is a court.",
       "researched": "2026-11-09",
       "role": "TikTok and Instagram ideas, scripts and posts. Drafts only.",
       "schedule": "Mondays, and Thursdays 10:00",
@@ -424,6 +424,21 @@
       "link": "https://github.com/oconnorjack668-code/Deadeye/blob/main/docs/STATUS.md",
       "onApprove": "Designer, then safety-reviewer picks this up in the next session and records the result in STATUS (S33).",
       "title": "Designer makes the FDYS poster, then the safety reviewer checks it"
+    },
+    {
+      "agent": "marketing",
+      "group": "agents",
+      "id": "mk-weekend-2026-12-04",
+      "kind": "approve",
+      "title": "Approve this weekend's posts (setup video Friday, series Day 1 Sunday)",
+      "detail": "Fri 4: \"Joined? Three steps, then log it\" (no court). Sat 5: optional Story poll \"60 seconds: how many?\". Sun 6: series Day 1, 50 threes, if you get to a court. Pick \"no court\" for the \"9 in 60. What's yours?\" carousel instead. Also tell marketing the makes video's post date and 48-hour numbers, and whether the setup video already went up.",
+      "link": "https://github.com/oconnorjack668-code/Deadeye/blob/agent-os/docs/agent-os/marketing/2026-12-03-weekend.md",
+      "onApprove": "Marketing treats the drafts as approved; the founder films and posts them. Marketing logs the dates and 48h counts in results.md when sent.",
+      "options": [
+        "as drafted",
+        "no court"
+      ],
+      "words": "approve weekend"
     }
   ],
   "clubs": {
@@ -536,22 +551,22 @@
   "film": {
     "days": [
       {
-        "day": "Fri 27",
-        "post": "Day 5: 50 close shots from 5 spots, one fix (elbow under the ball), opening A. If Day 1 never went up, Friday is Day 1 instead",
+        "day": "Fri 4",
+        "post": "\"Joined? Three steps, then log it\" screen recording (opening A). If it already went up: \"9 in 60. What's yours?\" carousel from the tracker's end card",
         "where": "TikTok + Reels 17:30 to 19:00"
       },
       {
-        "day": "Sat 28",
-        "post": "Optional Story: \"My Day 1 was [m]/50. Day 7 is tomorrow. Better or worse?\" slider + link sticker",
+        "day": "Sat 5",
+        "post": "Optional Story: poll \"How many can you make in 60 seconds?\" on a still with no person, then a link sticker",
         "where": "IG Story, any time"
       },
       {
-        "day": "Sun 29",
-        "post": "Day 7: same 50 threes as Day 1, Day 1 vs Day 7, opening B. No competition line until S50 is done",
+        "day": "Sun 6",
+        "post": "Series Day 1: 50 threes (opening A) if you get to a court; no court: the carousel or nothing. No competition line until S50 is done",
         "where": "TikTok + Reels 17:30 to 19:00"
       }
     ],
-    "experiment": "Shooting series: opening A (action first) vs B (number first), alternating; read on average watch time and the 3-second hold at 48h. Under about 1,000 views it is a hint."
+    "experiment": "Opening A (action first) vs B (number first); read at 48h on average watch time and the 3-second hold. Under about 1,000 views it is a hint."
   },
   "funnel": {
     "history": [
@@ -722,13 +737,18 @@
   ],
   "log": [
     {
-      "at": "2026-12-03T08:10:15Z",
-      "text": "Morning check: live site up to date (PR #191), no real errors in 24 hours (1 harmless warning ignored), 3 pull requests open with checks passing. Nothing needs you.",
+      "at": "2026-12-03T10:03:52Z",
+      "text": "Marketing mid-week: weekend posts for 4 to 6 Dec drafted (setup screen video Friday, optional poll Saturday, series Day 1 Sunday if there is a court). Waiting on your approval and the makes video's 48-hour numbers.",
       "tone": "ok"
     },
     {
-      "at": "2026-12-03T00:09:22Z",
-      "text": "To-do list rebuilt from STATUS (main c556494): 22 open (3 pull requests), 0 new, 3 gone since the last update.",
+      "at": "2026-12-03T09:02:29Z",
+      "text": "To-do list rebuilt from STATUS (main c556494): 22 open (3 pull requests), 0 new, 0 gone since the last update.",
+      "tone": "ok"
+    },
+    {
+      "at": "2026-12-03T08:10:15Z",
+      "text": "Morning check: live site up to date (PR #191), no real errors in 24 hours (1 harmless warning ignored), 3 pull requests open with checks passing. Nothing needs you.",
       "tone": "ok"
     },
     {
@@ -815,11 +835,6 @@
       "at": "2026-11-26T20:10:00Z",
       "text": "PR #176 checked (random opening each open): safety PASS, all checks green, no migrations or env vars.",
       "tone": "ok"
-    },
-    {
-      "at": "2026-11-26T16:54:14Z",
-      "text": "PR #175 re-checked after its description was edited (same code): safety PASS, all checks green including GitHub checks, no migrations or env vars.",
-      "tone": "ok"
     }
   ],
   "scoreboard": {
@@ -836,6 +851,6 @@
     "setup": 28,
     "third": 0
   },
-  "updatedAt": "2026-12-03T08:10:15Z",
-  "updatedBy": "Morning check"
+  "updatedAt": "2026-12-03T10:03:52Z",
+  "updatedBy": "Marketing mid-week"
 }
