@@ -203,7 +203,31 @@ export const MAKE_MARGIN = 1.1;
  */
 export const MAX_BALL_RIMS_PER_SEC = 25;
 
-const COOLDOWN_MS = 1200; // ignore rim bounces / put-backs right after a decision
+
+// DOUBLE CALLS (2 Dec 2026, founder): "calling misses/makes before the shot
+// reached the rim, so users would have 2 inputs on 1 shot". Filmed from behind
+// the shooter, the raised hands sit above the rim line on screen, beside the
+// hoop. Followed as a ball, a hand coming down after the release crosses the
+// rim line a few half-rims out and was called a miss 0.7 to 2.2 s before the
+// real ball got there, which was then called as well: 4 extra misses in a
+// 60 s re-track (9/15 for 9/11), 9 of 25 on the full 2:18 clip.
+//
+// Nobody shoots twice in that time: the closest two attempts on the bench are
+// 3.05 s apart, and a player has to get the ball back first. So a call is held
+// before it is reported, and if another call comes within SUPERSEDE_MS of it,
+// the later one is the shot and the held one is dropped. The hands come down
+// through the ring on screen too, and were called makes (2 on that clip), so
+// makes are held as well, for less time (MAKE_HOLD_MS): the make sound comes
+// about a second later than it did. The same rule gets a ball that bounces up
+// off the ring and comes back down right: the second call (in, or out the
+// front) replaces the first.
+
+/** A call followed by another within this long, from its crossing, is dropped; a miss is held this long. */
+const SUPERSEDE_MS = 2500;
+/** A make is held this long, from its crossing, before it is reported. */
+const MAKE_HOLD_MS = 1200;
+/** Longest a held call waits on a shot still being followed when its hold is up. */
+const SUPERSEDE_WAIT_MS = 2000;
 const LOST_BALL_MS = 1500; // armed shot with the ball out of view this long -> miss
 const MAX_FLIGHT_MS = 3500;
 const APPROACH_WIDTHS = 3; // ball must be within this many rim widths sideways to count as a shot
@@ -457,6 +481,8 @@ export class ShotDetector {
   /** The followed thing a shot started on, and when it was last seen: see sameBall. */
   private ballId: number | null = null;
   private ballIdSeen = 0;
+  /** A call not yet reported, in case a later call replaces it: see SUPERSEDE_MS. */
+  private held: DetectedShot | null = null;
   /** Time of the latest frame pushed, for finish(). */
   private lastT = 0;
   /** The late-window net movement when the ball hit the ring and vanished, for how sure the miss is. */
@@ -536,8 +562,51 @@ export class ShotDetector {
     return rim.width > 0 ? (x - rim.x) / (rim.width / 2) : 0;
   }
 
-  /** Feed one frame. Returns a shot when one is decided on this frame. */
+  /**
+   * Feed one frame. Returns a shot when one is ready to report on this frame:
+   * a make when it is decided, a miss SUPERSEDE_MS after it unless a later
+   * call replaced it.
+   */
   push(input: BallObservation): DetectedShot | null {
+    return this.settle(input.t, this.step(input));
+  }
+
+  /**
+   * Holds a miss back, drops a held one that a later call replaces, and
+   * releases a held one whose time is up. See SUPERSEDE_MS.
+   */
+  private settle(t: number, fresh: DetectedShot | null): DetectedShot | null {
+    if (fresh) {
+      const held = this.held;
+      this.held = fresh;
+      if (held && fresh.t - held.t <= SUPERSEDE_MS) {
+        const i = this.shots.lastIndexOf(held);
+        if (i >= 0) this.shots.splice(i, 1);
+        return null;
+      }
+      // Out of its window but not yet released (a shot was being followed):
+      // it stands, and is reported now
+      return held;
+    }
+    const held = this.held;
+    if (!held) return null;
+    const following = this.armedAt !== null || this.pending !== null;
+    const wait = (held.made ? MAKE_HOLD_MS : SUPERSEDE_MS) + (following ? SUPERSEDE_WAIT_MS : 0);
+    if (t - held.t >= wait) {
+      this.held = null;
+      return held;
+    }
+    return null;
+  }
+
+  /** The held call, if any, reported now: for the end of a run, after finish(). */
+  takeHeld(): DetectedShot | null {
+    const out = this.held;
+    this.held = null;
+    return out;
+  }
+
+  private step(input: BallObservation): DetectedShot | null {
     this.notePace(input.t);
     this.lastT = input.t;
     const obs = this.sameBall(input);
@@ -880,6 +949,17 @@ export class ShotDetector {
    * not confident, since the evidence was cut short.
    */
   finish(): DetectedShot | null {
+    return this.settleEnd(this.finishShot());
+  }
+
+  /** At the end of a run nothing more can replace a held miss: see SUPERSEDE_MS. */
+  private settleEnd(fresh: DetectedShot | null): DetectedShot | null {
+    const out = this.settle(this.lastT, fresh);
+    if (out) return out;
+    return this.takeHeld();
+  }
+
+  private finishShot(): DetectedShot | null {
     const t = this.lastT;
     const p = this.pending;
     if (p) {
@@ -972,7 +1052,6 @@ export class ShotDetector {
    * time is used to find it in the clip.
    */
   private decide(t: number, made: boolean, confident: boolean, crossMargin?: number, at?: number, crossSide?: number): DetectedShot {
-    const reached = this.pending !== null || this.nearAt !== null || this.touchedAt !== null;
     // Started from a lone sighting (SLOW_PACE): no crossing was seen, so the
     // call is never sure and has no margin, whatever the net did
     const lone = this.loneShot;
@@ -992,7 +1071,12 @@ export class ShotDetector {
     // The pause after a call is for the ball bouncing about the ring. One that
     // never got there has nothing to bounce off, and pausing then can only
     // miss the next shot.
-    this.reset(reached ? t + COOLDOWN_MS : t);
+    // Every call is held back and replaced by any call that follows within
+    // SUPERSEDE_MS, so a ball bouncing about the ring after it needs no pause
+    // (there was one, 1.2 s): if it comes down again, in or out, that call is the one
+    // that counts. And the pause would hide the real ball when the call was a
+    // hand.
+    this.reset(t);
     return shot;
   }
 
