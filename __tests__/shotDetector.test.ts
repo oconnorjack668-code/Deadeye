@@ -165,6 +165,33 @@ describe('rimTapProblem', () => {
 });
 
 describe('ShotDetector', () => {
+  // 3 Dec 2026: at 15 frames a second the shot's first "ball" (the shooter's
+  // hands) held the shot for 600 ms after it was last seen, and the real ball
+  // coming down 350 ms later was taken for something else
+  it('lets the real ball take over a slow phone shot soon after the first thing is gone', () => {
+    const slow = (obs: BallObservation[]) => obs.filter((_, i) => i % 2 === 0);
+    // A phone scoring 15 frames a second, seen for a while first so the pace is known
+    const warm: BallObservation[] = Array.from({ length: 20 }, (_, i) => ({ t: -1400 + i * 66, ball: null }));
+    // Something comes down to the ring, starts a shot and is gone by 400 ms...
+    const hands: BallObservation[] = [
+      [136, 0.2],
+      [202, 0.24],
+      [268, 0.265],
+      [334, 0.28],
+      [400, 0.29],
+    ].map(([t, y]) => ({ t, ball: { x: 0.53, y }, id: 1 }));
+    // ...and the ball comes down from 790 ms, 390 ms later, and is in the ring by 990
+    const ball = slow(arc(0, 0.3, 0.5)).filter((o) => o.t >= 780).map((o) => ({ ...o, id: 2 }));
+    const d = new ShotDetector(RIM);
+    for (const o of [...warm, ...hands, ...ball]) d.push(o);
+    d.finish();
+    expect(d.shots).toHaveLength(1);
+    expect(d.shots[0].made).toBe(true);
+    // Called on the ball reaching the ring, not on the hands
+    expect(d.shots[0].t).toBeGreaterThan(900);
+    expect(d.shots[0].confident).toBe(true);
+  });
+
   // 2 Dec 2026: filmed from behind, the shooter's hands came down past the rim
   // line ahead of the ball and were called, then the ball was called too
   describe('holding a call in case a later one replaces it', () => {
