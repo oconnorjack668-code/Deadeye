@@ -1,6 +1,6 @@
 // __tests__/ballTracker.test.ts
 import { describe, it, expect } from 'vitest';
-import { createBallTracker, medianColour, LEARN_SAMPLES, LEARN_ABOVE } from '@/lib/video/ballTracker';
+import { createBallTracker, medianColour, ballColoured, LEARN_SAMPLES, LEARN_ABOVE } from '@/lib/video/ballTracker';
 import { colourSimilarity, type Rgb } from '@/lib/video/motionBall';
 
 const W = 80;
@@ -89,12 +89,30 @@ describe('createBallTracker', () => {
     expect(colourSimilarity(learned!, MAROON)).toBeGreaterThan(0.9);
   });
 
-  it('learns whatever colour the ball actually is', () => {
-    // The point of learning rather than assuming: this one is blue
+  it('learns whatever colour the ball actually is, among ball colours', () => {
+    // Learned, not assumed: an orange ball, as well as the maroon one above
+    const ORANGE: Rgb = { r: 200, g: 100, b: 45 };
+    const tracker = createBallTracker(opts);
+    runSteps(tracker, LEARN_SAMPLES + 4, ORANGE);
+    expect(colourSimilarity(tracker.colour()!, ORANGE)).toBeGreaterThan(0.9);
+  });
+
+  it('does not learn a colour no ball has, such as a purple or blue shirt', () => {
+    // 2 Dec 2026: filmed from behind, the shooter's sleeves were learned as the
+    // ball. A blue ball loses the colour's help, not the tracking: shape and
+    // movement still find it
     const BLUE: Rgb = { r: 40, g: 70, b: 170 };
     const tracker = createBallTracker(opts);
-    runSteps(tracker, LEARN_SAMPLES + 4, BLUE);
-    expect(colourSimilarity(tracker.colour()!, BLUE)).toBeGreaterThan(0.9);
+    const found = runSteps(tracker, LEARN_SAMPLES + 4, BLUE);
+    expect(tracker.colour()).toBeNull();
+    expect(found).toBeGreaterThan(0);
+  });
+
+  it('takes red over blue as the mark of a ball colour', () => {
+    expect(ballColoured({ r: 110, g: 75, b: 71 })).toBe(true); // maroon ball, clip 3
+    expect(ballColoured({ r: 124, g: 78, b: 70 })).toBe(true); // orange ball in a dim hall, clip 6
+    expect(ballColoured({ r: 77, g: 66, b: 94 })).toBe(false); // purple sleeve, clip 6
+    expect(ballColoured({ r: 94, g: 86, b: 105 })).toBe(false); // bluish blend, clip 2
   });
 
   it('says nothing until it has seen enough', () => {

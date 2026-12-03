@@ -150,6 +150,17 @@ const UNDER_NET_SCORE = 0.55;
 const RANGE = 3.5;
 
 /** Median per channel: one bad sample cannot drag the estimate as a mean would. */
+/**
+ * Could this be the colour of a ball: more red than blue, by a margin, as
+ * every orange, brown and maroon ball is, in any light seen so far.
+ */
+export function ballColoured(c: Rgb): boolean {
+  return c.r - c.b >= BALL_RED_OVER_BLUE;
+}
+
+/** How much more red than blue a learned colour needs: see ballColoured. */
+export const BALL_RED_OVER_BLUE = 8;
+
 export function medianColour(samples: Rgb[]): Rgb | null {
   if (samples.length === 0) return null;
   const mid = (xs: number[]) => {
@@ -282,7 +293,11 @@ export function createBallTracker(options: BallTrackerOptions): BallTracker {
   const largestBall = () => {
     if (sizes.length < SIZE_SAMPLES) return D * OVERSIZE_UNLEARNED;
     const sorted = [...sizes].sort((a, b) => a - b);
-    return sorted[Math.floor(sorted.length / 2)] * OVERSIZE;
+    // Never smaller than the rim says: learned from the wrong thing - the
+    // shooter's hands above the rim, filmed from behind (2 Dec 2026) - the
+    // median came out at three quarters of a ball, and every real ball was
+    // then thrown away as too near the camera
+    return Math.max(sorted[Math.floor(sorted.length / 2)], D) * OVERSIZE;
   };
   let learned: Rgb | null = null;
   let lastNet: number | null = null;
@@ -545,7 +560,13 @@ export function createBallTracker(options: BallTrackerOptions): BallTracker {
       // And no colour already in play, or it feeds back on itself: believing a
       // colour raises the score of blobs matching it, which would teach that
       // colour more firmly still.
-      if (learn && next && found && !sampledColour && found.score >= LEARN_ABOVE) {
+      //
+      // And a colour a ball can have. Balls are orange, brown or maroon, all
+      // with more red than blue; a shirt need not be. Filmed from behind, the
+      // shooter's raised hands and purple sleeves sit in the crop above the
+      // rim and score as well as the ball: the tracker learned the sleeve,
+      // then followed it and lost 10 of 15 makes on a 2:18 clip (2 Dec 2026).
+      if (learn && next && found && !sampledColour && found.score >= LEARN_ABOVE && ballColoured(found.colour)) {
         samples.push(found.colour);
         if (samples.length > MAX_SAMPLES) samples.shift();
         if (samples.length >= LEARN_SAMPLES) learned = medianColour(samples);

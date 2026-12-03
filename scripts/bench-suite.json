@@ -41,6 +41,14 @@
       "rim": [0.1188, 0.3102, 0.1764, 0.3148],
       "makes": [9.75, 20.4, 26.3, 66.75, 71.95, 81.15, 86.0, 92.85, 101.85, 106.9, 133.2, 138.9, 166.8, 172.75, 178.8, 183.1],
       "attempts": [3.2, 9.75, 15.4, 20.4, 26.3, 32.0, 38.8, 59.2, 66.75, 71.95, 76.8, 81.15, 86.0, 92.85, 99.2, 101.85, 106.9, 114.4, 125.2, 133.2, 138.9, 147.1, 151.5, 161.3, 166.8, 172.75, 178.8, 183.1, 190.05]
+    },
+    {
+      "id": "clip6",
+      "file": "clip6.mp4",
+      "note": "2:18, 18 Nov, from behind the shooter, phone low on a bag, portrait 1080x2336, wall hoop, one shooter and one rebounder, light swings with the hall lights. The shooter's raised hands sit over the hoop on screen, which made early and double calls (2 Dec 2026). Copy of 20261118_174626.mp4 (Deadeye shooting videos). 25 attempts at the moment the ball reaches the rim: 22 from the S48 script's hand counts (docs/agent-os/marketing/2026-11-30-makes-challenge-script.md, both minutes, checked on hoop close-ups), 64.6, 70.8 and 75.75 checked on close-ups 2 Dec. Attempt 54.3 is a miss on the founder's call (bounces outside the front of the rim). The rebounder's throw at the hoop near 125 s is not an attempt",
+      "rim": [0.3183, 0.4195, 0.3958, 0.4211],
+      "makes": [11.3, 22.0, 37.3, 43.0, 59.3, 64.6, 80.0, 84.7, 90.2, 101.5, 109.8, 114.7, 121.9, 130.4, 136.4],
+      "attempts": [6.3, 11.3, 17.5, 22.0, 27.2, 33.1, 37.3, 43.0, 49.4, 54.3, 59.3, 64.6, 70.8, 75.75, 80.0, 84.7, 90.2, 94.5, 101.5, 105.5, 109.8, 114.7, 121.9, 130.4, 136.4]
     }
   ],
   "variants": [
