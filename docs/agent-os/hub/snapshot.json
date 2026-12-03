@@ -249,12 +249,21 @@
     },
     {
       "agent": "founder",
-      "detail": "Shot tracker called misses too early (before the ball reached the rim, or the moment it hit, so balls that rolled in were lost) and sometimes called one ball twice (miss, then make). Fix in PR #185 (fix/shot-tracker-early-calls, only src/lib/video/shotDetector.ts and its tests): ring-edge crossings (1.1-1.6 half-rims) wait for evidence, a ball rolling on the ring holds the call up to 2 s, and after a miss near the ring a ball still bouncing about it cannot start a new shot for 2.5 s. Tuned on unit tests only; the bench clips are on the founder's laptop. Laptop task, in order: (1) git fetch... Last checked: 2026-12-01: #185 open, checks and Vercel preview pass, mergeable; 1,951 tests pass; bench not run.",
+      "detail": "Downloaded app videos showed as 3 s long, then kept playing. Chrome writes MP4 in about 3 s fragments and leaves the header's length at 0. PR #189 (fix/recording-length) writes the real length into the header after recording, in the tracker export, highlight reel and live recording. Checked on the 2 Dec re-track: 0 to 62.6 s, decodes the same. Founder check: Deadeye shooting videos/deadeye-tracker-2026-12-02-vertical-length-fixed.mp4 should show 1:02. Then on the phone: download a video from the app and check the length. Merged on the founder's word 3 Dec (100f28f), live. Last checked: 2026-12-03: #189 merged, production deploy succeeded.",
+      "group": "yours",
+      "id": "S59",
+      "kind": "task",
+      "link": "https://github.com/oconnorjack668-code/Deadeye/pull/189",
+      "title": "Download a video from the app on your phone: does it show its full length?"
+    },
+    {
+      "agent": "founder",
+      "detail": "In the app the tracker called shots before the ball reached the rim, then called the real ball too (2 inputs on 1 shot; the founder's 2 Dec re-track of the 18 Nov minute ended 9/15 for 9/11). Cause: filmed from behind, the shooter's hands over the hoop on screen were followed as the ball, and the tracker learned the sleeve's colour and a too-small ball size from them. Fix on fix/shot-tracker-early-calls (PR #185, reopened 2 Dec, commit 19dbf47): every call held (make 1.2 s, miss 2.5 s) and replaced by a later call within 2.5 s; colour learned only from ball colours; learned size never... Last checked: 2026-12-03: #185 merged, production deploy succeeded.",
       "group": "yours",
       "id": "S58",
       "kind": "task",
       "link": "https://github.com/oconnorjack668-code/Deadeye/pull/185",
-      "title": "On the laptop: run the bench on PR #185, then merge it if no worse"
+      "title": "Track one session filmed from behind on your phone: one call per shot?"
     },
     {
       "agent": "founder",
@@ -282,16 +291,6 @@
       "kind": "task",
       "link": "https://github.com/oconnorjack668-code/Deadeye/pull/144",
       "title": "Finish the pre-launch steps (competition is already on)"
-    },
-    {
-      "agent": "marketing",
-      "detail": "Next video idea from marketing: a 60-second makes challenge, filmed from behind by the founder or another adult, phone on a bag, nobody else in the hall (S10). Approve it or pick another; marketing then writes the script. The other idea (the first promo with three openings) is dropped: the founder is not using that video, its quality is not good enough (18 Nov). Last checked: 2026-11-30: founder said yes. Use 20261118_174626.mp4 (from behind, rebounder consent confirmed); no new filming needed. 2026-11-20: new footage 20261118_174626.mp4 (Deadeye shooting videos folder, 2:18, from behind, rebounder consent confirmed, founder's name on shirt fine) suits it; recommended to the founder, no yes yet.",
-      "group": "agents",
-      "id": "S48",
-      "kind": "approve",
-      "link": "https://github.com/oconnorjack668-code/Deadeye/blob/main/docs/STATUS.md",
-      "onApprove": "Marketing picks this up in the next session and records the result in STATUS (S48).",
-      "title": "Marketing writes the 60-second makes script from the 18 Nov footage"
     },
     {
       "agent": "marketing",
@@ -663,12 +662,12 @@
       "status": "ok"
     },
     {
-      "detail": "Live and up to date: the newest change on main (PR #186, 1 Dec) is running (checked 2 Dec).",
+      "detail": "Live and up to date: the newest change on main (PR #191, 3 Dec) is running (checked 3 Dec).",
       "name": "Live site",
       "status": "ok"
     },
     {
-      "detail": "No server errors in the last 24 hours (checked 2 Dec). 4 crash reports open as of 30 Nov; paste them from Owner tools so support can rank them.",
+      "detail": "No real server errors in the last 24 hours (checked 3 Dec): 1 harmless warning from the reminders job, ignored. 4 crash reports open as of 30 Nov; paste them from Owner tools so support can rank them.",
       "name": "Errors and crash reports",
       "status": "ok"
     },
@@ -678,7 +677,7 @@
       "status": "warn"
     },
     {
-      "detail": "3 open, all checks pass: PR #177 (sign-up counts, S58), PR #178 (status notes), PR #95 (agent runs) (checked 2 Dec).",
+      "detail": "3 open, all checks pass: PR #177 (sign-up counts, S58), PR #178 (status notes), PR #95 (agent runs) (checked 3 Dec).",
       "name": "Code changes",
       "status": "ok"
     }
@@ -723,13 +722,43 @@
   ],
   "log": [
     {
-      "at": "2026-12-02T08:10:12Z",
-      "text": "Morning check: no server errors in 24 hours; live site is on the newest change (PR #186); 3 pull requests open, all checks pass. Nothing needs you.",
+      "at": "2026-12-03T08:10:15Z",
+      "text": "Morning check: live site up to date (PR #191), no real errors in 24 hours (1 harmless warning ignored), 3 pull requests open with checks passing. Nothing needs you.",
       "tone": "ok"
     },
     {
-      "at": "2026-12-01T19:02:11Z",
-      "text": "To-do list rebuilt from STATUS (main 89a7809): 22 open (3 pull requests), 1 new, 5 gone since the last update.",
+      "at": "2026-12-03T00:09:22Z",
+      "text": "To-do list rebuilt from STATUS (main c556494): 22 open (3 pull requests), 0 new, 3 gone since the last update.",
+      "tone": "ok"
+    },
+    {
+      "at": "2026-12-03T00:02:38Z",
+      "text": "PR #185 updated (main merged in): re-checked at 6acec22 from a clean install. Safety PASS; typegen, tsc, eslint and 1956 tests pass; no migrations or env vars. PR comment edited.",
+      "tone": "ok"
+    },
+    {
+      "at": "2026-12-02T23:58:41Z",
+      "text": "PR #189 updated (main merged in, docs only): re-checked at 856df95. Safety PASS; typegen, tsc, eslint and 1950 tests pass; no migrations or env vars. PR comment edited.",
+      "tone": "ok"
+    },
+    {
+      "at": "2026-12-02T23:47:21Z",
+      "text": "PR #185 reopened: re-checked at 19dbf47 from a clean install. Safety PASS; typegen, tsc, eslint and 1950 tests pass; no migrations or env vars. Card unchanged.",
+      "tone": "ok"
+    },
+    {
+      "at": "2026-12-02T23:58:00Z",
+      "text": "PR #185 (shot tracker, one call per shot) re-checked at 19dbf47: safety PASS, all checks pass, no migrations or env vars. Top risk: a quick put-back within 2.5 s counts as 1 attempt. Try it filmed from behind before merging.",
+      "tone": "ok"
+    },
+    {
+      "at": "2026-12-02T23:00:00Z",
+      "text": "PR #189 (recorded video length) checked: safety PASS, all checks pass, no migrations or env vars. Check a downloaded video on a phone before merging.",
+      "tone": "ok"
+    },
+    {
+      "at": "2026-12-02T08:10:12Z",
+      "text": "Morning check: no server errors in 24 hours; live site is on the newest change (PR #186); 3 pull requests open, all checks pass. Nothing needs you.",
       "tone": "ok"
     },
     {
@@ -791,36 +820,6 @@
       "at": "2026-11-26T16:54:14Z",
       "text": "PR #175 re-checked after its description was edited (same code): safety PASS, all checks green including GitHub checks, no migrations or env vars.",
       "tone": "ok"
-    },
-    {
-      "at": "2026-11-26T16:52:32Z",
-      "text": "PR #175 re-checked after new commit (full openings with reduce-motion on): safety PASS with an accessibility note, all checks green, no migrations or env vars.",
-      "tone": "ok"
-    },
-    {
-      "at": "2026-11-26T14:47:54Z",
-      "text": "PR #175 checked (slogan pill on every page move): safety PASS, all checks green, no migrations or env vars. Merge card added.",
-      "tone": "ok"
-    },
-    {
-      "at": "2026-11-26T10:03:06Z",
-      "text": "Marketing mid-week: weekend drafts for 27 to 29 Nov (Day 5 Friday, Day 7 Sunday without the competition line). No marketing decisions in the hub; no new numbers.",
-      "tone": "ok"
-    },
-    {
-      "at": "2026-11-26T08:09:40Z",
-      "text": "Morning check: live site up to date (PR #174), no real errors in 24h, 1 open PR with green checks.",
-      "tone": "good"
-    },
-    {
-      "at": "2026-11-25T21:12:49Z",
-      "text": "PR #174 checked: safety PASS, all release checks green, no migrations or env vars.",
-      "tone": "good"
-    },
-    {
-      "at": "2026-11-25T21:05:00Z",
-      "text": "PR #173 checked: duplicate of #171 (already merged, no net change). Safety PASS, checks green; recommend closing it.",
-      "tone": "ok"
     }
   ],
   "scoreboard": {
@@ -837,6 +836,6 @@
     "setup": 28,
     "third": 0
   },
-  "updatedAt": "2026-12-02T08:10:12Z",
+  "updatedAt": "2026-12-03T08:10:15Z",
   "updatedBy": "Morning check"
 }
