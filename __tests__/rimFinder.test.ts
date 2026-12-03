@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { closeRegion, decode, findRimSteady, medianRim, toInput, MODEL_SIZE, type ModelOutput, type Region } from '@/lib/video/rimFinder';
+import { checkTaps, closeRegion, decode, findRimSteady, medianRim, toInput, MODEL_SIZE, type ModelOutput, type Region } from '@/lib/video/rimFinder';
 import { RUNTIME_VERSION } from '@/lib/video/rimModel';
 
 const logit = (p: number) => Math.log(p / (1 - p));
@@ -101,5 +101,51 @@ describe('model input and the runtime', () => {
     const at = (x: number) => ({ left: { x, y: 0.5 }, right: { x: x + 0.1, y: 0.5 }, score: 0.9, refined: true });
     expect(medianRim([at(0.4), at(0.9), at(0.41)])!.left.x).toBeCloseTo(0.41);
     expect(medianRim([])).toBeNull();
+  });
+});
+
+describe('checkTaps', () => {
+  // The 18 Nov clip's ring, as tapped carefully and as the finder found it (3 Dec 2026)
+  const careful: [{ x: number; y: number }, { x: number; y: number }] = [
+    { x: 0.3183, y: 0.4195 },
+    { x: 0.3958, y: 0.4211 },
+  ];
+  const found = { left: { x: 0.3166, y: 0.4233 }, right: { x: 0.3962, y: 0.4233 }, score: 0.9, refined: true };
+  const width = careful[1].x - careful[0].x;
+
+  it('leaves careful taps alone', () => {
+    expect(checkTaps(careful, found)).toBeNull();
+  });
+
+  it('moves taps a tenth of a rim width too narrow onto the found ends', () => {
+    const narrow: typeof careful = [
+      { x: careful[0].x + width * 0.1, y: careful[0].y },
+      { x: careful[1].x - width * 0.1, y: careful[1].y },
+    ];
+    const moved = checkTaps(narrow, found)!;
+    expect(moved[0].x).toBeCloseTo(found.left.x);
+    expect(moved[1].x).toBeCloseTo(found.right.x);
+  });
+
+  it('keeps the tapped height and tilt, not the box level', () => {
+    const tilted: typeof careful = [
+      { x: 0.3, y: 0.40 },
+      { x: 0.4, y: 0.44 },
+    ];
+    const moved = checkTaps(tilted, { ...found, left: { x: 0.32, y: 0.425 }, right: { x: 0.38, y: 0.425 } })!;
+    expect(moved[0].y).toBeCloseTo(0.408);
+    expect(moved[1].y).toBeCloseTo(0.432);
+  });
+
+  it('takes no notice of some other hoop', () => {
+    const otherHoop = { ...found, left: { x: 0.7, y: 0.3 }, right: { x: 0.75, y: 0.3 } };
+    expect(checkTaps(careful, otherHoop)).toBeNull();
+    const higherUp = { ...found, left: { x: 0.31, y: 0.3 }, right: { x: 0.39, y: 0.3 } };
+    expect(checkTaps(careful, higherUp)).toBeNull();
+  });
+
+  it('works whichever end was tapped first, and with nothing found', () => {
+    expect(checkTaps([careful[1], careful[0]], found)).toBeNull();
+    expect(checkTaps(careful, null)).toBeNull();
   });
 });

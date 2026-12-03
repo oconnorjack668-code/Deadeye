@@ -205,3 +205,43 @@ export function medianRim(found: readonly FoundRim[]): FoundRim | null {
     refined: found.some((f) => f.refined),
   };
 }
+
+/**
+ * How far a tapped end may be from the found one, in rim widths, before the
+ * taps are taken to be off: about twice the finder's worst error on the bench
+ * (0.048), so a careful tap is never moved.
+ */
+export const TAP_OFF = 0.06;
+
+/** Further than this from the taps, in rim widths, a find is some other hoop and says nothing about them. */
+export const OTHER_HOOP = 0.5;
+
+/**
+ * The tapped ends moved onto the ring the finder found, or null to keep them.
+ *
+ * A tap a tenth of a rim width off costs real shots: on the bench, taps 10%
+ * too narrow on the 18 Nov clip called 18 of 25 right against 24, and 10% too
+ * wide on the holdout clip 17 of 29 against 22 (3 Dec 2026). The finder is
+ * nearer than that, but not nearer than a careful tap (0.02 to 0.03 rim
+ * widths, worst 0.05), and on careful taps using its ends instead lost a shot
+ * or two. So only taps clearly off are moved, and only across: the height and
+ * tilt stay the player's, since a box has none and the bench did better with
+ * the tapped height. It proposes; the player still confirms.
+ */
+export function checkTaps(taps: readonly [{ x: number; y: number }, { x: number; y: number }], found: FoundRim | null): [{ x: number; y: number }, { x: number; y: number }] | null {
+  if (!found) return null;
+  const [a, b] = taps[0].x <= taps[1].x ? [taps[0], taps[1]] : [taps[1], taps[0]];
+  const width = b.x - a.x;
+  if (width <= 0) return null;
+  const offLeft = Math.abs(found.left.x - a.x) / width;
+  const offRight = Math.abs(found.right.x - b.x) / width;
+  if (offLeft > OTHER_HOOP || offRight > OTHER_HOOP) return null;
+  if (Math.abs((found.left.y + found.right.y) / 2 - (a.y + b.y) / 2) / width > OTHER_HOOP) return null;
+  if (offLeft <= TAP_OFF && offRight <= TAP_OFF) return null;
+  // Along the tapped line, so the player's tilt is kept
+  const yAt = (x: number) => a.y + ((b.y - a.y) * (x - a.x)) / width;
+  return [
+    { x: found.left.x, y: yAt(found.left.x) },
+    { x: found.right.x, y: yAt(found.right.x) },
+  ];
+}
