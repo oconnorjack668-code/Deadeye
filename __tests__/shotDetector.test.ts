@@ -165,6 +165,65 @@ describe('rimTapProblem', () => {
 });
 
 describe('ShotDetector', () => {
+  // 2 Dec 2026: filmed from behind, the shooter's hands came down past the rim
+  // line ahead of the ball and were called, then the ball was called too
+  describe('holding a call in case a later one replaces it', () => {
+    const feed = (obs: BallObservation[]) => {
+      const d = new ShotDetector(RIM);
+      const reported = [];
+      for (const o of obs) {
+        const s = d.push(o);
+        if (s) reported.push(s);
+      }
+      const last = d.finish();
+      if (last) reported.push(last);
+      const rest = d.takeHeld();
+      if (rest) reported.push(rest);
+      return { d, reported };
+    };
+
+    it('drops an early miss when the real shot comes down soon after', () => {
+      // Something comes down beside the rim, then 1.2 s later the ball drops in
+      const { d, reported } = feed([...arc(0, 0.3, 0.62), ...arc(1200, 0.2, 0.5)]);
+      expect(reported).toHaveLength(1);
+      expect(reported[0].made).toBe(true);
+      expect(d.shots).toHaveLength(1);
+    });
+
+    it('drops an early make when the ball then comes down outside', () => {
+      const { d, reported } = feed([...arc(0, 0.2, 0.5), ...arc(1200, 0.3, 0.62)]);
+      expect(reported).toHaveLength(1);
+      expect(reported[0].made).toBe(false);
+      expect(d.shots).toHaveLength(1);
+    });
+
+    it('keeps both shots when they are further apart than anyone can shoot', () => {
+      const { reported } = feed([...arc(0, 0.3, 0.62), ...arc(3500, 0.2, 0.5)]);
+      expect(reported.map((s) => s.made)).toEqual([false, true]);
+    });
+
+    it('reports a miss 2.5 s after it, and a make 1.2 s after it', () => {
+      const at = (obs: BallObservation[], until: number) => {
+        const d = new ShotDetector(RIM);
+        const frames = [...obs];
+        for (let t = obs[obs.length - 1].t + 33; t <= until; t += 33) frames.push({ t, ball: null });
+        for (const o of frames) {
+          const s = d.push(o);
+          if (s) return { s, t: o.t };
+        }
+        return null;
+      };
+      const miss = at(arc(0, 0.2, 0.62), 5000)!;
+      expect(miss.s.made).toBe(false);
+      expect(miss.t - miss.s.t).toBeGreaterThanOrEqual(2500);
+      expect(miss.t - miss.s.t).toBeLessThan(2600);
+      const make = at(arc(0, 0.2, 0.5), 5000)!;
+      expect(make.s.made).toBe(true);
+      expect(make.t - make.s.t).toBeGreaterThanOrEqual(1200);
+      expect(make.t - make.s.t).toBeLessThan(1300);
+    });
+  });
+
   it('counts a ball dropping through the rim as a make', () => {
     const shots = run(arc(0, 0.2, 0.5));
     expect(shots).toHaveLength(1);
@@ -314,8 +373,9 @@ describe('ShotDetector', () => {
     // that on its own)
     d.push({ t: 99, ball: { x: 0.46, y: 0.28 } });
     expect(d.push({ t: 132, ball: { x: 0.48, y: 0.32 } })).toBeNull();
-    const shot = d.push({ t: 165, ball: { x: 0.49, y: 0.36 } });
-    expect(shot?.made).toBe(true);
+    // A make is held back a moment (SUPERSEDE_MS) and reported at the end
+    expect(d.push({ t: 165, ball: { x: 0.49, y: 0.36 } })).toBeNull();
+    expect(d.finish()?.made).toBe(true);
   });
 
   it('does not take the frame that crosses the line as the ball under the ring', () => {
