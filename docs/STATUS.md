@@ -6,7 +6,7 @@ Code chat; Codex reads it via `AGENTS.md`) and updates it before it ends
 (`.claude/skills/handoff/SKILL.md`). Handoffs are history: an "Open" line in
 an old handoff is what was open *that day*, not now.
 
-Last updated: 2026-12-04 (session: S60 closed after the live check of #194; handoff 2026-12-03-tracker-accuracy)
+Last updated: 2026-12-04 (session: rim tap check live, S60 closed; handoff 2026-12-04-rim-tap-check)
 
 ## Rules
 

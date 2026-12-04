@@ -4,6 +4,7 @@ One line per session, newest first. Open a handoff only when its line matches th
 
 **What is open now is in `docs/STATUS.md`, not here.** The "open: n" counts on lines before 2026-11-11 are what was open that day; many were closed later.
 
+- 2026-12-04 · rim-tap-check · Off taps moved onto the ring (#194) live; height/tilt snap dropped → [handoff](2026-12-04-rim-tap-check.md)
 - 2026-12-03 · tracker-accuracy · #185/#189/#187 merged; slow-phone fix #192; pose dropped; rim next → [handoff](2026-12-03-tracker-accuracy.md)
 - 2026-12-02 · tracker-from-behind · Double calls fixed (#185, bench 941 vs 896); video length (#189) → [handoff](2026-12-02-tracker-from-behind.md)
 - 2026-12-02 · s58-bench-s48 · Bench: #185 worse on clip2, left closed; S48 posted, PR #187 → [handoff](2026-12-02-s58-bench-s48.md)
@@ -33,4 +34,3 @@ One line per session, newest first. Open a handoff only when its line matches th
 - 2026-11-11 · planner-ty-timetable · Personal planner synced across devices; TY timetable doc; Opera browser connected → [handoff](2026-11-11-planner-ty-timetable.md)
 - 2026-11-11 · routine-import · Gym routine import live (paste, screenshot, CSV); safety reviewed twice · open: 1 → [handoff](2026-11-11-routine-import.md)
 - 2026-11-11 · agent-upgrades-and-status · Agents to professional level (#84); STATUS.md loaded into every chat → [handoff](2026-11-11-agent-upgrades-and-status.md)
-- 2026-11-11 · marketing-video-editor · Video-editor agent merged; Tuesday video v4 ready; marketing week plan · open: 7 → [handoff](2026-11-11-marketing-video-editor.md)
