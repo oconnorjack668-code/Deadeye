@@ -61,13 +61,69 @@ const call = (auth?: string) => GET(new Request('http://localhost/api/cron/agent
 
 describe('countsFile', () => {
   it('writes both windows, the biggest drop and the problem counts, and nothing else', () => {
-    const file = countsFile('2026-10-26', funnel(24, 18, 2), funnel(17, 12, 0), { reportsNew: 1, reportsOpen: 2, crashesOpen: 3 });
+    const file = countsFile('2026-10-26', funnel(24, 18, 6), funnel(17, 12, 0), { reportsNew: 1, reportsOpen: 2, crashesOpen: 3 });
     expect(file).toContain('# Funnel, 2026-10-26');
     expect(file).toContain('| Finished setup | 18 (75%) | 12 (71%) |');
-    expect(file).toContain('| Logged a 1st hoops session | 2 (8%) | 0 (0%) |');
-    expect(file).toContain('Biggest drop (everyone): Finished setup to Logged a 1st hoops session, 16 lost.');
+    expect(file).toContain('| Logged a 1st hoops session | 6 (25%) | 0 (0%) |');
+    expect(file).toContain('Biggest drop (everyone): Finished setup to Logged a 1st hoops session, 12 lost.');
     expect(file).toContain('- Crash reports open: 3');
     expect(file).not.toMatch(/@|[0-9a-f]{8}-[0-9a-f]{4}/);
+  });
+
+  // The file is public: a step only 1 to 4 players reached could point to one of them (safety review of E6)
+  it('shows a step reached by 1 to 4 players as "under 5", in both columns, with no percentage and no "lost" that gives it back', () => {
+    const file = countsFile('2026-10-26', funnel(24, 18, 2), funnel(17, 12, 3), { reportsNew: 0, reportsOpen: 0, crashesOpen: 0 });
+    expect(file).toContain('| Logged a 1st hoops session | under 5 | under 5 |');
+    expect(file).toContain('| Finished setup | 18 (75%) | 12 (71%) |');
+    // 18 shown and "16 lost" would give back the 2
+    expect(file).toContain('Biggest drop (everyone): Finished setup to Logged a 1st hoops session.');
+    // No funnel table cell holds 1 to 4 (the answers table below has its own grouping rule)
+    expect(file.split('## Where they heard')[0]).not.toMatch(/\| [1-4]( \(\d+%\))? \|/);
+  });
+
+  it('does not split the 7-day column by step when fewer than 5 joined in the 7 days, the Before setup rows included', () => {
+    const everyone = funnel(24, 18, 6);
+    const week = funnel(2, 2, 0);
+    everyone.groups.push({ title: 'Before setup', steps: [{ key: 'email_confirmed', label: 'Confirmed their email', count: 20 }] });
+    week.groups.push({ title: 'Before setup', steps: [{ key: 'email_confirmed', label: 'Confirmed their email', count: 1 }] });
+    const file = countsFile('2026-10-26', everyone, week, { reportsNew: 0, reportsOpen: 0, crashesOpen: 0 });
+    expect(file).toContain('| Joined | 24 (100%) | under 5 |');
+    expect(file).toContain('| Finished setup | 18 (75%) | - |');
+    expect(file).toContain('| Logged a 1st hoops session | 6 (25%) | - |');
+    expect(file).toContain('## Before setup');
+    expect(file).toContain('| Confirmed their email | 20 (83%) | - |');
+  });
+
+  it('shows 1 to 4 players on a team or with a home club as "under 5", and keeps 0 and 5 or more', () => {
+    const clubs = { coaches: 1, teams: 1, playersOnTeams: 3, assignmentsThisWeek: 1, playersWithClub: 0, bigClubs: [], suggestionsOpen: 0, teamsWithLeague: 0, teamsLeagueNotListed: 0, clubBoards: 0, teamsOnBoards: 0, boardRequests: 0, noticesThisWeek: 0 };
+    const reports = { reportsNew: 0, reportsOpen: 0, crashesOpen: 0 };
+    const small = countsFile('2026-10-26', funnel(24, 18, 6), funnel(17, 12, 6), reports, { ...clubs, playersWithClub: 4 });
+    expect(small).toContain('- Players on a team: under 5');
+    expect(small).toContain('- Players who picked a home club: under 5');
+    const big = countsFile('2026-10-26', funnel(24, 18, 6), funnel(17, 12, 6), reports, { ...clubs, playersOnTeams: 5 });
+    expect(big).toContain('- Players on a team: 5');
+    expect(big).toContain('- Players who picked a home club: 0');
+  });
+
+  // Safety review of S58: Everyone minus the 7 days would give back older under-16s with no parent approval
+  it('shows the under-16 row for the 7 days only, with a line saying so', () => {
+    const row = (count: number) => ({ title: 'Before setup', steps: [{ key: 'waiting_for_parent', label: 'Under 16, not approved by a parent', count }] });
+    const everyone = funnel(24, 18, 6);
+    const week = funnel(17, 12, 6);
+    everyone.groups.push(row(8));
+    week.groups.push(row(6));
+    const file = countsFile('2026-10-26', everyone, week, { reportsNew: 0, reportsOpen: 0, crashesOpen: 0 });
+    expect(file).toContain('| Under 16, not approved by a parent | - | 6 (35%) |');
+    expect(file).toContain('Waiting for a parent is shown for the 7 days only; `/admin/funnel` has the rest.');
+    expect(file).not.toContain('8 (33%)');
+    // Without the row there is no line
+    expect(countsFile('2026-10-26', funnel(24, 18, 6), funnel(17, 12, 6), { reportsNew: 0, reportsOpen: 0, crashesOpen: 0 })).not.toContain('Waiting for a parent');
+  });
+
+  it('keeps a 0 as 0: nobody reached it, so nobody can be picked out', () => {
+    const file = countsFile('2026-10-26', funnel(24, 18, 0), funnel(17, 12, 0), { reportsNew: 0, reportsOpen: 0, crashesOpen: 0 });
+    expect(file).toContain('| Logged a 1st hoops session | 0 (0%) | 0 (0%) |');
+    expect(file).toContain('Biggest drop (everyone): Finished setup to Logged a 1st hoops session, 18 lost.');
   });
 
   it('splits joins and 1st sessions by sign-up answer, all-time only, adding small answers together so nobody can be picked out', () => {
@@ -75,9 +131,26 @@ describe('countsFile', () => {
     expect(file).toContain('## Where they heard about Deadeye');
     expect(file).not.toContain('| A friend or teammate |');
     expect(file).toContain('| Answer | Joined | 1st session |');
-    expect(file).toContain('| Other answers (under 5 each) | 3 | 1 |');
-    expect(file).toContain("| Didn't say | 21 | 1 |");
+    expect(file).toContain('| Other answers (under 5 each) | under 5 | under 5 |');
+    expect(file).toContain("| Didn't say | 21 | under 5 |");
     expect(file).not.toContain('1st session in 7 days');
+  });
+
+  // Safety re-review of E6: the answers table follows the funnel tables' rule
+  it('shows 1 to 4 as "under 5" in both columns of the answers table, the grouped row included, and keeps 0 and 5 or more', () => {
+    const f = funnel(24, 18, 0);
+    f.routes = [
+      { route: 'friend', joined: 6, setup: 6, firstSession: 3 },
+      { route: 'tiktok', joined: 5, setup: 5, firstSession: 5 },
+      { route: 'instagram', joined: 2, setup: 2, firstSession: 0 },
+      { route: null, joined: 11, setup: 5, firstSession: 0 },
+    ];
+    const file = countsFile('2026-10-26', f, funnel(17, 12, 0), { reportsNew: 0, reportsOpen: 0, crashesOpen: 0 });
+    expect(file).toContain('| A friend or teammate | 6 | under 5 |');
+    expect(file).toContain('| TikTok | 5 | 5 |');
+    expect(file).toContain('| Other answers (under 5 each) | under 5 | 0 |');
+    expect(file).toContain("| Didn't say | 11 | 0 |");
+    expect(file.split('## Where they heard')[1].split('## Problems')[0]).not.toMatch(/\| [1-4] \|/);
   });
 
   it('dates the file by Irish time', () => {
@@ -205,8 +278,8 @@ describe('clubCounts', () => {
   it('adds a Clubs section to the file only when there are club counts', () => {
     const base = [funnel(24, 18, 2), funnel(17, 12, 0), { reportsNew: 0, reportsOpen: 0, crashesOpen: 0 }] as const;
     expect(countsFile('2026-10-26', ...base)).not.toContain('## Clubs');
-    expect(countsFile('2026-10-26', ...base, { coaches: 1, teams: 1, playersOnTeams: 2, assignmentsThisWeek: 1, playersWithClub: 0, bigClubs: [], suggestionsOpen: 0, teamsWithLeague: 0, teamsLeagueNotListed: 0, clubBoards: 0, teamsOnBoards: 0, boardRequests: 0, noticesThisWeek: 0 })).toContain(
-      '- Players on a team: 2'
+    expect(countsFile('2026-10-26', ...base, { coaches: 1, teams: 1, playersOnTeams: 9, assignmentsThisWeek: 1, playersWithClub: 0, bigClubs: [], suggestionsOpen: 0, teamsWithLeague: 0, teamsLeagueNotListed: 0, clubBoards: 0, teamsOnBoards: 0, boardRequests: 0, noticesThisWeek: 0 })).toContain(
+      '- Players on a team: 9'
     );
   });
 });

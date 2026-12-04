@@ -78,6 +78,17 @@ in brackets).
 What the outcome of earlier work taught (see "Results review" in the agent
 file). Newest first, each with the date, what happened, and the rule.
 
+- 2026-11-30 · Two repeats in the last three builds. (1) Safety sent D4
+  (`de40483` F1) and share cards (`650e3c9`) back because a new or widened
+  `app_events` name was not on the privacy page: the 11-13 lesson, again.
+  (2) D4's `setup_started` was recorded for a week but never shown in
+  `/admin/funnel` or the counts file, so S58 (33 joined, 0 set up) could not
+  tell email, parent gate and setup apart. **Rule:** a new event name goes in
+  four places in one branch: `EVENT_NAMES`, `docs/funnel-counts.sql`, the
+  privacy page's steps list, and a row in `src/lib/funnel.ts` (or
+  `NOT_FUNNEL_ROWS` with a reason); `__tests__/funnel.test.ts` now fails on
+  the last one.
+
 - 2026-11-23 · D11's opening B: a plain script (`public/opening/swish.js`)
   added nodes beside React's server-rendered splash before hydration, and the
   production build threw React error #418 (hydration mismatch) on every B
@@ -151,6 +162,10 @@ file). Newest first, each with the date, what happened, and the rule.
       the player asks for it; a YouTube video goes through `TapToLoadYouTube`
       (or `FilmClipPlayer`, which shares its tap card); the privacy page names
       whoever receives data.
+- [ ] A new `app_events` name: in `EVENT_NAMES`, `docs/funnel-counts.sql`,
+      the privacy page steps list, and a funnel row or `NOT_FUNNEL_ROWS`.
+- [ ] Anything printed in `docs/agent-os/data/` (public repo): a count of
+      players 1 to 4 reads "under 5" (`publicCount` in `agentCounts.ts`).
 - [ ] A `'use server'` file exports only async functions: constants and
       helpers live in `src/lib/` (caught on F3 before it shipped).
 - [ ] Camera/video: `playsInline` + `muted`, tracks stopped on unmount, each

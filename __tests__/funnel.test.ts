@@ -1,6 +1,7 @@
 // __tests__/funnel.test.ts
 import { describe, it, expect } from 'vitest';
-import { buildFunnel } from '@/lib/funnel';
+import { buildFunnel, NOT_FUNNEL_ROWS } from '@/lib/funnel';
+import { EVENT_NAMES } from '@/lib/events';
 
 const players = [
   { id: 'a', setupDone: true },
@@ -70,6 +71,7 @@ describe('buildFunnel', () => {
     expect(f.groups.find((g) => g.title === 'Shot tracker')?.steps.map((s) => s.key)).toContain('tracker_saved');
     expect(f.groups.map((g) => g.title)).toEqual([
       'Joining and logging',
+      'Before setup',
       'Welcome',
       'Today card',
       'Shot tracker',
@@ -106,5 +108,41 @@ describe('buildFunnel', () => {
       { route: 'tiktok', joined: 1, setup: 1, firstSession: 0 },
       { route: null, joined: 2, setup: 2, firstSession: 1 },
     ]);
+  });
+
+  // S58: 33 joined and none finished setup. These three tell the email step, the parent gate and setup apart
+  it('counts who confirmed their email, who waits for a parent and who opened setup, before Finished setup', () => {
+    const f = buildFunnel(
+      [
+        { id: 'a', setupDone: true, emailConfirmed: true },
+        { id: 'b', setupDone: false, emailConfirmed: true, waitingForParent: true },
+        { id: 'c', setupDone: false, emailConfirmed: false },
+        { id: 'd', setupDone: false },
+      ],
+      [
+        { user_id: 'a', name: 'setup_started' },
+        { user_id: 'b', name: 'setup_started' },
+        { user_id: 'b', name: 'setup_started' }, // a second day
+        { user_id: 'zz', name: 'setup_started' }, // joined before the window
+      ],
+      []
+    );
+    const before = f.groups.find((g) => g.title === 'Before setup');
+    expect(before?.steps.map((s) => [s.label, s.count])).toEqual([
+      ['Confirmed their email', 2],
+      ['Under 16, not approved by a parent', 1],
+      ['Opened setup', 2],
+    ]);
+    // The main line, and so the biggest drop, is unchanged
+    expect(f.groups[0].steps.map((s) => s.key)).toEqual(['joined', 'setup', 'session_1', 'session_2', 'session_3']);
+  });
+
+  // An event nobody lists is recorded but never read (setup_started was, from D4 to S58)
+  it('shows every recorded event as a funnel row, or lists it in NOT_FUNNEL_ROWS', () => {
+    const rows = new Set(buildFunnel(players, [], []).groups.flatMap((g) => g.steps.map((s) => s.key)));
+    const unread = EVENT_NAMES.filter((name) => !rows.has(name) && !NOT_FUNNEL_ROWS.includes(name));
+    expect(unread).toEqual([]);
+    // A name is one or the other, not both
+    expect(NOT_FUNNEL_ROWS.filter((name) => rows.has(name))).toEqual([]);
   });
 });

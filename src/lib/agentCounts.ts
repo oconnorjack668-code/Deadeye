@@ -139,20 +139,57 @@ function pct(count: number, of: number): string {
   return of > 0 ? ` (${Math.round((count / of) * 100)}%)` : '';
 }
 
+/**
+ * The funnel tables follow the same rule as the answers (safety review of E6,
+ * 2026-11-16): a step reached by 1 to 4 players reads "under 5", with no
+ * percentage that would give the number back, and when fewer than 5 joined in
+ * the 7 days that column has no split at all. The player counts under Clubs
+ * follow it too. Exact numbers stay on /admin/funnel.
+ */
+const isSmall = (n: number) => n > 0 && n < ROUTE_GROUP_MIN;
+
+/** A count for the public file: 1 to 4 reads "under 5"; 0 stays 0, as nobody can be picked out of it */
+function publicCount(n: number): string {
+  return isSmall(n) ? `under ${ROUTE_GROUP_MIN}` : String(n);
+}
+
+function funnelCell(count: number, joined: number): string {
+  return isSmall(count) ? publicCount(count) : `${count}${pct(count, joined)}`;
+}
+
+/** The Before setup row (src/lib/funnel.ts) that only the 7-day column shows */
+const WAITING_FOR_PARENT = 'waiting_for_parent';
+
+/** The step count on the main line with this label, to tell if the biggest drop would give a small one away */
+function mainCount(f: Funnel, label: string): number {
+  return f.groups[0]?.steps.find((s) => s.label === label)?.count ?? 0;
+}
+
 export function countsFile(date: string, everyone: Funnel, week: Funnel, reports: ReportCounts, clubs?: ClubCounts): string {
   const lines = [
     `# Funnel, ${date}`,
     '',
     'Written by the weekly counts job (`api/cron/agent-counts`) from the same',
     'numbers as `/admin/funnel`, owner and test accounts left out. Percentages',
-    'are of players who joined in the window. Counts only.',
+    'are of players who joined in the window. Counts only. This file is public,',
+    `so a step reached by 1 to ${ROUTE_GROUP_MIN - 1} players shows as "under ${ROUTE_GROUP_MIN}", and when fewer than`,
+    `${ROUTE_GROUP_MIN} joined in the 7 days that column is not split by step;`,
+    '`/admin/funnel` has the exact numbers.',
   ];
+  // Fewer than 5 new players: any 7-day step count could point to one of them
+  const weekHidden = isSmall(week.joined);
   everyone.groups.forEach((group, g) => {
     lines.push('', `## ${group.title}`, '', '| Step | Everyone | Joined in 7 days |', '| --- | --- | --- |');
     group.steps.forEach((step, i) => {
       const w = week.groups[g]?.steps[i]?.count ?? 0;
-      lines.push(`| ${step.label} | ${step.count}${pct(step.count, everyone.joined)} | ${w}${pct(w, week.joined)} |`);
+      const weekCell = !weekHidden ? funnelCell(w, week.joined) : step.key === 'joined' ? `under ${ROUTE_GROUP_MIN}` : '-';
+      // Everyone minus the 7 days would give back a small count of older under-16s with no approval (safety review of S58)
+      const everyoneCell = step.key === WAITING_FOR_PARENT ? '-' : funnelCell(step.count, everyone.joined);
+      lines.push(`| ${step.label} | ${everyoneCell} | ${weekCell} |`);
     });
+    if (group.steps.some((s) => s.key === WAITING_FOR_PARENT)) {
+      lines.push('', 'Waiting for a parent is shown for the 7 days only; `/admin/funnel` has the rest.');
+    }
   });
   lines.push(
     '',
@@ -161,18 +198,22 @@ export function countsFile(date: string, everyone: Funnel, week: Funnel, reports
     'The optional question at sign-up (asked from 2026-11-13; older players',
     'show as "Didn\'t say"). Judge a route on 1st sessions; under about 30',
     'players it is a hint. This file is public, so answers with fewer than',
-    `${ROUTE_GROUP_MIN} players joined are added together and only all-time numbers are`,
-    'shown; `/admin/funnel` has every answer and the 7-day split.',
+    `${ROUTE_GROUP_MIN} players joined are added together, any count of 1 to ${ROUTE_GROUP_MIN - 1} reads`,
+    `"under ${ROUTE_GROUP_MIN}", and only all-time numbers are shown; \`/admin/funnel\` has every`,
+    'answer and the 7-day split.',
     '',
     '| Answer | Joined | 1st session |',
     '| --- | --- | --- |'
   );
   for (const r of publicRoutes(everyone.routes)) {
-    lines.push(`| ${r.label} | ${r.joined} | ${r.firstSession} |`);
+    lines.push(`| ${r.label} | ${publicCount(r.joined)} | ${publicCount(r.firstSession)} |`);
   }
   lines.push('');
   if (everyone.biggestDrop) {
-    lines.push(`Biggest drop (everyone): ${everyone.biggestDrop.from} to ${everyone.biggestDrop.to}, ${everyone.biggestDrop.lost} lost.`, '');
+    const { from, to, lost } = everyone.biggestDrop;
+    // "27 to 3, 24 lost" would give back a step shown as under 5
+    const hideLost = [mainCount(everyone, from), mainCount(everyone, to), lost].some(isSmall);
+    lines.push(`Biggest drop (everyone): ${from} to ${to}${hideLost ? '' : `, ${lost} lost`}.`, '');
   }
   if (clubs) {
     lines.push(
@@ -180,9 +221,9 @@ export function countsFile(date: string, everyone: Funnel, week: Funnel, reports
       '',
       `- Coaches set up: ${clubs.coaches}`,
       `- Teams: ${clubs.teams}`,
-      `- Players on a team: ${clubs.playersOnTeams}`,
+      `- Players on a team: ${publicCount(clubs.playersOnTeams)}`,
       `- Assignments posted in the last 7 days: ${clubs.assignmentsThisWeek}`,
-      `- Players who picked a home club: ${clubs.playersWithClub}`,
+      `- Players who picked a home club: ${publicCount(clubs.playersWithClub)}`,
       `- Clubs with ${CLUB_COUNT_MIN} or more players: ${
         clubs.bigClubs.length ? clubs.bigClubs.map((c) => `${c.name} (${c.players})`).join(', ') : 'none yet'
       }`,
