@@ -4,15 +4,15 @@
       "ask": "Ask the activation analyst why players who finish setup never log a session, using this week's funnel.",
       "id": "activation-analyst",
       "lastRun": "2026-11-30T12:30:00Z",
-      "lessons": 3,
+      "lessons": 4,
       "name": "Activation analyst",
       "num": 1,
       "output": "Biggest drop moved to joining to setup (40 of 68 lost; 0 of 33 new). S58 kept as NEXT.",
-      "researched": "2026-11-16",
+      "researched": "2026-11-30",
       "role": "Lead. Reads the funnel, picks the one experiment marked NEXT.",
       "schedule": "Mondays 09:00",
       "skills": "fixed",
-      "sources": 32
+      "sources": 35
     },
     {
       "ask": "Ask the builder to fix the three follow-up notes on E4 in a small PR.",
@@ -32,15 +32,15 @@
       "ask": "Ask the safety reviewer to check the C4 consent wording for parents of 16 and 17 year olds.",
       "id": "safety-reviewer",
       "lastRun": "2026-11-30T12:30:00Z",
-      "lessons": 6,
+      "lessons": 8,
       "name": "Safety reviewer",
       "num": 3,
       "output": "PR #177 passed with notes (fixed). All week's drafts passed with notes.",
-      "researched": "2026-11-23",
+      "researched": "2026-11-30",
       "role": "Checks every branch for under-18s, parents, personal data and messages.",
       "schedule": "On every agent PR",
       "skills": "fixed",
-      "sources": 37
+      "sources": 42
     },
     {
       "ask": "Ask the release checker for the after-deploy checklist for PR #74.",
@@ -60,15 +60,15 @@
       "ask": "Ask support triage to check last night's live errors in Vercel.",
       "id": "support-triage",
       "lastRun": "2026-11-30T12:30:00Z",
-      "lessons": 9,
+      "lessons": 10,
       "name": "Support triage",
       "num": 5,
       "output": "Found S58 (P1, provisional): 33 sign-ups, none in setup. 4 crash reports need the founder paste.",
-      "researched": "2026-11-16",
+      "researched": "2026-11-30",
       "role": "Reads problem and crash reports, finds the cause, ranks fixes.",
       "schedule": "Daily 08:00 (morning check)",
       "skills": "fixed",
-      "sources": 28
+      "sources": 30
     },
     {
       "ask": "Ask marketing to script the 5-spot challenge video shot by shot.",
@@ -88,7 +88,7 @@
       "ask": "Ask club growth to prep me for a call with the Wexford Blazers coach.",
       "id": "club-growth",
       "lastRun": "2026-11-30T12:30:00Z",
-      "lessons": 2,
+      "lessons": 3,
       "name": "Club growth",
       "num": 7,
       "output": "Blazers paused to January; Enniscorthy and Kilkenny drafts ready.",
@@ -685,8 +685,26 @@
   "learn": [
     {
       "agent": "activation-analyst",
-      "date": "2026-11-23",
-      "latest": "A measurement item a decision depends on goes to a PR the day it passes safety, split from anything waiting on approval; any change to a screen gets its \"seen\" marker in the same build or first.",
+      "date": "2026-11-30",
+      "latest": "When Joined jumps, before reading it as players, check confirmed emails, the answer spread, and whether any of them reached one step; a step with no count is a blind spot.",
+      "lessons": 4
+    },
+    {
+      "agent": "safety-reviewer",
+      "date": "2026-11-30",
+      "latest": "A safety fix on an experiment branch is not done until it is on main; when the branch stalls or is paused, ask for the fix as its own PR that week, and check the next public file.",
+      "lessons": 8
+    },
+    {
+      "agent": "support-triage",
+      "date": "2026-11-30",
+      "latest": "When no report arrives, read the funnel for a stall that reports cannot show: a jump in \"Joined\" with an empty 7-day column is either a blocked sign-up or non-human sign-ups.",
+      "lessons": 10
+    },
+    {
+      "agent": "club-growth",
+      "date": "2026-11-30",
+      "latest": "Apply a written pause date on the day, and do not hold new clubs behind a club that has not answered; one message per club, nothing queued behind another.",
       "lessons": 3
     },
     {
@@ -696,39 +714,26 @@
       "lessons": 18
     },
     {
-      "agent": "safety-reviewer",
-      "date": "2026-11-23",
-      "latest": "For every EVENT_NAMES entry, write one line pairing it with the clause words that cover it, read from the place in the code that fires it. On a re-review, check each condition I set earlier.",
-      "lessons": 6
-    },
-    {
       "agent": "player-outreach",
       "date": "2026-11-23",
       "latest": "When drafts have waited two weeks, the plan picks ONE route and the smallest send (one message to up to 5 known players), not three.",
       "lessons": 5
-    },
-    {
-      "agent": "support-triage",
-      "date": "2026-11-23",
-      "latest": "An open crash count that does not move for a week is old rows nobody marked fixed, not a new fault; say \"unchanged\", do not re-rank it.",
-      "lessons": 9
-    },
-    {
-      "agent": "designer",
-      "date": "2026-11-22",
-      "latest": "Motion is transform and opacity only, eased, 60 fps, tested on a throttled CPU; plain boxes and bare bars are not finished.",
-      "lessons": 8
     }
   ],
   "log": [
     {
-      "at": "2026-12-04T08:08:59Z",
-      "text": "Morning check: live site up to date (PR #198), no server errors in 24 hours, 3 pull requests open with all checks passing. Nothing urgent.",
+      "at": "2026-12-04T16:12:24Z",
+      "text": "Learning digest: 5 new lessons (safety reviewer 2, activation analyst 1, support triage 1, club growth 1). No research due.",
       "tone": "ok"
     },
     {
-      "at": "2026-12-04T01:26:06Z",
-      "text": "To-do list rebuilt from STATUS (main ea48a76): 22 open (3 pull requests), 0 new, 1 gone since the last update.",
+      "at": "2026-12-04T09:01:53Z",
+      "text": "To-do list rebuilt from STATUS (main 790949e): 22 open (3 pull requests), 0 new, 0 gone since the last update.",
+      "tone": "ok"
+    },
+    {
+      "at": "2026-12-04T08:08:59Z",
+      "text": "Morning check: live site up to date (PR #198), no server errors in 24 hours, 3 pull requests open with all checks passing. Nothing urgent.",
       "tone": "ok"
     },
     {
@@ -836,6 +841,6 @@
     "setup": 28,
     "third": 0
   },
-  "updatedAt": "2026-12-04T08:08:59Z",
-  "updatedBy": "Morning check"
+  "updatedAt": "2026-12-04T16:12:24Z",
+  "updatedBy": "Learning digest"
 }
