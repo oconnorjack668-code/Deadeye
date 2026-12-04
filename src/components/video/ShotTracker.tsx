@@ -46,7 +46,7 @@ import { drawBall, drawRim } from '@/lib/video/overlayArt';
 import { TrackerVideoExport } from './TrackerVideoExport';
 import { loadShootingBest, MIN_PB_ATTEMPTS, personalBest, type ShootingTally } from '@/lib/video/personalBest';
 import { benchClip } from '@/lib/video/benchLabels';
-import { findRimSteady } from '@/lib/video/rimFinder';
+import { checkTaps, findRimSteady } from '@/lib/video/rimFinder';
 import { captureFrame, loadRimModel, rimModelCached, sampler, RimFinderError, RIM_MODEL_BYTES, type RimModel } from '@/lib/video/rimModel';
 import { reportError } from '@/lib/reportError';
 
@@ -442,6 +442,10 @@ export function ShotTracker({
   const [autoFound, setAutoFound] = useState(false);
   const [modelCached, setModelCached] = useState<boolean | null>(null);
   const rimModelRef = useRef<RimModel | null>(null);
+  // Tapped ends the finder moved onto the ring (checkTaps), and a counter
+  // that drops a check's answer once the ends have changed since it began
+  const [tapsMoved, setTapsMoved] = useState(false);
+  const tapCheckRef = useRef(0);
   // Whether the hoop finder is already on this phone, for saying what pressing it downloads
   useEffect(() => {
     if (step !== 'calibrate' || modelCached !== null) return;
@@ -567,14 +571,55 @@ export function ShotTracker({
     }
 
     setError(null);
-    setEdges(leftFirst(firstEdge, point));
+    const taps = leftFirst(firstEdge, point);
+    setEdges(taps);
     setFirstEdge(null);
     setAutoFound(false);
+    setTapsMoved(false);
+    void checkTapsQuietly(taps);
+  }
+
+  /**
+   * Checks the player's two taps with the hoop finder, when it is already on
+   * the phone (no download nobody asked for), and moves them onto the ring
+   * when they are clearly off (checkTaps). Taps a tenth of a rim width out
+   * cost real shots on the bench; careful taps are left as they are. Runs
+   * while the adjuster is open; anything the player does first wins.
+   */
+  async function checkTapsQuietly(taps: [Point, Point]) {
+    const token = ++tapCheckRef.current;
+    const video = videoRef.current;
+    if (!video?.videoWidth || !(modelCached ?? (await rimModelCached()))) return;
+    try {
+      const model = rimModelRef.current ?? (await loadRimModel(() => undefined));
+      rimModelRef.current = model;
+      if (token !== tapCheckRef.current) return;
+      const still = captureFrame(video);
+      if (!still) return;
+      const found = await findRimSteady(video.videoWidth, video.videoHeight, [sampler(still)], model.run);
+      if (token !== tapCheckRef.current) return;
+      const moved = checkTaps(taps, found);
+      if (!moved) return;
+      setEdges(leftFirst(moved[0], moved[1]));
+      setAdjusterKey((k) => k + 1);
+      setTapsMoved(true);
+    } catch {
+      // The taps stand; the finder's own button reports its failures
+      rimModelRef.current?.dispose();
+      rimModelRef.current = null;
+    }
+  }
+
+  /** The ends moved by the player in the adjuster: a check still running is too late. */
+  function moveEdges(next: [Point, Point]) {
+    tapCheckRef.current++;
+    setEdges(next);
   }
 
   /** Starts tracking on the ends as adjusted in the magnified view. */
   function confirmEdges() {
     if (!edges) return;
+    tapCheckRef.current++;
     // Checked before anything starts: a clamped rim is the worst thing that can
     // happen to detection accuracy, and starting a whole session on one wastes
     // the player's time far more than asking for the ends to be moved.
@@ -607,6 +652,8 @@ export function ShotTracker({
   }
 
   function redoEdges() {
+    tapCheckRef.current++;
+    setTapsMoved(false);
     setCheckingSaved(null);
     setEdges(null);
     setFirstEdge(null);
@@ -645,6 +692,8 @@ export function ShotTracker({
         setFinder({ state: 'none' });
         return;
       }
+      tapCheckRef.current++;
+      setTapsMoved(false);
       setFirstEdge(null);
       setEdges(leftFirst(found.left, found.right));
       setAdjusterKey((k) => k + 1);
@@ -1674,6 +1723,12 @@ export function ShotTracker({
               needs its far end raised or lowered. Then start.
             </p>
           )}
+          {tapsMoved && !autoFound && !fixing && (
+            <p className="rounded-xl border border-emerald-600/40 bg-emerald-600/10 p-3 text-sm text-emerald-100">
+              Your taps were a little off the ring, so the circles have been moved onto its ends. Check they sit on the metal ring, then
+              start.
+            </p>
+          )}
           {fixing && (
             <p className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-100">
               The camera moved, so the ring has moved in the picture. Check both circles sit on its edges again. Your{' '}
@@ -1684,7 +1739,7 @@ export function ShotTracker({
             key={adjusterKey}
             videoRef={videoRef}
             edges={edges}
-            onChange={setEdges}
+            onChange={moveEdges}
             onStart={confirmEdges}
             onRedo={redoEdges}
             zoomTo={zoomOffer()}

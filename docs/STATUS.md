@@ -6,7 +6,7 @@ Code chat; Codex reads it via `AGENTS.md`) and updates it before it ends
 (`.claude/skills/handoff/SKILL.md`). Handoffs are history: an "Open" line in
 an old handoff is what was open *that day*, not now.
 
-Last updated: 2026-12-03 (session: merged #185, #189, #187 on the founder's word; handoff 2026-12-02-tracker-from-behind)
+Last updated: 2026-12-04 (session: rim tap check live, S60 closed; handoff 2026-12-04-rim-tap-check)
 
 ## Rules
 
@@ -55,6 +55,8 @@ Last updated: 2026-12-03 (session: merged #185, #189, #187 on the founder's word
 | S33 | Designer makes the FDYS poster, then the safety reviewer checks it | FDYS poster (outreach plan, route 3): safety-reviewer reads it before it is printed: QR to the plain address only, no identifiable under-18s. Not drafted yet (designer). | Designer, then safety-reviewer | 2026-11-13 | 2026-11-13: poster not made |
 
 ## Recently done (do not raise again)
+
+- 2026-12-04 · S60 closed: tracker accuracy round. #192 (slow phones, `11cdf4e`) and #194 (rim taps moved onto the ring, `34b35ea`) merged on the founder's word 3 Dec. #194 checked live on deadeye.ie in Chrome (tester, 4 Dec): taps about 8% inside the ring were moved onto its ends (35 px to 43 px) with the green note, new code served, no console errors. Pose and a height/tilt snap were tried and dropped (handoff 2026-12-03-tracker-accuracy). Height and tilt need the rim model retrained on hand-marked frames from new clips.
 
 - 2026-12-02 · S48 closed: the 60-second makes video (version T, opening A, from `20261118_174626.mp4`) is posted on TikTok and Instagram (founder confirmed in chat; post date not given). Script and edit log merged in PR #187 (`d782663`, 3 Dec).
 

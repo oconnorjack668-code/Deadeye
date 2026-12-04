@@ -534,6 +534,19 @@ export class ShotDetector {
     }
   }
 
+  /**
+   * How long the shot's ball must be gone before something else can take its
+   * place: SWITCH_MS and one frame more on a slow phone, not SWITCH_MS
+   * stretched with the pace. It is a time - long enough for the glare to stop
+   * passing for the ball - not a count of missing frames. Stretched, it was
+   * 600 ms at 15 frames a second: the hands armed a shot, the real ball came
+   * down 330 ms after they were last seen, was taken for something else, and
+   * the make was never counted (3 of 7 lost shots on clip6 at 15 fps, 3 Dec 2026).
+   */
+  private switchMs(): number {
+    return SWITCH_MS + Math.max(0, this.pace - 1) * TUNED_FRAME_MS;
+  }
+
   /** A gap that stands for missing frames, stretched to the frame rate: see TUNED_FRAME_MS. */
   private gapMs(tuned: number): number {
     return tuned * this.pace;
@@ -990,7 +1003,7 @@ export class ShotDetector {
   private sameBall(obs: BallObservation): BallObservation {
     if (!obs.ball || obs.id === undefined || obs.id === null) return obs;
     const watching = this.armedAt !== null || this.pending !== null;
-    if (watching && this.ballId !== null && obs.id !== this.ballId && obs.t - this.ballIdSeen < this.gapMs(SWITCH_MS)) {
+    if (watching && this.ballId !== null && obs.id !== this.ballId && obs.t - this.ballIdSeen < this.switchMs()) {
       return { ...obs, ball: null };
     }
     this.ballId = obs.id;
