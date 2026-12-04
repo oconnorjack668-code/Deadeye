@@ -424,21 +424,6 @@
       "link": "https://github.com/oconnorjack668-code/Deadeye/blob/main/docs/STATUS.md",
       "onApprove": "Designer, then safety-reviewer picks this up in the next session and records the result in STATUS (S33).",
       "title": "Designer makes the FDYS poster, then the safety reviewer checks it"
-    },
-    {
-      "agent": "marketing",
-      "group": "agents",
-      "id": "mk-weekend-2026-12-04",
-      "kind": "approve",
-      "title": "Approve this weekend's posts (setup video Friday, series Day 1 Sunday)",
-      "detail": "Fri 4: \"Joined? Three steps, then log it\" (no court). Sat 5: optional Story poll \"60 seconds: how many?\". Sun 6: series Day 1, 50 threes, if you get to a court. Pick \"no court\" for the \"9 in 60. What's yours?\" carousel instead. Also tell marketing the makes video's post date and 48-hour numbers, and whether the setup video already went up.",
-      "link": "https://github.com/oconnorjack668-code/Deadeye/blob/agent-os/docs/agent-os/marketing/2026-12-03-weekend.md",
-      "onApprove": "Marketing treats the drafts as approved; the founder films and posts them. Marketing logs the dates and 48h counts in results.md when sent.",
-      "options": [
-        "as drafted",
-        "no court"
-      ],
-      "words": "approve weekend"
     }
   ],
   "clubs": {
@@ -677,12 +662,12 @@
       "status": "ok"
     },
     {
-      "detail": "Live and up to date: the newest change on main (PR #191, 3 Dec) is running (checked 3 Dec).",
+      "detail": "Live and up to date: the newest change on main (PR #198, 4 Dec) is running (checked 4 Dec).",
       "name": "Live site",
       "status": "ok"
     },
     {
-      "detail": "No real server errors in the last 24 hours (checked 3 Dec): 1 harmless warning from the reminders job, ignored. 4 crash reports open as of 30 Nov; paste them from Owner tools so support can rank them.",
+      "detail": "No server errors in the last 24 hours (checked 4 Dec). 4 crash reports open as of 30 Nov; paste them from Owner tools so support can rank them.",
       "name": "Errors and crash reports",
       "status": "ok"
     },
@@ -692,7 +677,7 @@
       "status": "warn"
     },
     {
-      "detail": "3 open, all checks pass: PR #177 (sign-up counts, S58), PR #178 (status notes), PR #95 (agent runs) (checked 3 Dec).",
+      "detail": "3 open, all checks pass: PR #177 (sign-up counts, S58), PR #178 (status notes), PR #95 (agent runs) (checked 4 Dec).",
       "name": "Code changes",
       "status": "ok"
     }
@@ -737,13 +722,38 @@
   ],
   "log": [
     {
-      "at": "2026-12-03T10:03:52Z",
-      "text": "Marketing mid-week: weekend posts for 4 to 6 Dec drafted (setup screen video Friday, optional poll Saturday, series Day 1 Sunday if there is a court). Waiting on your approval and the makes video's 48-hour numbers.",
+      "at": "2026-12-04T08:08:59Z",
+      "text": "Morning check: live site up to date (PR #198), no server errors in 24 hours, 3 pull requests open with all checks passing. Nothing urgent.",
       "tone": "ok"
     },
     {
-      "at": "2026-12-03T09:02:29Z",
-      "text": "To-do list rebuilt from STATUS (main c556494): 22 open (3 pull requests), 0 new, 0 gone since the last update.",
+      "at": "2026-12-04T01:26:06Z",
+      "text": "To-do list rebuilt from STATUS (main ea48a76): 22 open (3 pull requests), 0 new, 1 gone since the last update.",
+      "tone": "ok"
+    },
+    {
+      "at": "2026-12-03T22:13:46Z",
+      "text": "PR #194 (rim taps moved onto the ring) re-checked after main was merged in: safety PASS, all checks pass, preview done, no migrations or env vars. Ready for merge 194.",
+      "tone": "ok"
+    },
+    {
+      "at": "2026-12-03T14:42:03Z",
+      "text": "PR #194 (rim taps moved onto the ring) checked: safety PASS, all checks pass, no migrations or env vars. Ready for merge 194 after a preview check.",
+      "tone": "ok"
+    },
+    {
+      "at": "2026-12-03T13:56:38Z",
+      "text": "PR #192 (tracker on slow phones) re-checked after main was merged in: safety PASS, all checks pass, no migrations or env vars. Ready for merge 192.",
+      "tone": "ok"
+    },
+    {
+      "at": "2026-12-03T13:43:45Z",
+      "text": "PR #192 (tracker on slow phones) checked: safety PASS, all checks pass, no migrations or env vars. Ready for merge 192.",
+      "tone": "ok"
+    },
+    {
+      "at": "2026-12-03T10:03:52Z",
+      "text": "Marketing mid-week: weekend posts for 4 to 6 Dec drafted (setup screen video Friday, optional poll Saturday, series Day 1 Sunday if there is a court). Waiting on your approval and the makes video's 48-hour numbers.",
       "tone": "ok"
     },
     {
@@ -810,31 +820,6 @@
       "at": "2026-11-30T08:09:48Z",
       "text": "Morning check: no live errors in 24 hours, live site on the newest version (PR #176), 1 pull request open with green checks.",
       "tone": "ok"
-    },
-    {
-      "at": "2026-11-29T08:09:21Z",
-      "text": "Morning check: no live errors in 24 hours, live site on the newest version (PR #176), 1 pull request open with green checks.",
-      "tone": "ok"
-    },
-    {
-      "at": "2026-11-28T08:09:16Z",
-      "text": "Morning check: no real live errors in 24 hours (1 harmless warning from the reminders add-on), live site on the newest version (PR #176), 1 pull request open with green checks.",
-      "tone": "ok"
-    },
-    {
-      "at": "2026-11-27T16:13:41Z",
-      "text": "Learning digest: 15 new lessons (designer 6, builder 2, safety reviewer 2, and 1 each for activation analyst, player outreach, support triage, marketing, video editor). No research refresh due.",
-      "tone": "ok"
-    },
-    {
-      "at": "2026-11-27T08:09:35Z",
-      "text": "Morning check: no live errors in 24 hours, live site on the newest version (PR #176), 1 pull request open with green checks.",
-      "tone": "ok"
-    },
-    {
-      "at": "2026-11-26T20:10:00Z",
-      "text": "PR #176 checked (random opening each open): safety PASS, all checks green, no migrations or env vars.",
-      "tone": "ok"
     }
   ],
   "scoreboard": {
@@ -851,6 +836,6 @@
     "setup": 28,
     "third": 0
   },
-  "updatedAt": "2026-12-03T10:03:52Z",
-  "updatedBy": "Marketing mid-week"
+  "updatedAt": "2026-12-04T08:08:59Z",
+  "updatedBy": "Morning check"
 }
