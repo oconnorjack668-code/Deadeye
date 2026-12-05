@@ -662,12 +662,12 @@
       "status": "ok"
     },
     {
-      "detail": "Live and up to date: the newest change on main (PR #198, 4 Dec) is running (checked 4 Dec).",
+      "detail": "Live and up to date: the newest change on main (PR #198, 4 Dec) is running (checked 5 Dec).",
       "name": "Live site",
       "status": "ok"
     },
     {
-      "detail": "No server errors in the last 24 hours (checked 4 Dec). 4 crash reports open as of 30 Nov; paste them from Owner tools so support can rank them.",
+      "detail": "No server errors in the last 24 hours, only 1 harmless warning from the reminders job (checked 5 Dec). 4 crash reports open as of 30 Nov; paste them from Owner tools so support can rank them.",
       "name": "Errors and crash reports",
       "status": "ok"
     },
@@ -677,7 +677,7 @@
       "status": "warn"
     },
     {
-      "detail": "3 open, all checks pass: PR #177 (sign-up counts, S58), PR #178 (status notes), PR #95 (agent runs) (checked 4 Dec).",
+      "detail": "3 open, all checks pass (checked 5 Dec): PR #177 (sign-up counts, S58) needs updating from main, PR #178 (status notes) has clashing changes, PR #95 (agent runs) ready.",
       "name": "Code changes",
       "status": "ok"
     }
@@ -722,13 +722,18 @@
   ],
   "log": [
     {
-      "at": "2026-12-04T16:12:24Z",
-      "text": "Learning digest: 5 new lessons (safety reviewer 2, activation analyst 1, support triage 1, club growth 1). No research due.",
+      "at": "2026-12-05T08:09:05Z",
+      "text": "Morning check: live site up to date (PR #198), no server errors in 24 hours (1 harmless warning), 3 pull requests open with all checks passing. Nothing urgent.",
       "tone": "ok"
     },
     {
-      "at": "2026-12-04T09:01:53Z",
+      "at": "2026-12-04T19:01:21Z",
       "text": "To-do list rebuilt from STATUS (main 790949e): 22 open (3 pull requests), 0 new, 0 gone since the last update.",
+      "tone": "ok"
+    },
+    {
+      "at": "2026-12-04T16:12:24Z",
+      "text": "Learning digest: 5 new lessons (safety reviewer 2, activation analyst 1, support triage 1, club growth 1). No research due.",
       "tone": "ok"
     },
     {
@@ -815,16 +820,6 @@
       "at": "2026-11-30T09:40:00Z",
       "text": "PR #177 (S58 before-setup counts) checked: safety PASS with notes, all checks pass, no migrations or env vars.",
       "tone": "ok"
-    },
-    {
-      "at": "2026-11-30T12:30:00Z",
-      "text": "Weekly run 30 Nov: 33 new sign-ups but none reached setup (S58). PR #177 built and checked. Blazers paused to January. Drafts for clubs, outreach and posts ready, nothing sent.",
-      "tone": "warn"
-    },
-    {
-      "at": "2026-11-30T08:09:48Z",
-      "text": "Morning check: no live errors in 24 hours, live site on the newest version (PR #176), 1 pull request open with green checks.",
-      "tone": "ok"
     }
   ],
   "scoreboard": {
@@ -841,6 +836,6 @@
     "setup": 28,
     "third": 0
   },
-  "updatedAt": "2026-12-04T16:12:24Z",
-  "updatedBy": "Learning digest"
+  "updatedAt": "2026-12-05T08:09:05Z",
+  "updatedBy": "Morning check"
 }
