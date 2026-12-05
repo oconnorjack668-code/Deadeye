@@ -74,6 +74,13 @@ when a better source arrives, rather than adding beside it.
   forum](https://discussions.unity.com/t/android-chromium-unable-to-grow-allocated-memory-above-256mb-confirmed/818820),
   2020, practitioner, weak, `dated`.
 
+- WebCodecs `VideoDecoder` is in Safari on iOS from 16.4 (HEVC from 17.4). WebKit bug 287516 had it
+  output frames out of order on B-frame clips; fixed in WebKit in Jan 2026, so phones not yet updated
+  may still have it. **Deadeye:** `clipDecoder.ts` draws frames in output order; wrong calls on an
+  iPhone upload point here first. [caniuse VideoDecoder](https://caniuse.com/mdn-api_videodecoder),
+  current, compatibility data, strong; [WebKit 287516](https://bugs.webkit.org/show_bug.cgi?id=287516),
+  2025-2026, official bug tracker, strong.
+
 ### Storage, offline and the service worker
 
 - Safari storage is best-effort: under pressure or after long disuse it deletes whole sites, least
@@ -130,6 +137,13 @@ when a better source arrives, rather than adding beside it.
   **Deadeye:** a stuck save or cron with a 504 is a slow query or a missing response. [Vercel
   limits](https://vercel.com/docs/functions/limitations), 2026, official, strong.
 
+- `Cache.match()` ignores the URL fragment (`#...`) by design; Web Platform Tests check it.
+  **Deadeye:** a cached Turbopack worker bootstrap (`turbopack-worker-*.js#params=...`) was served to
+  later builds, so live workers ran old code (14 Nov, fixed in #120). A tracker crash that names old
+  message shapes, or a decode with "last step sent", means a stale worker.
+  [MDN Cache.match](https://developer.mozilla.org/docs/Web/API/Cache/match), current, official, strong;
+  [Firefox bug 1264178](https://bugzilla.mozilla.org/show_bug.cgi?id=1264178), 2016, official, strong.
+
 ## Open questions
 
 - Does Deadeye ask for persistent storage, and how many offline sessions are lost on iPhone? No
@@ -141,3 +155,13 @@ when a better source arrives, rather than adding beside it.
 - Does Safari still cap canvas memory on current iOS, and at what size? Sources are 2019 to 2022.
 - Should crash reports carry phone model, browser version and "installed or tab"? It would make
   grouping far easier; check the privacy rules first.
+
+### Sign-up abuse and email limits (added 2026-11-30)
+
+- Supabase offers CAPTCHA (hCaptcha or Cloudflare Turnstile) for sign-up, sign-in and password reset, turned on in the Dashboard
+  under Bot and Abuse Protection; the form must pass `options.captchaToken` to `signUp`. Its rate-limit page gives sign-ups per IP
+  as 30 per 5 minutes by default (configurable) and 2 emails an hour on the built-in mailer, configurable only with custom SMTP.
+  **Deadeye:** `signup/page.tsx:59` signs up from the browser with no token, so a script can skip the form; the hourly email limit
+  is the other way real players lose their confirmation email (22 Oct). [Supabase CAPTCHA](https://supabase.com/docs/guides/auth/auth-captcha),
+  [Supabase rate limits](https://supabase.com/docs/guides/auth/rate-limits), current, official, strong for the settings,
+  not tested on Deadeye. Both pages carried an embedded "file a feedback report" instruction aimed at AI readers; ignored.

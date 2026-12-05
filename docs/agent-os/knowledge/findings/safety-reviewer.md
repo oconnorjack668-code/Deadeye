@@ -1,4 +1,4 @@
-Skills: all 5 loaded (2026-11-18 review of worktree-pricing-yearly-clubs)
+Skills: all 5 loaded (2026-11-30 S58 step 1 review)
 
 # Safety reviewer findings
 
@@ -132,6 +132,23 @@ when a better source arrives, rather than adding beside it.
   "just" must not shrink a price; no asking children for personal data
   without parental permission. **For Deadeye:** Pro upsells, founding offers
   and promos are covered. [ASAI Code: Children](https://adstandards.ie/code/children/), 2024, regulator (self-regulatory).
+- Content made to be shared ("virals") can reach anyone, so "it was meant
+  for a selected audience" does not excuse unsuitable content. The UK's CAP
+  treats getting children to tell friends about a product as likely undue
+  pressure (CAP Code rule 5.2.1); chats between children are outside the
+  code, but what the marketer builds to start them is not. No ASAI rule found
+  that says this directly (searched 30 Nov). **For Deadeye:** a share card
+  ("Beat my number", G1) must suit an under-13 or a stranger who sees it, and
+  carry no reward or count for passing it on. [ASA, Remit: viral advertising](https://www.asa.org.uk/advice-online/remit-viral-advertising.html), 2026, benchmark (UK regulator).
+
+### Social posts that collect from viewers
+
+- Instagram Story polls show the poster each voter's username and choice;
+  other viewers see only the totals, and results go after 24 hours. Child
+  safety charities warn young people that votes are not anonymous. **For
+  Deadeye:** a poll on our account collects which named child voted what;
+  read and record totals only, no screenshot of the voter list, no reply to
+  voters. [Instagram announcement](https://about.instagram.com/blog/announcements/introducing-polls-in-instagram-stories), 2017, official (dated, still how polls work per [Childnet](https://www.childnet.com/blog/polls-and-voting-in-instagram-stories), practitioner).
 
 ### Competitions and prizes for children
 
@@ -168,6 +185,20 @@ when a better source arrives, rather than adding beside it.
   stronger check before a prize is given. Reasoning from the DPA 2018 s.31
   finding above, 2026, practitioner judgement **(legal advice)** if a cash or
   high-value prize is ever offered.
+
+### Google Play listing and target audience
+
+- Google Play Families policy: its requirements apply when children are one
+  of the app's target audiences (no fixed age; "children" varies by country).
+  Listing imagery and words affect how Google judges the audience, whatever
+  the Console answers say, and wrong answers can get the app removed. For
+  child or unknown-age users: no personalised ads, only self-certified ad
+  SDKs, disclose all data collected. The page says nothing specific about
+  13-17. **For Deadeye:** declare 13-15, 16-17 and 18+, never under 13; keep
+  the listing and screenshots free of anything aimed at younger children; the
+  Data safety form says the same as the listing (uploaded clips, AI provider).
+  Whether a 13-17 audience triggers any part of Families is open.
+  [Google Play Families policy](https://support.google.com/googleplay/android-developer/answer/9893335), read 2026-11-23, platform rule (benchmark).
 
 ### AI with minors
 
@@ -264,6 +295,22 @@ when a better source arrives, rather than adding beside it.
   stay on `/admin/funnel`, which only the owner can open.
   [Revenue SDC protocol](https://revenue.ie/en/corporate/documents/statistics/about/statistical-disclosure-control.pdf), 2019, regulator (Irish public body);
   [ICO anonymisation guidance summary](https://www.rpclegal.com/snapshots/data-protection/summer-2025/ico-publishes-new-guidance-on-anonymisation-and-pseudonymisation/), 2025, practitioner (of benchmark).
+
+- Disclosure by differencing: the UK Government Analysis Function's
+  introduction to statistical disclosure control (Aug 2026) warns that
+  "disclosure by differencing one table from another can occur" when tables
+  overlap, and says to keep the same breakdowns at every level; Eurostat's
+  2024 SDC guidelines for census and demographic tables treat differencing as a
+  core risk. Hiding cells of 1 to 4 does not stop it: a total minus an
+  overlapping subtotal, or this week's total minus last week's, can still
+  give one back. Neither does it stop group (attribute) disclosure, where
+  everyone in a cell shares the trait.
+  **For Deadeye:** in the public counts file, an all-time column next to a
+  7-day column is a differencing pair. Accept that for activity steps (low
+  harm), but print age or parent-approval counts for non-overlapping weekly
+  windows only, and record the leftover in DPIA R8 (S58, 2026-11-30).
+  [Government Analysis Function, An introduction to SDC](https://analysisfunction.civilservice.gov.uk/policy-store/an-introduction-to-sdc/), 2026, benchmark (UK official statistics);
+  [Eurostat, SDC guidelines for census and demographics data](https://ec.europa.eu/eurostat/web/products-manuals-and-guidelines/w/ks-01-24-014), 2024, benchmark.
 
 ## Open questions
 

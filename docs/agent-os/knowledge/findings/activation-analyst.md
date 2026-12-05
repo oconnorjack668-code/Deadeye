@@ -128,6 +128,18 @@ when a better source arrives, rather than adding beside it.
   **Deadeye:** friend and team features fit why teens open apps.
   [source](https://www.ofcom.org.uk/media-use-and-attitudes/media-habits-children/children-and-parents-media-use-and-attitudes-report-2025), 2025, official (UK).
 
+### Setting the target
+
+- A survey of 500+ products (2022) put average activation at 34% and the
+  median at 25% (SaaS: 36% and 30%); definitions differ by product, so it is
+  a rough guide. **Deadeye:** 40% in 7 days is above the median, a fair
+  stretch, but only readable with about 30 players a cohort.
+  [source](https://www.lennysnewsletter.com/i/77646597/vi-sales-outreach), 2022, practitioner.
+- Userpilot's 2024 report on 62 B2B SaaS companies: average 37.5%, median
+  37%. B2B, so weak for a teen sports app; no consumer or fitness benchmark
+  with a stated method was found (2026-11-16 search).
+  [source](https://userpilot.com/saas-product-metrics/), 2024, practitioner.
+
 ### Reading small numbers
 
 - For rates from small samples use the adjusted Wald interval (add about
@@ -145,7 +157,32 @@ when a better source arrives, rather than adding beside it.
   9 to 12 before ranking themes.
   [source](https://pubmed.ncbi.nlm.nih.gov/34785096/), 2022, strong.
 
+### Sign-up surges, fake accounts and email confirmation (researched 2026-11-30)
+
+- OWASP names bulk sign-ups through the normal form as automated threat
+  OAT-019 (Account Creation). Its handbook's signs: a creation rate well above
+  normal, profiles left incomplete, and accounts never used after creation.
+  **Deadeye:** 33 joined in 7 days against 0 in the week before, with no
+  confirmed setup and no step recorded, matches all three; a burst on its own
+  proves nothing, so judge by what the accounts do next.
+  [source](https://owasp.org/www-project-automated-threats-to-web-applications/assets/oats/EN/OAT-019_Account_Creation.html), live page, official.
+- Supabase Auth has built-in CAPTCHA (hCaptcha or Cloudflare Turnstile) for
+  sign-up, sign-in and password reset. The Auth server rejects any request
+  without a valid token, so it cannot be skipped by calling the API directly.
+  **Deadeye:** the sign-up form has no CAPTCHA and no honeypot. Turnstile is a
+  third-party processor that sees under-18 visitors, so it goes to
+  safety-reviewer first; a honeypot field adds no processor.
+  [source](https://supabase.com/docs/guides/auth/auth-captcha), live page, official.
+- Email-confirm loss: no independent study found. Vendor figures for double
+  opt-in put the share who never confirm at about 20% to 30%. **Deadeye:** even
+  a 30% loss leaves about 23 of 33 confirming; 0 of 33 finishing setup is not
+  normal confirm loss, so look for a block or for accounts that are not players.
+  [source](https://prospeo.io/s/double-opt-in), 2025-26, practitioner (vendor), weak.
+
 ## Open questions
+
+- Does "Joined" (every `auth.users` row, confirmed or not) need a confirmed
+  column, so a burst of unconfirmed accounts cannot pass as players?
 
 - Which barrier is the real one (can't, forgot, no reason yet)? Needs E0
   notes; no study answers it for Deadeye.
@@ -154,6 +191,8 @@ when a better source arrives, rather than adding beside it.
 - What first session feels like a win to a 13 to 17 player: 5 minutes,
   25 shots, one drill? No research found on this.
 - Do club or coach-invited players activate faster than solo signups?
+- A consumer or fitness activation benchmark with a stated method (Amplitude's
+  benchmark report may have one; its page was not reachable on 2026-11-16).
 - Most streak, reminder and leaderboard trials are on adults; look for
   teen trials next.
 - What the DPC's Fundamentals for children say about nudges, streaks and

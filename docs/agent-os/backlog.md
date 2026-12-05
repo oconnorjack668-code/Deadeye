@@ -17,6 +17,166 @@ Each item:
 - Result: <after a week live: the numbers, then kept or dropped>
 ```
 
+## S58 · 33 new sign-ups, none got into setup · review (exp/S58-before-setup-counts, PR #177) (P1, provisional, found by support-triage 2026-11-30)
+
+Report: [support 2026-11-30](reports/2026-11-30-support.md) · for builder to check the cause first, after the founder's check
+
+- Hypothesis: 33 accounts joined 23-30 Nov (35 to 68). In the 7-day column finished setup, welcome and every later step are 0, and all 33
+  gave the same sign-up answer ("A friend or teammate"). Either they are not people (`signup/page.tsx:59` calls `auth.signUp` from the
+  browser with no bot check, so a script can skip the form) or real players are stuck at the email step (hourly email limit, spam, a bad
+  link). Not confirmed: no report text, no Supabase or Vercel access from the cloud. No code fault found in sign-up, verify-email, the
+  callback or D4 setup (migrations 00068/00069 applied 24 Nov).
+- Change: founder check first (Supabase Users: how many of the 33 confirmed; Auth logs: any `over_email_send_rate_limit`; Resend bounces).
+  Then by result: bots, turn on Supabase CAPTCHA (Turnstile) and pass `captchaToken` in `signup/page.tsx:59` and `verify-email/page.tsx:42`;
+  email limit, raise it and check Resend; confirmed but stuck, builder reproduces on the live site. In all cases add a "Started setup" row
+  (`setup_started`) to `src/lib/funnel.ts` and a test that every name in `events.ts` is a funnel row.
+- Signal: no new report of this; next Monday's file shows how many new accounts started setup, and "joined" no longer jumps with 0 activity.
+- Activation analyst (2026-11-30, [report](reports/2026-11-30-activation.md)): kept as the one NEXT (it is the new biggest drop, Joined to setup, 40 of 68 lost;
+  0 of 33 new against 27 of 35 before, Fisher p below 0.0001). Setup broken by D4 is not ruled out (never tried on a phone, S56).
+  **Step 1, builder, now (E13 in the report; no screen change, no migration, no approval to wait for):**
+  (a) `src/lib/funnel-server.ts`: keep `email_confirmed_at` from `listUsers` and load `age_checks` (`is_16_plus`, `consent_status`)
+  for the cohort; (b) `src/lib/funnel.ts`: a first group "Before setup": Confirmed their email, Under 16 and waiting for a parent
+  (`is_16_plus` false and not `approved`), Opened setup (`setup_started`); (c) `src/lib/agentCounts.ts`: print 1 to 4 as "under 5"
+  in every step row and in the heard-from 1st-session column, and no 7-day split when fewer than 5 joined in 7 days (E6 safety
+  finding 2, 16 Nov; the 11-30 file printed raw 1-4 counts again); (d) tests in `__tests__/funnel.test.ts` and the agentCounts
+  test, plus support-triage's check that every name in `events.ts` is a funnel row (or listed as not one). Safety-reviewer
+  confirms the privacy page needs nothing new (`setup_started` named since D4 F1; email status and age answer already held;
+  counts only). Builder fallback if "too big": (c) as its own PR first, then (a), (b), (d).
+  **Step 2, by the founder's check:** CAPTCHA (safety first: third party sees under-18s) or E14 honeypot if not players; email
+  settings if real players get no email; builder reproduces on the live site if they confirmed and stalled in setup (P1).
+- Founder SQL, counts only, Supabase SQL editor (works before step 1 ships; owner and test accounts made since 23 Nov are included):
+  `select count(*) joined, count(*) filter (where u.email_confirmed_at is not null) confirmed, count(*) filter (where exists
+  (select 1 from public.app_events e where e.user_id = u.id and e.name = 'setup_started')) opened_setup, count(*) filter (where
+  a.is_16_plus = false and a.consent_status <> 'approved') waiting_parent, count(*) filter (where p.onboarding_completed)
+  finished_setup, count(distinct u.created_at::date) signup_days, (select max(c) from (select count(*) c from auth.users where
+  created_at >= '2026-11-23' group by date_trunc('hour', created_at)) h) most_in_one_hour from auth.users u left join
+  public.age_checks a on a.user_id = u.id left join public.profiles p on p.id = u.id where u.created_at >= '2026-11-23';`
+- Decision line (set 2026-11-30, before any data; joined since 23 Nov, read on `/admin/funnel` or the SQL): confirmed under 5:
+  the problem is before the app (not players, or email not sent); step 2 by the founder's test email. 5 or more confirmed and
+  5 or more waiting for a parent: the parent gate; next is a parent-approval item, safety first. 5 or more opened setup and
+  under 5 finished: setup is broken or too hard; fix it before every other item. None of these: read the 12-07 file.
+  Guardrail: nothing players see changes; existing `/admin/funnel` rows unchanged; the public file prints no count from 1 to 4.
+  Reach: all 33 at once (the data is already stored), no new sign-ups needed. Read: the day step 1 is live, then 2026-12-07.
+- Built (2026-11-30, builder, step 1): `exp/S58-before-setup-counts` head 657d9bd, PR #177. `funnel-server.ts` reads `email_confirmed_at` and `age_checks` (`is_16_plus`, `consent_status` only); `funnel.ts` adds the "Before setup" group second (main line stays `groups[0]`): Confirmed their email, Under 16 not approved by a parent, Opened setup; `NOT_FUNNEL_ROWS` lists events deliberately not shown. `agentCounts.ts`: the under-5 rule ported from E6 (7d4ab59) plus the two club player lines; the under-16 row prints `-` under Everyone. Tests: 1952 pass; 8+ new tests fail on main. No migration, no env var, nothing players see.
+- Safety: step 1 `exp/S58-before-setup-counts` (head 7ce47ce, base e041f4f): PASS WITH NOTES (2026-11-30), no BLOCK. Nothing a player
+  sees changes. No new data is collected or stored: the branch reads two things already held (email confirmed, the age answer with
+  its approval status) and turns them into counts. Findings, most urgent first:
+  (1) FIX SOON, best done in this branch before the 7 Dec 08:30 run (2 lines and a test): `src/lib/agentCounts.ts:182-183` prints
+  "Under 16 and waiting for a parent" in the Everyone column of the public file. Everyone minus 7 days is then the number of
+  under-16s who joined 8 to 30 days ago (unapproved accounts are deleted at 30 days, `parentApproval.ts:21`) and still have no parent
+  approval. Comparing two weeks' Everyone cells also shows how many of them were approved. Those numbers are often 1 to 4, and the
+  fact they give away is a child's age band plus their family's consent. That is more sensitive than the activity steps I accepted on
+  16 Nov, and the agents do not need it (the decision line reads `/admin/funnel` or the SQL). Standards: GDPR Art 5(1)(c) and
+  Art 25(1); ICO anonymisation guidance 2025 (the "motivated intruder" test); Government Analysis Function SDC 2026 and Eurostat
+  SDC 2024 (disclosure by differencing). Fix: in `countsFile`, the Everyone cell for `step.key === 'waiting_for_parent'` reads `-`.
+  Keep the 7-day cell: weekly windows do not overlap, so differencing them gives nothing back. Add a line under the table, "Waiting
+  for a parent is shown for the 7 days only; `/admin/funnel` has the rest", plus a test that the Everyone cell is `-` and the 7-day
+  cell follows the under-5 rule. Accepted leftover: if all of 5 or more new players are waiting, anyone who knows one of them joined
+  learns they are under 16. Record it in R8 (below).
+  (2) NOTE: `src/lib/funnel-server.ts:67` counts `withdrawn` (a parent took approval back and the account is locked) as "waiting for
+  a parent". For the public file, merging the two is the more private choice: keep it that way. Make the label true instead:
+  "Under 16, not approved by a parent" (`funnel.ts:158`, both tests). The founder SQL in this item counts the same way.
+  (3) NOTE, already on main, not this branch: `agentCounts.ts:222` prints "Club not listed" suggestions as a raw number. It counts
+  suggestions, not named players, and shows no club name, so no change is needed.
+  The builder's leftover (Everyone minus 7-day): accepted for the activity and email rows, as on 16 Nov, with the 23 Nov conditions
+  (agents write "under 5", never a worked-out 1 to 4). The waiting row is the exception: see (1).
+  Privacy page: I agree that no change is needed. `privacy/page.tsx:72` names the age answer, `:71` names the email address, and
+  `:147` names "opening setup before you finish it". Counting them serves the purpose the page already gives ("see where new players
+  get stuck so we can fix it", `:153`) on the same legitimate interest (`:184`). What gets published is counts with 1 to 4 hidden.
+  DPIA R8: yes, still needed. My 23 Nov condition is not met (`docs/legal/dpia.md:93` covers only the sign-up answers). It is outside
+  my write area, so here is the exact text to append to R8's mitigations: "Funnel step counts are in the public file too, including
+  the Before setup counts (email confirmed, under 16 and waiting for a parent, opened setup) and the players on a team or with a
+  home club: 1 to 4 read 'under 5', and the 7-day column has no split when fewer than 5 joined. The waiting-for-a-parent count is
+  printed for the 7 days only, never for everyone. Accepted leftover: the difference between two rows, between a total and its
+  answers, or between two weeks' files can give back a number under 5, and if every new player in a week is waiting, each of them
+  is shown to be under 16; agents write 'under 5', never a worked-out 1 to 4." Also change line 12 to "Updated 2026-11-30 (S58):
+  public counts (R8)." If fix (1) is not made, leave out the sentence "The waiting-for-a-parent count ... never for everyone."
+  Data map. (a) `email_confirmed_at`: what = whether and when the address was confirmed; about = every player; why = to tell the
+  email step apart from setup (S58); basis = legitimate interest (`privacy/page.tsx:184`); stored = `auth.users`, unchanged; who
+  reads = service role, only through `/admin/funnel` (`checkIsOwner`, `admin/funnel/page.tsx:28`) and the counts job (`CRON_SECRET`,
+  `cron/agent-counts/route.ts:34-35`); sent = nowhere new, a count in the public file under the under-5 rule; export = the email is
+  in it (`export/route.ts:145`) but the confirmed time is not (already so on main; NOTE, low); deletion = removed with the auth user
+  (`accountDeletion.ts:74`); kept = for the life of the account, and the published counts stay in git history. (b)
+  `age_checks.is_16_plus` and `consent_status` (two columns, never parent name, email or tokens): about = every player, saying who
+  is under 16 and whether a parent approved; why = to see whether new players stop at the parent gate; basis = legitimate interest
+  for the count (the gate itself is consent and legal obligation); stored = `public.age_checks` (00036), unchanged; who reads = RLS
+  on, read-own policy only, REVOKE from anon and authenticated (00036:61-67), and here the service role with the same two callers;
+  sent = a count in the public file (see 1); export = included (`export/route.ts:61`, tokens stripped); deletion = ON DELETE
+  CASCADE (00036:36); kept = for the life of the account, and unapproved accounts are deleted at 30 days.
+  Per file: `src/lib/funnel-server.ts` (data, access): server only, not imported by any client file, and selects only the two
+  columns; see (2). `src/lib/funnel.ts` (data, owner page and public file): adds a "Before setup" group that sits outside the main
+  line, so the biggest drop is unchanged; `NOT_FUNNEL_ROWS` adds no event (`events.ts` is unchanged, so no clause change).
+  `src/lib/agentCounts.ts` (data, public file): every funnel cell, the answers table, the biggest-drop line and the two club player
+  counts now follow the under-5 rule (`:149-157, 177-183, 201, 207-208, 216, 218`). This meets my E6 findings of 16 and 23 Nov. See
+  (1). `docs/agent-os/data/README.md` (copy): accurate. `docs/agent-os/knowledge/builder.md` (none): notes only.
+  `__tests__/funnel.test.ts` and `__tests__/agentCounts.test.ts` (none): hold no personal data, and they pin the under-5 rule and
+  the event-row check. Parent gate, messages, nudges, AI provider: not applicable, because no player-facing change, no message and
+  no AI. Public surfaces: only the counts file, see (1). Security review: no new route, table, policy or secret; the admin client
+  is reached only behind the owner check and `CRON_SECRET`. Accessibility: nothing a player taps or reads changes.
+  Not checked: I did not run the tests, tsc or the build (the scratch worktree has no `node_modules`; release-checker runs them). I
+  read the logic by hand against the tests. No migration, so no Supabase advisors. The live `/admin/funnel` was not opened.
+  Step 2 (CAPTCHA) still needs its own review: privacy page, DPIA, and Cloudflare as a processor.
+- Release check (2026-11-30, release-checker, step 1 `exp/S58-before-setup-counts`, head 657d9bd, base e041f4f = `origin/main`, 0 commits
+  behind; branch is on origin): PASS, nothing to send back. `npx next typegen` ran first (fresh worktree). `npx tsc --noEmit` pass.
+  `npx eslint` on the 5 changed code and test files pass, no warnings. `npm test` pass: 175 files passed, 2 skipped; 1952 tests passed,
+  2 skipped. New migrations: none (`supabase/migrations/` untouched, so `docs/check-migrations.sql` needs no rebuild). New `.env.example`
+  variables: none, and the diff has no `process.env`. No change to `vercel.json`, `package.json`, `src/app` or any route; the cron
+  `agent-counts` already existed and has the same schedule. Safety fixes 1 and 2 (commit 657d9bd) match the reviewer's asks: the Everyone
+  cell for `waiting_for_parent` prints `-` (`agentCounts.ts`, `WAITING_FOR_PARENT`), the 7-day cell keeps the under-5 rule, the line
+  "Waiting for a parent is shown for the 7 days only; `/admin/funnel` has the rest." sits under the table, a test pins all three, and the
+  label is "Under 16, not approved by a parent" in `funnel.ts` and `funnel.test.ts`. The safety verdict has a line for all 7 changed files
+  (`funnel-server.ts`, `funnel.ts`, `agentCounts.ts`, `data/README.md`, `builder.md`, both test files). Not checked: the GitHub `checks`
+  workflow (no pull request yet; the founder waits for green before replying `merge`); Vercel build status, preview and
+  `get_runtime_errors` (Vercel tools not connected in this cloud session); no preview screenshot (no Chrome, and the only changed screen is
+  the owner page `/admin/funnel`, which needs the owner account, so it is checked live in step 4). The reviewer read 7ce47ce; 657d9bd only adds the two
+  fixes above (4 files, 26 lines), which I read. Two small notes, no action: (a) when fewer than 5 joined in 7 days both cells of the
+  under-16 row print `-` while the note still says it is shown for 7 days; harmless. (b) The new `age_checks` query runs inside the same
+  `Promise.all` as the others, so if it ever errors, `/admin/funnel` and the Monday counts job fail together (the table exists since 00036
+  and the service role reads it; no migration involved).
+  Top risk: `/admin/funnel` shows an error page, or the 08:30 Monday run of `agent-counts` fails on the new `age_checks` read. Nothing a
+  player sees can break. You would notice an error on `/admin/funnel` straight after the deploy, or "Failed" at `/admin/cron-runs` on
+  7 Dec. Migrations: none, so nothing to undo in Supabase, and rollback is safe with the old code.
+- Founder checklist (no migration, no env var; follow in order):
+  1. Supabase SQL editor: nothing to run for this branch. (Step 3 below is a read-only count you can run now, before the merge.)
+  2. Vercel environment variables: none to set, so no redeploy step. Do not press "Redeploy" on any old deployment; the merge builds the new one.
+  3. Your S58 diagnostic checks (counts only, these work before the merge and are what decide step 2; do not wait for the code):
+     a. Supabase SQL editor: paste the "Founder SQL, counts only" query above (joined, confirmed, opened_setup, waiting_parent,
+        finished_setup, signup_days, most_in_one_hour). "Working" = one row comes back. Note `confirmed`, `waiting_parent`, `opened_setup`.
+     b. Supabase -> Authentication -> Users: look at the 23-30 Nov sign-ups. Do they have real-looking emails? How many show a confirmed
+        time? Supabase -> Logs -> Auth: search for `over_email_send_rate_limit` and any sign-up errors from 23 Nov on. Resend dashboard:
+        any bounces or blocked sends? Write the three answers in this item.
+     c. Phone sign-up test: on your own phone, in a private tab on deadeyeapp.vercel.app, sign up with a fresh test email address you can
+        open (for example a plus address). Time it: does the confirmation email arrive within
+        2 minutes (check spam too)? Open the link on the phone: does it land in setup (name, then the steps) and can you finish it?
+        Write down where it stops, if it does, with a screenshot. This also covers "setup never tried on a phone" (S56). Delete the test
+        account afterwards (Settings, delete account) so it does not count in the funnel.
+     d. Read against the decision line above: confirmed under 5 = the problem is before the app (step 2: your test email in 3c, then
+        CAPTCHA or honeypot after safety); 5 or more confirmed and 5 or more waiting for a parent = the parent gate; 5 or more opened
+        setup and under 5 finished = setup is broken, fix first.
+  4. DPIA (legal text is yours; the agents do not write it). Open `docs/legal/dpia.md`, find R8 (around line 93), and append this to R8's mitigations:
+     "Funnel step counts are in the public file too, including the Before setup counts (email confirmed, under 16 and waiting for a parent,
+     opened setup) and the players on a team or with a home club: 1 to 4 read 'under 5', and the 7-day column has no split when fewer than
+     5 joined. The waiting-for-a-parent count is printed for the 7 days only, never for everyone. Accepted leftover: the difference between
+     two rows, between a total and its answers, or between two weeks' files can give back a number under 5, and if every new player in a
+     week is waiting, each of them is shown to be under 16; agents write 'under 5', never a worked-out 1 to 4."
+     Also change line 12 of the DPIA to: "Updated 2026-11-30 (S58): public counts (R8)." Do this in the same pull request or a docs
+     pull request, before the 7 Dec 08:30 run. (Fix 1 was made, so the sentence about the 7 days only stays in.)
+  5. Merge: wait for the pull request to be opened (the next message names its number) and for its `checks` to be green, then reply in
+     the conversation `merge <PR number>`. `main` is protected, so the merge goes through the pull request, never a direct push. The
+     merge uses the head commit 657d9bd; if the branch gets another commit first, ask for a new release check.
+  6. Live check after Vercel deploys (about 2 minutes), deadeyeapp.vercel.app, signed in as the owner account (`/admin/funnel` is owner-only, `checkIsOwner`): open `/admin/funnel`. Working = the page loads with no error, a new first group
+     called "Before setup" shows three rows (Confirmed their email, Under 16, not approved by a parent, Opened setup) with real numbers,
+     the "Joined" to "Finished setup" rows and the biggest-drop line look the same as before, and the Confirmed their email number
+     matches `confirmed` from 3a (it may differ by owner and test accounts or by new sign-ups). Then open the tester account on a phone:
+     Home and Log shots load as usual (nothing a player sees changed).
+  7. Public file: it is written on Mondays at 08:30 Irish time (next 7 Dec). Open `docs/agent-os/data/` on main then: the file has a
+     "Before setup" table, the under-16 row shows `-` under Everyone, no step shows a raw 1, 2, 3 or 4 (it says "under 5"), and
+     `/admin/cron-runs` shows `agent-counts` as Worked. Do not run `/api/cron/reminders` to test anything: it sends real reminders.
+  8. If it is broken (an error on `/admin/funnel` or `agent-counts` failing): Vercel -> project -> Deployments -> the one before this merge ->
+     Instant Rollback (never "Redeploy" an old deployment), then "Undo Rollback" once a fix is merged, or new merges will not go live.
+     No migration ran, so there is nothing to undo in Supabase.
+- Result:
+
 ## E1 · First log opens in "Enter totals" · kept (shipped 2026-10-22)
 
 Report: [2026-10-22](reports/2026-10-22-activation.md) · Branch: `exp/E1-totals-first-log` (commit 34cd6a8, 1 commit ahead of main)
@@ -57,7 +217,7 @@ Report: [2026-10-22](reports/2026-10-22-activation.md) · Branch: `exp/E1-totals
      phone has a mode saved.
 - Live check (2026-10-22, founder): merged to main (pull request 18). A new account's first log opens in
   Enter totals; an account that has logged before still opens in Track every shot.
-- Result (2026-11-09, [report](reports/2026-11-09-activation.md)): 3 of 24 (12%, range 4% to 32%) against 2 of 18 (2% to 34%); a hint only, and the one new session marker is a tracker save. No signups since 2026-10-24, so almost no new player has met it. **kept** by default, not confirmed; re-read after two weeks of new signups.
+- Result (2026-11-09, [report](reports/2026-11-09-activation.md)): 3 of 24 (12%, range 4% to 32%) against 2 of 18 (2% to 34%); a hint only, and the one new session marker is a tracker save. No signups since 2026-10-24, so almost no new player has met it. **kept** by default, not confirmed; re-read after two weeks of new signups. 2026-11-16 ([report](reports/2026-11-16-activation.md)): 3 of 27 (11%, 3% to 29%); `log_opened` is 0 all-time, so no player has met the change yet: not enough players yet, stays **kept**. 2026-11-23 ([report](reports/2026-11-23-activation.md)): unchanged (under 5 of 27), 0 joined in 7 days, `log_opened` still 0: not enough players yet, stays **kept**. 2026-11-30 ([report](reports/2026-11-30-activation.md)): first sessions still under 5 of 28; the first logger opens ever (under 5, older joiners), no Finish; 0 of 33 new joiners reached setup, so none could meet it: not enough players yet, stays **kept**.
 
 ## E2 · "Trained already? Log it" for players away from a court · kept (shipped 2026-10-25)
 
@@ -89,7 +249,7 @@ Report: [2026-10-22](reports/2026-10-22-activation.md) · Branch: `agent-os` (co
      today already? Log it by hand" shows under the intro, and opens the logger in Enter totals.
   5. Open Watch the tracker call a session, let it finish: the end card has Open the tracker, Log shots by hand
      and Back to my dashboard.
-- Result: read after two weeks live, from `/admin/funnel` "Everyone", against 2 of 18 (11%). Merged and live 2026-10-25 (PR #45). As of 2026-11-01 no player has signed up since 2026-10-24, so nobody has reached it yet: the two weeks start from the first new signup. 2026-11-09: still none (33 joined, unchanged), welcome answers 0 and logger opens 0. **kept** by default, not confirmed.
+- Result: read after two weeks live, from `/admin/funnel` "Everyone", against 2 of 18 (11%). Merged and live 2026-10-25 (PR #45). As of 2026-11-01 no player has signed up since 2026-10-24, so nobody has reached it yet: the two weeks start from the first new signup. 2026-11-09: still none (33 joined, unchanged), welcome answers 0 and logger opens 0. **kept** by default, not confirmed. 2026-11-16 ([report](reports/2026-11-16-activation.md)): 0 of 1 who answered "Not right now" and 0 of 2 who finished the sample opened the logger (logger opens 0 all-time). Hint only (3 players); stays **kept**. 2026-11-23 ([report](reports/2026-11-23-activation.md)): no new answers, logger opens 0; not enough players yet, stays **kept**. 2026-11-30 ([report](reports/2026-11-30-activation.md)): "Not right now" and logger opens each up by under 5 (older joiners; which link led to the logger is unknown), no Finish: not enough players yet, stays **kept**.
 
 ## E3 · Markers for the welcome answer and the by-hand logger · kept (shipped 2026-10-25)
 
@@ -124,9 +284,9 @@ Report: [2026-10-22](reports/2026-10-22-activation.md) · Branch: `agent-os` (co
      spot logged. At `/admin/funnel` the new rows show 1 at each step you reached (the page counts players who
      joined in the window, so use a new test account).
   5. The next Monday data file in `docs/agent-os/data/` has the new rows under Welcome and "Logging shots".
-- Result: read in the next data file, then after two weeks. As of 2026-11-01: 0 rows for all four steps, as expected with no signups since 2026-10-24 (not a fault). 2026-11-09: still 0 for real players, so the markers are unverified in production (test accounts are left out of the counts). **kept**; confirm on the first real signup.
+- Result: read in the next data file, then after two weeks. As of 2026-11-01: 0 rows for all four steps, as expected with no signups since 2026-10-24 (not a fault). 2026-11-09: still 0 for real players, so the markers are unverified in production (test accounts are left out of the counts). **kept**; confirm on the first real signup. 2026-11-16: `welcome_court` 1 and `welcome_later` 1 from real players, so `track()` records live and the logger's 0 is a real 0. **kept**, confirmed. 2026-11-23 ([report](reports/2026-11-23-activation.md)): unchanged, **kept**. 2026-11-30 ([report](reports/2026-11-30-activation.md)): `log_opened` recorded live for the first time; **kept**.
 
-## E4 · Training-days reminder on the dashboard for a player with no session · shipped 2026-11-09
+## E4 · Training-days reminder on the dashboard for a player with no session · dropped (shipped 2026-11-09)
 
 Report: [2026-11-09](reports/2026-11-09-activation.md)
 
@@ -188,7 +348,15 @@ Report: [2026-11-09](reports/2026-11-09-activation.md)
     until fixed the policy is slightly narrower than the behaviour. (2) The Mon/Wed/Fri default shows as picked
     before anything is saved, with no "saved" message. (3) `reminder_set` means days saved, not a reminder that
     can arrive, and fires from any RemindersCard (profile, welcome, dashboard); read it that way.
-- Result:
+- Result (2026-11-16, week 1 of 2, [report](reports/2026-11-16-activation.md)): `reminder_set` 0 (everyone and
+  7-day); first sessions 3 of 27, unchanged. How many no-session players saw the card is unknown (no dashboard
+  marker, so E6). The Signal set no number, so it cannot be called a win or a loss: not enough players yet.
+  Final read 2026-11-23 with E6's count if live; keep only if at least 1 player turns reminders on from it.
+  Final read 2026-11-23 ([report](reports/2026-11-23-activation.md)): `reminder_set` 0 (everyone and 7-day), 0 joined in the week, E6 not live, so reach
+  is still unknown. Against its line (at least 1): **dropped**. This judges the card, not reminders in general.
+  The card can stay until D6 or a clean-up removes it; no build needed to drop it now.
+  2026-11-30 ([report](reports/2026-11-30-activation.md)): reminders on went from 0 to under 5 after the final read; which card or page did it is unknown.
+  The line is not moved: stays **dropped**.
 
 ## E5 · Tracker "no shots detected" offers a by-hand log · idea
 
@@ -203,16 +371,288 @@ Report: [2026-11-09](reports/2026-11-09-activation.md)
 - Founder checklist: <from release-checker>
 - Result:
 
-## E6 · Markers for the dashboard and the Today card · idea
+## E6 · Marker for a no-session player reaching the dashboard · idea (was NEXT; paused behind S58 on 2026-11-30, support-triage P1; returns to NEXT if S58 needs no code)
 
-Report: [2026-11-09](reports/2026-11-09-activation.md)
+Report: [2026-11-23](reports/2026-11-23-activation.md), [2026-11-16](reports/2026-11-16-activation.md) (first proposed [2026-11-09](reports/2026-11-09-activation.md))
 
-- Hypothesis: the dashboard is where a stalled player returns, and nothing records arriving there or tapping
-  "Log shots", so a stall before the logger looks like no activity.
-- Change: add `dashboard_seen` (zero-session players) and `today_log_tapped` to `src/lib/events.ts`, list them
-  on `/admin/funnel` and in `docs/funnel-counts.sql`. No migration.
-- Signal: counts at the two steps in the next data file; not activation itself.
+- 2026-11-30 (activation, [report](reports/2026-11-30-activation.md)): agreed it waits behind S58. Branch `exp/E6-dashboard-seen` (head 7d4ab59) is 47 commits
+  behind main and never got a PR; rebuild the marker from main rather than merge the branch. Its `agentCounts.ts` under-5 fix
+  moves to S58 step 1 (safety item, not to wait for E6). Read date stays "14 days after merge"; decision line unchanged.
+- Was NEXT (2026-11-23): bring `exp/E6-dashboard-seen` (head dbad62f, 124 commits behind main) up to date with main
+  and open the PR. Main has since changed 5 of its 12 files: `privacy/page.tsx` (#137 added the Today card, Video AI
+  page and tracker steps to the clause, so the safety-approved wording must be merged with main's, then re-checked
+  by safety-reviewer and approved by the founder), `funnel.ts` (Today card group), `events.ts`, `dashboard/page.tsx`
+  (#126; PR #162 edits it too: keep E6's change to the `totalSessions === 0` block) and `docs/funnel-counts.sql`.
+  Why it is NEXT: no screen changes; it is the one denominator for E4, the Today card (S42) and D6, and it carries
+  the small-count fix main's counts job still lacks (11-23 file prints a raw 1). Builder fallback if "too big" or
+  the founder's clause approval waits: the `agentCounts.ts` under-5 fix (with its tests) as its own PR first, the
+  marker second. Reach: every older stalled player who opens Home; 0 new signups needed.
+
+- Hypothesis: barrier **forgot**. At least 23 of 27 who finished setup never opened the logger or tracker, and
+  nothing shows whether they ever come back. Every dashboard bet (E4, E7) assumes they do; if they don't, only
+  messages from outside the app (E0) and new signups can move the number.
+- Change: fire `dashboard_seen` (one row per player a day, as every step) when a player with no saved session
+  opens the dashboard: a small client component rendered only in the `metrics.totalSessions === 0` branch of
+  `dashboard/page.tsx`. Add the name to `src/lib/events.ts`, `/admin/funnel` (`funnel.ts`), `docs/funnel-counts.sql`
+  and the events clause of `privacy/page.tsx`. No migration (the name rule is a regex); nothing on screen changes.
+  `today_log_tapped` is dropped: `log_opened` and `tracker_opened` already count the next step.
+- Built: `dashboard_seen` fires once a day (the server keeps one row per player a day) when a player with no saved
+  hoops session opens the dashboard: `DashboardSeen.tsx`, a client component that renders nothing, in the
+  `metrics.totalSessions === 0` block of `dashboard/page.tsx`. Fired from the browser, so a link prefetch is never
+  counted. Shows on `/admin/funnel` and in the weekly counts as a new last group, "Coming back", and in
+  `docs/funnel-counts.sql`. The privacy clause names it ("opening the dashboard before you have logged any shots",
+  last updated 16 Nov). No migration, nothing on screen. Branch `exp/E6-dashboard-seen` (code 0e35d1f; docs moved
+  to `agent-os`, ab80f98). 1702 tests pass; the new tests fail on main.
+- Signal: `dashboard_seen`, Everyone minus Joined in 7 days = older stalled players coming back. Decision line,
+  set 2026-11-16 (unchanged). Read date moved 2026-11-23 because E6 is not live (no data, nothing read): 2026-12-14
+  (files 12-07 and 12-14) if merged by 2026-11-30, otherwise 14 days after merge; the founder reads it on
+  `/admin/funnel` since the public file shows "under 5". Was: read 2026-11-30 (files 11-23 and 11-30): 2 or fewer: stop dashboard bets, next is E8 plus E0.
+  5 or more, with at most 1 of them opening the logger or tracker: E7 next. 3 or 4: read one more week. Hint:
+  under 30 players. Guardrail: no change players can see; first sessions not lower than 3.
+- Safety: PASS WITH NOTES (2026-11-16, head ab80f98; no BLOCK). Findings, most urgent first, all FIX SOON:
+  (1) S45, already on main, not this branch: `src/app/privacy/page.tsx:135-141` presents the recorded steps as
+  a complete list but leaves out the five Plays and Film steps (`play_opened`, `play_quiz_done`, `play_drawn`,
+  `film_opened`, `film_done`, live since F2 and F3, 13-14 Nov). Its purpose, "where new players get stuck", also does
+  not cover them. This breaks GDPR Art 5(1)(a) and Art 12(1) and DPC Fundamental 6 (transparency for children);
+  E3 was blocked for the same gap. Fix: the founder approves one clause covering E6 and S45 together (suggested
+  text below); merge it in this branch or the same day.
+  (2) Pre-existing, made slightly worse by E6: `src/lib/agentCounts.ts:150-156` prints every funnel step count,
+  including 1 to 4 in the "Joined in 7 days" column, into a file in a public repo (GitHub visibility checked
+  16 Nov: public). The file's "This file is public" is right. E3's note that "the repo must stay private" was a
+  condition that was never met, so it no longer holds. Grouping counts under 5 (PR #97) was done only for the
+  where-you-heard table. E6 adds one more small-count row, and it says something negative about a player
+  ("came Home, still saved nothing"). Its decision line also asks the analyst to compare small numbers across
+  columns and weeks. Standards: ICO anonymisation guidance 2025 (someone who knows the two players who joined
+  could work out which one it was), Revenue statistical disclosure guidance (cells under 10), and our own checklist
+  rule for counts under 5. Fix before the counts job runs on 23 Nov: if fewer than 5 joined in the 7 days, print
+  "under 5" and no 7-day split for any step; otherwise print 1 to 4 as "under 5". Exact numbers stay on
+  `/admin/funnel`. Update DPIA R8 (`docs/legal/dpia.md:92`) to cover step rows. If the analyst needs exact small
+  numbers, the founder moves the weekly data to a private place. Making the repo private now would not hide
+  what is already public in git history.
+  (3) `privacy/page.tsx:140` "No page tracking" now sits in the same sentence as "opening the dashboard"
+  (`:136`). E6 records a visit to one page, so this contradicts itself (Art 12(1), DPC F6). Also, the app calls this
+  screen "Home" (`BottomNav.tsx:20`), not "dashboard". The marker fires while no hoops session is saved
+  (`dashboard/page.tsx:298`), even for a player who logged shots in a game box score, so "saved a shooting session"
+  is more accurate than "logged any shots". Suggested clause for the founder (the privacy-page test regex
+  changes with it): "A few steps you reach in the app, at most once a day each: seeing the welcome screen and
+  which answer you gave there (at a court, or not right now), opening the Home screen before you have saved a
+  shooting session, playing the sample clip, opening the shot logger and pressing Finish in it, and opening,
+  starting and finishing the shot tracker. On the IQ tab, opening a play, finishing its quiz, opening a film clip
+  and answering all its questions, and, for coaches, saving a play you drew. We also note when you turn training
+  reminders on, or change your reminder days while they are on. Kept for 90 days, with your account id, only to
+  see where players get stuck so we can fix it. We record only the steps named here, not the other pages you
+  open; no device details, nothing shared with anyone. Deleting your account deletes them straight away."
+  NOTE (needs a solicitor, not for this branch): `DashboardSeen.tsx:16` sends the step from the browser. EDPB 2/2023
+  para 33 puts JavaScript that tells the browser to send information inside ePrivacy Art 5(3), and every
+  `track()` step works this way. Open question in findings. NOTE: `cron/reminders/route.ts:50-58` swallows
+  delete errors, so a failed 90-day clean-up goes unseen (checklist: retention jobs report failures); this
+  is pre-existing.
+  Data map, `dashboard_seen`: what = a row (`user_id`, `name`, `day`, `created_at`), at most one per player a
+  day, with no free text and no device details. About = players in player mode with no saved hoops session.
+  Coaching mode is redirected first (`page.tsx:102`) and under-16s waiting for a parent never reach it
+  (`(app)/layout.tsx:36`). Why = to see whether players who stalled come back (E6 decision). Lawful basis =
+  legitimate interest, covered by "the app steps above" (`privacy/page.tsx:172`). Low impact, so it does not
+  work against the child's interests (DPC F3). Stored = `public.app_events` (00045). Who reads = service_role
+  only (RLS on, no policies, REVOKE from anon and authenticated), the owner at `/admin/funnel`, and the weekly
+  counts as a number (see 2). Sent to = no AI or other processor beyond the hosting. Export = yes
+  (`api/account/export/route.ts:69`). Deletion = ON DELETE CASCADE (00045:24) when the account is deleted.
+  Kept = 90 days, deleted by the daily job (`cron/reminders/route.ts:50`). No DPIA change needed: same table,
+  purpose and basis as E3. The update in (2) is for R8.
+  Per file: `DashboardSeen.tsx` (data): only a client event, renders nothing, no message. Gate, nudges, AI
+  and public surfaces: not applicable. `dashboard/page.tsx` (data): mounted only when `totalSessions === 0`;
+  nothing a player sees changes. `events.ts` (data): adds a name to the allow-list; the server route is unchanged
+  and checks the user server-side (`api/events/route.ts:12`). `funnel.ts` (data, surface): a new group on the
+  owner-only page and in the public counts file (see 2). `docs/funnel-counts.sql` (data): read in the SQL editor,
+  counts only, no ids. `privacy/page.tsx` (copy): names the step correctly; see (1) and (3). Tests
+  (`dashboard-seen`, `funnel`, `privacy-page`): none, no data. Security review: no issues (no new route,
+  table or secret; a player can only fake their own marker).
+  Not checked: tests and the build were not run by me (the branch was read with `git show`, not checked out). No
+  migration, so the Supabase advisors were not needed. Whether Next 16 prefetch would have triggered a
+  server-side record was not checked; I took the builder's word.
+  Follow-up (2026-11-16, head b93c10c): PASS WITH NOTES. Fixes (1)-(3) are done: the clause matches my text word
+  for word, steps reached by 1 to 4 players read "under 5" in both columns with the 7-day split hidden when fewer
+  than 5 joined, the biggest-drop line hides its number, and the label says Home. The founder still approves the
+  clause before merging. Builder's gap (b) must change before 23 Nov: `agentCounts.ts:194` prints the
+  where-you-heard "1st session" column raw (as does the grouped "Other answers" row), so "A friend | 6 | 1" points
+  at one child among friends who know each other. That breaks our under-5 rule for every column (PR #97 N1). Fix:
+  print `funnelCell`-style "under 5" for 1 to 4 in the Joined and 1st session columns, plus a test. Gap (a)
+  (Everyone minus 7-day, and differences between rows or weeks) is accepted as a leftover risk: no code change.
+  Two conditions: the analyst never writes a worked-out number from 1 to 4 into a public report (write "under 5";
+  the founder reads E6's 2-or-fewer / 3-4 / 5-or-more decision on `/admin/funnel`), and DPIA R8 records it.
+  Follow-up (2026-11-23, head 7d4ab59, after the merge of main): PASS WITH NOTES, no BLOCK. The merged clause
+  (`privacy/page.tsx:147-156`) keeps my three sentences word for word. It names 22 of the 23 `EVENT_NAMES` in plain
+  words (`play_drawn` only in part), and its purpose and "only the steps named here" fit every step. "Where new
+  players hear about us" (`:188`) is about the sign-up answer, so it does not clash. The under-5 rule holds cell by cell
+  (`agentCounts.ts:148,176,200,206`): every funnel group including Coming back, the 7-day column (no split when 1 to 4
+  joined), the biggest-drop line, and both columns of the answers table, "Other answers" and "Didn't say" included.
+  The 4 changed test files pass (32 tests, run on an exported copy of 7d4ab59). Findings, all FIX SOON:
+  (1) `privacy/page.tsx:149` "playing the sample clip" does not name `sample_finished` (`SampleClient.tsx:27`), and
+  `:153` "saving a play you drew" leaves out a copied-in play (`PlayEditor.tsx:295` fires for any new play). GDPR
+  Art 5(1)(a), Art 12(1), DPC F6. Both wordings were on main before E6, and I approved the same words on 16 Nov. Fix,
+  folded into the one founder approval: "playing the sample clip and whether you watched it to the end" and "saving a
+  new play you drew or copied in". The privacy-page test regexes still match.
+  (2) `docs/legal/dpia.md:93` R8 still covers only the sign-up answers, so my 16 Nov condition is not met (GDPR Art
+  35(7)). Fix: add to R8: "Funnel step counts are in the public file too: 1 to 4 read 'under 5', and the 7-day column
+  has no split when fewer than 5 joined. Accepted leftover: the difference between two rows, between a total and its
+  answers, or between two weeks' files can give back a number under 5; agents write 'under 5', never a worked-out
+  1 to 4."
+  (3) Already on main, not in this diff: `agentCounts.ts:215,217` print "Players on a team" and "Players who picked a
+  home club" as raw numbers (the 11-23 file says "1"). This breaks our under-5 rule for every public table. Fix:
+  `publicCount()` on those two lines, plus a test. Coach, team and board counts can stay exact.
+  NOTE: main's 11-23 counts file printed raw 1 to 4 step counts (`data/2026-11-23-funnel.md:13-43`). Merging before
+  the 30 Nov 08:30 run stops that; what is already in git history stays public. The accepted leftover also covers the
+  answers table: Joined minus the exact rows gives back a lone "under 5" row (24 - 21 = 3). That only tells you
+  "some other answer", so no code change is needed.
+  Per file: `privacy/page.tsx` (copy): see (1); LAST_UPDATED 23 Nov (`:12`) is right. `agentCounts.ts` (data,
+  public file): the rule holds; see (3). `events.ts` (data): adds one name; the route is unchanged and checks the user
+  server-side. `funnel.ts` (data, owner page and public file): adds "Coming back" as the last group. `DashboardSeen.tsx`
+  (data): renders nothing; the parent gate (`(app)/layout.tsx:34-36`) and the coach redirect (`dashboard/page.tsx:104`)
+  still apply. `dashboard/page.tsx` (data): the marker sits only in the `totalSessions === 0` block (`:285-287`), and
+  nothing a player sees changes. `docs/funnel-counts.sql` (data): adds the name, counts only.
+  `docs/agent-os/data/README.md` (copy): accurate. Tests (`agentCounts`, `dashboard-seen`, `funnel`, `privacy-page`):
+  no data; they pin down the under-5 rule and the three kept sentences. The 16 Nov data map is still true (export
+  `:69`, cascade delete, 90-day job). Security review: no new route, table or secret. Accessibility: nothing a player
+  taps or sees changes. NOTE: the clause is one long paragraph, and a bullet list would be easier for a 13-year-old
+  (DPC F6). The founder still needs to approve the merged clause, with fix (1), before merging, because it is not the
+  text approved on 16 Nov.
+  Not checked: the build, lint and the full test suite; the Supabase advisors (no migration); the live preview.
+- Founder checklist: <from release-checker>
+- Result:
+
+## E7 · Today card leads with the camera for a player with no session · idea
+
+Report: [2026-11-16](reports/2026-11-16-activation.md)
+
+- Hypothesis: barrier **no reason yet**. Players come for the camera (the TikTok promise): 4 tracker opens vs 0
+  logger opens all-time, 3 of them from the dashboard's secondary button or the menu. The Today card's primary
+  button is the by-hand logger nobody opens.
+- Change: in the `metrics.totalSessions === 0` branch of `dashboard/page.tsx` (l.241-247), swap the two buttons'
+  variants: "Track with the camera" primary, "Log shots" outline. Copy unchanged.
+- Signal: tracker opens from no-session players, then first sessions. Success: 3 of the next 10 no-session players
+  seen on the dashboard (E6) open the tracker, and at least 1 saves. Guardrail: logger opens do not fall (they are 0)
+  and tracker saves per open not below 1 of 4. Hint: under 30. Read 2 weeks after it ships. Needs E6 first.
+  2026-11-23: #126 (live 11-17) went the other way (one "Log shots" button, quiet camera link) and D6 (PR #162)
+  changes the same card. Wait for E6 and the S42 read before building; compare with E11.
 - Safety: <safety-reviewer verdict>
+- Founder checklist: <from release-checker>
+- Result:
+
+## E8 · "Got a clip of you shooting? Track it now" on Not right now · idea
+
+Report: [2026-11-16](reports/2026-11-16-activation.md)
+
+- Hypothesis: barrier **can't** (no court now). Most new players answer "Not right now" (1 of the 2 answers this
+  week); the tracker takes a video from the phone, so a player with a clip can save a first session from the sofa,
+  and nothing on that branch says so.
+- Change: one link in `welcome/WelcomeClient.tsx`'s later branch, beside E2's, to `/video`, labelled "Got a clip of
+  you shooting? Track it now", with the line "Pick a video from your phone. No court needed."
+- Signal: `tracker_opened` from players who said "Not right now", then `tracker_saved`. Success: 2 of the next 10
+  who answer "Not right now" open the tracker. Guardrail: E2's by-hand link and the sample still get taps. Hint.
+- Safety: <safety-reviewer verdict> (check where an uploaded clip goes, and that it may show other people)
+- Founder checklist: <from release-checker>
+- Result:
+
+## E9 · "Add to my calendar" when push is off · idea
+
+Report: [2026-11-16](reports/2026-11-16-activation.md)
+
+- Hypothesis: barrier **forgot**. 0 of 27 turned reminders on: it takes days, "Remind me" and push permission, and
+  on iPhone a Home Screen install first. A calendar entry needs none of that.
+- Change: in `profile/RemindersCard.tsx`, when this device has no push, an "Add to my calendar" button that builds
+  an .ics on the phone for the next picked day at the reminder time ("Deadeye: track your shots", link to `/video`).
+  Nothing stored on the server. One marker, `calendar_added`.
+- Signal: `reminder_set` + `calendar_added` from no-session players. Success: 3 of the next 15 who see the card
+  (E6). Guardrail: `reminder_set` not lower. Hint.
+- Safety: <safety-reviewer verdict> (neutral wording; nothing stored)
+- Founder checklist: <from release-checker>
+- Result:
+
+## E10 · Send a no-session player who never saw the welcome there once · idea
+
+Report: [2026-11-23](reports/2026-11-23-activation.md)
+
+- Hypothesis: barrier **can't** (unsure what to do). 17 of 27 who finished setup did it before the welcome screen
+  existed (10-21); it is the only screen that asks "at a court?" and gives a next step for each answer. They never saw it.
+- Change: on Home, a player with no saved session and no `welcome_seen` row goes to `/welcome` once (a flag on the
+  phone or the profile stops a loop). No new screen.
+- Signal: `welcome_seen` then `welcome_court` / `welcome_later` from players set up before 10-21. Success: at least 5
+  of the next 15 sent there pick an answer, and at least 1 saves a first session within 7 days. Guardrail: Home not
+  skipped twice (no loop); first sessions not lower. Read 14 days after it ships. Reach: needs E6 to show they return.
+- ICE 3/2/4. Safety: <safety-reviewer verdict> · Founder checklist: <from release-checker> · Result:
+
+## E11 · Today's camera link reads "Track a clip from your phone" · idea
+
+Report: [2026-11-23](reports/2026-11-23-activation.md)
+
+- Hypothesis: barrier **can't** (no court now). The quiet camera link reads as "go to a court"; the tracker also takes a
+  video already on the phone. Camera beats logger all-time (under 5 tracker opens vs 0 logger opens).
+- Change: copy only, on `TodayFirstStep.tsx`'s camera link, after D6 (PR #162) merges.
+- Signal: `today_track_tapped` per no-session player seen on Home (E6). Success: 3 of the next 15 seen tap it.
+  Guardrail: `today_log_tapped` not lower. Hint. Read 14 days after it ships. Needs E6.
+- ICE 2/2/5. Safety: <safety-reviewer verdict> (a clip may show other people) · Founder checklist: <from release-checker> · Result:
+
+## E12 · One picture for the rim taps in tracker setup · idea
+
+Report: [2026-11-23](reports/2026-11-23-activation.md)
+
+- Hypothesis: barrier **can't**. About half who open the tracker never start tracking (all-time, under 5 players);
+  the rim taps are the unguided step between `tracker_setup` and `tracker_started`.
+- Change: one still picture above the rim step in `ShotTracker.tsx` ("Tap the left and right edge of the rim").
+- Signal: `tracker_started` per `tracker_setup`. Success: 4 of the next 6 who pick a source start. Guardrail:
+  `tracker_saved` not lower. Hint, tiny reach. Read 14 days after it ships.
+- ICE 2/2/3. Safety: <safety-reviewer verdict> · Founder checklist: <from release-checker> · Result:
+
+Safety question first, not scored (2026-11-23): one email to players who set up and saved nothing, pointing back to
+Home. It messages under-18s; safety-reviewer before it is ranked.
+
+## E14 · Honeypot field on sign-up · idea
+
+Report: [report](reports/2026-11-30-activation.md)
+
+- Hypothesis: the 33 sign-ups of 23-30 Nov are a script, not players (OWASP OAT-019 signs: a jump from 0, at least 31 of 33 on
+  the first answer, nothing used). Only if S58's check or step 1 shows that.
+- Change: one hidden field in `(auth)/signup/page.tsx` that people never see (hidden from screen readers too, `aria-hidden`,
+  `tabIndex={-1}`, `autoComplete="off"`); a filled field skips `signUp` and shows the normal Check your email screen. No third
+  party, no new data. Does not stop a script calling the Supabase API directly; CAPTCHA (S58 step 2) does.
+- Signal: Joined in 7 days against confirmed and finished setup. Success: of the next 15 accounts, at least 8 finish setup
+  (27 of 35 did before 23 Nov). Guardrail: the founder's test sign-up and a screen-reader sign-up still work. Read 14 days live.
+- ICE 3/2/5. Safety: <safety-reviewer verdict> · Founder checklist: <from release-checker> · Result:
+
+## E15 · "Check your email" says where to look, and offers a code · idea
+
+Report: [report](reports/2026-11-30-activation.md)
+
+- Hypothesis: barrier **can't**: real players (often on school email or a parent's inbox) never get or never find the link.
+  Only if S58 shows real players who did not confirm.
+- Change: on `(auth)/verify-email/page.tsx`, one line on spam, junk and school filters, and a box for the 6-digit code from the
+  same email (`verifyOtp` with type `signup`; the Supabase template adds `{{ .Token }}`). The link still works.
+- Signal: Confirmed their email (S58 step 1) per joined. Success: at least 10 of the next 15 confirm. Guardrail: no rise in
+  callback errors (`/login?error`). Hint under 30. Read 14 days live.
+- ICE 3/2/3. Safety: <safety-reviewer verdict> · Founder checklist: <from release-checker> · Result:
+
+## S41 · Landing demo stuck on "Starting…" when the clip download fails · idea (P2, found by qa-tester)
+
+Report: [qa 2026-11-16](qa/2026-11-16-qa.md) B3 · for support-triage to check before the builder takes it
+
+- Hypothesis: a visitor on weak signal taps "Play the sample" on `/`; the 3.6 MB clip download fails and the
+  demo shows "Starting…" for ever (6 of 6 on live `0454f77`: offline, connection reset, and offline then back
+  online). No message, no retry; only a reload recovers. Likely `downloadSample()` (`src/lib/video/sampleClip.ts`)
+  keeps the plain URL after a failed fetch and nothing handles the video's load error. Likely the same on
+  `/welcome/sample` (setup step 2), not yet confirmed signed in.
+- Change: on a failed download or a video load error, show "Couldn't load the clip. Check your connection" with
+  a "Try again" that fetches afresh (clear the cached promise). No data, no new markers.
+- Signal: the journey passes on the next run (qa B3 steps: offline, then reset, then back online, each ends in a
+  message or the verdict, never a spinner past 15 s).
+- Support-triage check (2026-11-16): real, P2 confirmed (a reload gets round it; no data lost; the
+  sample is optional at setup). Cause from the code: `src/lib/video/sampleClip.ts:39` turns a failed
+  fetch into the plain `SAMPLE_URL`, and `:36` (`download ??=`) keeps that answer for the page's life,
+  so a retry never fetches again. `ShotTracker.tsx:1281-1283` then sets `video.src` with no `error`
+  listener; `calibrating` stays true, so `:1686` shows "Starting…" for ever (`videoReady` never fires).
+  Same path on `/welcome/sample` (`SampleClient.tsx:19`), so setup step 2 has it too. Not known before:
+  not in STATUS.md; the 13 Nov QA's "slow sample-clip load" P3 is a different bug. Fix also needs: clear
+  `download` on failure. Check that would have caught it: a test with `fetch` rejecting that expects a
+  message, not "Starting…". Signal also: no new report of this.
+- Safety: <safety-reviewer verdict> (signed-out page; nothing stored)
 - Founder checklist: <from release-checker>
 - Result:
 
@@ -230,6 +670,14 @@ Report: [2026-11-09](reports/2026-11-09-activation.md)
 - Change: let a 16 or 17 year old's parent receive the same read-only view of coach posts, by a parent email the player enters and the parent confirms. No messages, no new data shown to the coach. Founder decides the consent and data-protection wording first (parent emails are personal data; deadeye.ie and Resend already exist).
 - Signal: not a funnel step. It unblocks a trial team with players aged 16 and 17; read as "a club with U16+ teams starts a trial" and "no DSCO objection on this point".
 - Safety: pending (safety-reviewer: minors, parent emails, privacy text).
+- Founder checklist: pending.
+- Result:
+
+## C5 · Self-counting team assignment · idea
+- Hypothesis: a coach who can set "make 100 shots by Sunday" and see who reached it (the tracker counts, not the player) posts weekly; players with a set target log a first session sooner. Named in the 22 Oct pricing handoff as the first paid coach feature; a stronger week 2 for any shooting-focused club trial.
+- Change: a target type on a team assignment (shots tracked or made by the due date); done when the player's own tracked sessions reach it. Coach sees done / not yet per player and the team total, as today. No new data to the coach beyond done and the team total. Full text and safety conditions: `docs/agent-os/clubs/2026-11-16-clubs.md` (C5 box).
+- Signal: assignments posted per coach per week; players on a team logging a first session within 7 days.
+- Safety: idea PASS WITH CONDITIONS (safety-reviewer, 16 Nov): teammates already see weekly shots on the team page, so C5 adds no target progress there; no overdue nudge or list of who has not finished to anyone but the coach; team total to players only at 3 or more; capped target, no streak or badge tied to it; store only done and the team total, with RLS, export and deletion. Review the branch when built.
 - Founder checklist: pending.
 - Result:
 
@@ -295,3 +743,14 @@ The polish round replaced the first review mockups for D2 to D7 and D1: build fr
 - Built 2026-11-23 with the landing polish: openings, slogans (`src/lib/slogans.ts`), page loader. Not in this branch: the tracker decode screen (its file, `ShotTracker.tsx`, belongs to another builder; `DecodeProgress` still to build).
 - Change: openings A, B2 and C rotating per cold open (0.8 s minimum, tap to skip, never on page changes, reduced-motion still); a new slogan each visit from the founder's picks (`marketing/2026-11-22-slogans.md`); page loader pill after 400 ms; tracker decode screen with tips rotating three times then holding. Spec: `design/2026-11-22-loading.md`.
 - Build: the tracker decode screen is built with D1 on `exp/D1-watch-it-back` (both live in `ShotTracker.tsx`); status review. Openings, slogans and the page loader are separate.
+
+## G1 · "Beat my number" share card after a session · idea
+
+Report: [2026-11-30 outreach](outreach/2026-11-30-outreach.md)
+
+- Hypothesis: a player who has logged a session has the best reason to pass Deadeye on, and a friend who gets a number to beat has a reason to log one. Word of mouth already brings sign-ups (35 all-time answered "A friend or teammate", 0 first sessions) but nothing hands the friend a first task.
+- Change: after a saved session, a share card ("made 7 in one minute, beat it") the player sends in their own chat; link is the plain address, no code, no name or photo by default, no reward, no count of invites. Designer makes the card (D7 share cards are the base).
+- Signal: first sessions from "A friend or teammate" sign-ups. Hint only under 30.
+- Safety: idea PASS WITH CONDITIONS (safety-reviewer, 30 Nov; [report](reports/2026-11-30-safety-drafts.md) section 5): D7 base, name off by default, no photo, age group, club, county or school; plain link with no code, id, UTM or QR id; no record of who opened, joined or beat it, no message to the sender, no share count; no reward, badge, streak or Pro time for sharing; friendly words only, no Pro, price, "free", competition or prize, footer "for players 13+"; a quiet option, never auto-opened, not re-asked; any new event named in the privacy clause; one line on share cards added to the parent page. Review the branch when built.
+- Founder checklist: <from release-checker>
+- Result:
