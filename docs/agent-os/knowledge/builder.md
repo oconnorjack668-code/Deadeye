@@ -10,6 +10,8 @@ Read `README.md` in this folder for how this file works. Stack then: Next.js
 Newest first. Seeded 2026-11-07 from the Gotchas in `docs/handoffs/` (file
 in brackets).
 
+- 2026-12-07 · (D13, self-caught) `resize_window` to 390 left the page at 1707 px (desktop, so `md:hidden` chrome vanished) and a full screenshot timed out, but a 390 px same-origin iframe plus the `zoom` action with `save_to_disk` did give images. D12 counts a makes drill done after one shot, so a bar reading "done" from it said "Next" at 1 of 25. **Rule:** check phone widths in an iframe and capture with `zoom`; when reusing another screen's "done" rule, ask whether it means "saveable" or "finished" before showing it to the player.
+
 - 2026-12-07 · (D12, self-caught) `npx prettier --write` on one file rewrote
   all of it to double quotes: the repo has no Prettier config, so its defaults
   are not the house style. A render-function prop from a server page to a

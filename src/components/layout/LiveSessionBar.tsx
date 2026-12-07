@@ -210,7 +210,7 @@ function LiveCard({ s, now, team }: { s: LiveSession; now: number; team: ReturnT
     <Link href={s.href} aria-label={label} className={`${CARD} min-h-[68px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500`}>
       <Rail steps={s.steps} />
       {flash && <span aria-hidden="true" className="live-flash pointer-events-none absolute inset-0 rounded-2xl ring-2 ring-inset ring-orange-500" />}
-      <span className="flex items-center gap-3 px-3 pb-2.5 pt-[17px]">
+      <span className="flex items-center gap-2 px-3 pb-2.5 pt-[17px]">
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-2 text-sm font-semibold text-white">
             <Dot live />
@@ -222,7 +222,7 @@ function LiveCard({ s, now, team }: { s: LiveSession; now: number; team: ReturnT
               </span>
             )}
           </span>
-          <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-sm text-zinc-300">
+          <span className="mt-0.5 flex min-w-0 items-center gap-1 text-sm text-zinc-300">
             <LineTwo s={s} joined={team?.joined ?? null} />
           </span>
         </span>
