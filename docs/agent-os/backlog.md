@@ -656,7 +656,38 @@ Report: [2026-12-07](reports/2026-12-07-activation.md) (first proposed [2026-11-
   same `/verify-email?email=` as a real sign-up. 3 new tests in `__tests__/auth-forms.test.tsx`, all fail on main. Checks: tsc,
   eslint, `npm test` 1965 pass. Not checked: phone width and a password-manager sign-up (cloud run, no Chrome): the founder's
   guardrail sign-up covers it. Other entry points: none create accounts (`verify-email` only resends to an existing address).
-- ICE 3/2/5 (11-30; 3/3/5 on 12-07). Safety: <safety-reviewer verdict> · Founder checklist: <from release-checker> · Result:
+- ICE 3/2/5 (11-30; 3/3/5 on 12-07). Safety: `exp/E14-signup-honeypot` (head 909190a, base 790949e): PASS WITH NOTES
+  (2026-12-07), no BLOCK. Skills: all 5 loaded.
+  Files: `src/app/(auth)/signup/page.tsx` (data, message): parent gate: unchanged, the age question and validation run before
+  the trap (line 44-61), and a trapped submit creates no account or `age_checks` row, so nothing about a child is held. New
+  personal data: none (the trap value is read in the browser at line 40 and thrown away; the email in `/verify-email?email=` is
+  the same as a real sign-up). Messages: no new words, but the existing "We sent a link" and the resend "Sent." become untrue for a
+  real player the trap catches (finding 1). AI provider, public surfaces: not touched. Access: no route, table or RLS; the check
+  runs only in the browser and does not stop a script calling Supabase directly (already in the item). security-review: no
+  finding. `__tests__/auth-forms.test.tsx` (none): test only, fake data (`sam@example.ie`); no rules apply.
+  Findings: (1) FIX SOON, weighing builder's note 1, the risk is real but not a legal breach. `signup/page.tsx:65-68` with
+  `verify-email/page.tsx:67-117`: if autofill fills `favourite_team`, a player (maybe 13) is told an email was sent, "Send it
+  again" says "Sent" (Supabase gives no error for an unknown address), "Start again" usually trips the trap again, sign-in
+  fails, and there is no support route and no record. Chrome for Android has been reported to ignore `autocomplete="off"`, and
+  Android autofill apps fill Chrome forms natively since Chrome 135 (findings file, "Bot traps on sign-up"). Likelihood
+  unlikely, harm moderate (a locked-out child who is told something false). Standards: WCAG 2.1 3.3.1 (the failure is not shown);
+  ICO AADC standard 1 (best interests). Before merge (no code): the founder's guardrail sign-up covers three phones or settings:
+  Android Chrome with Google autofill on (saved name and address), an Android autofill app if one is to hand (Samsung Pass or
+  Bitwarden), and iPhone Safari with Passwords. Each must reach Check your email and the email must arrive; if any one trips the
+  trap, it waits. Code, in this branch or next week: (a) `signup/page.tsx:177` `autoComplete="off"` to a made-up token, e.g.
+  `autoComplete="dd-trap"` (the reported workaround when Chrome ignores off), and update the test at
+  `auth-forms.test.tsx:97`; (b) in `verify-email/page.tsx`, under line 89, add "Still nothing after 10 minutes? <Link
+  href="/privacy">Contact us</Link>" (the privacy page shows the contact address, `privacy/page.tsx:43`). This helps every
+  player whose email never comes (hourly limit, spam), not only someone the trap catches. (2) NOTE, builder's note 2: screen
+  readers are fine. The box and field are `aria-hidden`, `tabIndex={-1}` keeps it out of Tab order, and axe's aria-hidden-focus
+  rule accepts that pairing; the "Favourite team" label is never read. Keep the founder's screen-reader sign-up in the guardrail.
+  (3) NOTE: the decision line reads "Joined 10 or fewer" as "a script". Real players caught by the trap would also lower Joined,
+  so read it only after the guardrail sign-ups pass.
+  Data map: no new personal data (no field, event, table, processor or log). Export, deletion and privacy page: no change needed.
+  DPIA: no new processing. A honeypot is the more private first step: a CAPTCHA would show under-18s to a third party.
+  Not checked: no phone or browser run (cloud, no Chrome), so the autofill risk is from research and code only; tests not re-run
+  (builder reports 1965 pass); no Supabase advisors (no migration).
+  · Founder checklist: <from release-checker> · Result:
 
 ## E15 · "Check your email" says where to look, and offers a code · idea
 

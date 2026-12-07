@@ -1,8 +1,8 @@
-Skills: all 5 loaded (2026-12-07 drafts review)
+Skills: all 5 loaded (2026-12-07 drafts review; E14 review)
 
 # Safety reviewer knowledge
 
-Last researched: 2026-12-07 (FDYS age range, for the outreach review); 2026-11-30 (disclosure by differencing, for S58 counts; content made to be shared, CAP 5.2.1; Instagram poll voters); 2026-11-23 (Google Play Families policy and target audience, for the S47 listing); 2026-11-18 (competitions and prizes for children, Play review rule, Art 14 notices); 2026-11-16 (EDPB 2/2023 on browser-sent events; press and children, ASAI free offers); 2026-11-13 (attribution links, ePrivacy, small numbers)
+Last researched: 2026-12-07 (FDYS age range, for the outreach review; honeypot false positives, for E14); 2026-11-30 (disclosure by differencing, for S58 counts; content made to be shared, CAP 5.2.1; Instagram poll voters); 2026-11-23 (Google Play Families policy and target audience, for the S47 listing); 2026-11-18 (competitions and prizes for children, Play review rule, Art 14 notices); 2026-11-16 (EDPB 2/2023 on browser-sent events; press and children, ASAI free offers); 2026-11-13 (attribution links, ePrivacy, small numbers)
 
 Read `README.md` in this folder for how this file works. This is research,
 not legal advice: lines marked **(legal advice)** need a solicitor before the
@@ -162,6 +162,11 @@ file). Newest first, each with the date, what happened, and the rule.
 - [ ] **DPIA.** A new kind of processing (new data type, recipient, upload,
       AI use, public surface) is named in the verdict as needing the DPIA
       updated.
+- [ ] **Silent traps have a way back.** Anything that quietly drops a real
+      action (spam trap, filter, fake success) is tested with the autofill a
+      teen actually has (Android Chrome, an Android autofill app, iPhone
+      Passwords), and the screen after it offers a person to contact, so a
+      child it wrongly catches is not stuck with a false "Sent" (E14).
 - [ ] **The support line never depends on the AI succeeding**: shown from
       the player's text in the browser (`needsSupportLine`, `src/lib/ai/safety.ts`)
       or on the error path too (Focus Finder, PR #103).

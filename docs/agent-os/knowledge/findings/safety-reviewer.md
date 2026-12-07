@@ -1,4 +1,4 @@
-Skills: all 5 loaded (2026-12-07 drafts review)
+Skills: all 5 loaded (2026-12-07 drafts review; E14 review)
 
 # Safety reviewer findings
 
@@ -316,6 +316,35 @@ when a better source arrives, rather than adding beside it.
   windows only, and record the leftover in DPIA R8 (S58, 2026-11-30).
   [Government Analysis Function, An introduction to SDC](https://analysisfunction.civilservice.gov.uk/policy-store/an-introduction-to-sdc/), 2026, benchmark (UK official statistics);
   [Eurostat, SDC guidelines for census and demographics data](https://ec.europa.eu/eurostat/web/products-manuals-and-guidelines/w/ks-01-24-014), 2024, benchmark.
+
+### Bot traps on sign-up (honeypots)
+
+- Browsers and password managers do fill hidden trap fields, so a honeypot
+  catches some real people. Chrome for Android was reported to ignore
+  `autocomplete="off"` for autofill data; the reporter's workaround was a
+  made-up token. [powermail issue #102](https://github.com/in2code-de/powermail/issues/102),
+  practitioner (bug report). A Rails honeypot gem saw a jump in false
+  positives "almost all from Chrome", and renaming the field did not help
+  there. [invisible_captcha #97](https://www.github.com/markets/invisible_captcha/issues/97),
+  practitioner. One forum put false positives at about 20% of 500 flagged.
+  [Perch forum](https://community.perchcms.com/forum/thread/366-forms-honeypot-false-positives/),
+  practitioner, weak.
+- Google's own forms course says browsers may autofill a hidden field with
+  the rest and recommends `autocomplete="off"` for honeypots.
+  [web.dev Learn Forms: autofill](https://web.dev/learn/forms/autofill), benchmark.
+- From Chrome 135, Android autofill apps (Bitwarden, Samsung Pass and others)
+  fill Chrome forms natively, so ignore attributes meant for a browser
+  extension may not apply. [Android Developers blog, Oct 2024](https://android-developers.googleblog.com/2024/10/chrome-3p-autofill-services.html),
+  official.
+- Screen readers: `aria-hidden` with `tabindex="-1"` on an off-screen field
+  is the usual pairing, and axe's aria-hidden-focus rule accepts it.
+  Sources are forums, not WCAG text. [W3C WAI-IG 2019](https://lists.w3.org/Archives/Public/w3c-wai-ig/2019AprJun/0098.html), practitioner.
+- **For Deadeye (E14, 2026-12-07):** a honeypot sends no data to a third
+  party, which a CAPTCHA does, so it is the more private first step. But a
+  real child caught by it fails silently: they are told an email was sent and
+  then "Sent" again on resend, with no record and no support route. Test it
+  with Android Chrome autofill and an Android autofill app before merge, and
+  give every "Check your email" screen a way to reach a person.
 
 ## Open questions
 
