@@ -390,7 +390,7 @@ export function SettingsClient({
         {typeof s.allow_session_invites === 'boolean' && (
           <Toggle
             label="Let friends and teammates invite me"
-            hint="To train together on the same session. The invite is a card in Deadeye, nothing else, and nobody sees your makes."
+            hint="To train together on the same session. The invite is a card in Deadeye, nothing else. If you join, the others who join see your name and how many drills you have done. Never your makes."
             checked={s.allow_session_invites}
             onChange={(v) => void save({ allow_session_invites: v })}
           />

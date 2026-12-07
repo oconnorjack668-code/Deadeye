@@ -258,12 +258,14 @@ export default function PrivacyPage() {
           </p>
           <p>
             Training together: when you pick &quot;With a friend&quot; or &quot;With my team&quot; on Today, you can invite
-            friends you have accepted (up to 9) or players on a team you are on (up to 15), never coaches of a player
-            under 18. We keep who started the session, the place (at a hoop, no hoop or weights room), the drills, who
-            was invited, whether they joined, and how many drills each person has done. The invite is a card in the app
-            only (no email, text or notification), there is no free text and no messages, and saying &quot;Not now&quot; is
-            silent. People in the session see each other&apos;s names, who is in, and drills done, never anyone&apos;s makes or
-            shots. Kept 7 days, and deleted straight away if you delete your account. Turn invites off in Settings →
+            friends you have accepted (up to 9) or players on a team you are on (up to 15). If you are under 18, an adult
+            who coaches can never invite you or be shown to you in a session. We keep who started the session, the place
+            (at a hoop, no hoop or weights room), the drills, who was invited, whether they joined, and how many drills
+            each person has done. The invite is a card in the app only (no email, text or notification), there is no free
+            text and no messages, and saying &quot;Not now&quot; is silent (the same person cannot invite you again for 24
+            hours). People who join see the names of the others who joined (a friend&apos;s friend may be one of them) and
+            how many drills each has done, never makes. The person who started it also sees who was invited and who did
+            not join. Kept 7 days, and deleted straight away if you delete your account. Turn invites off in Settings →
             Privacy (&quot;Let friends and teammates invite me&quot;).
           </p>
           <p>

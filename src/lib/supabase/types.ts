@@ -2305,7 +2305,8 @@ export interface Database {
       };
       shared_session_view: {
         Args: { p_session: string };
-        Returns: { user_id: string; display_name: string; status: 'in' | 'invited' | 'not_joined'; drills_done: number; is_me: boolean; is_host: boolean }[];
+        // user_id only for the caller's own row, or for the host
+        Returns: { user_id: string | null; display_name: string; status: 'in' | 'invited' | 'not_joined'; drills_done: number; is_me: boolean; is_host: boolean }[];
       };
       send_friend_request: { Args: { p_code: string }; Returns: string };
       send_friend_request_to: { Args: { p_user: string }; Returns: string };

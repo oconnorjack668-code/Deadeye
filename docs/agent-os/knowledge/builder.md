@@ -89,6 +89,19 @@ in brackets).
 What the outcome of earlier work taught (see "Results review" in the agent
 file). Newest first, each with the date, what happened, and the rule.
 
+- 2026-12-07 · D12 BLOCKED by safety-reviewer (B1): `shared_session_view`
+  showed every member, including people only invited or who said Not now, with
+  user ids, to everyone who joined; members need not be friends with each other.
+  Also: Cancel deleted the row (reset the daily cap), no pause after Not now, no
+  parent-approval check inside the functions, a retention delete that swallowed
+  errors. While fixing, a Node `String.replace` turned SQL `$$` into `$` in the
+  inserted text; a test counting functions caught it. **Rule:** a view of a group
+  shows each viewer only what they would see without the feature (joined people
+  to joined people; the rest to the host; ids only where an action needs them);
+  limits are kept by rows that stay (status, not delete); every definer function
+  checks the parent gate itself; never pass SQL containing `$` as a replace string
+  (use a function replacer, or the Edit tool).
+
 - 2026-11-23 · D11's opening B: a plain script (`public/opening/swish.js`)
   added nodes beside React's server-rendered splash before hydration, and the
   production build threw React error #418 (hydration mismatch) on every B
@@ -146,6 +159,9 @@ file). Newest first, each with the date, what happened, and the rule.
 - [ ] People who meet through a feature but are not friends with each other
       (session members, team lists): `coach_and_minor()` checked between every
       pair that can see each other, not only between inviter and invitee.
+- [ ] A function that lists people: who is in each row, who can call it, and
+      would they see that person anyway? Non-joined people and user ids only to
+      whoever needs them; the parent gate (`age_checks`) checked inside it.
 - [ ] A score or result someone else reads: players get no INSERT/UPDATE on
       it; the server action grades and inserts with the admin client; the
       table is in `SERVER_WRITTEN` (rls-rules test).

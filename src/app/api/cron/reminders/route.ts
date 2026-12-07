@@ -15,7 +15,7 @@ import { FOUNDING_REMINDER_DAYS } from '@/lib/founding';
 import { pruneOldRoutineImports } from '@/lib/routineImport';
 import { clearExpiredHeardFrom } from '@/lib/heardFrom-server';
 import { applyCompetitionRetention } from '@/lib/competition-server';
-import { SHARED_SESSION_KEEP_DAYS } from '@/lib/sharedSessions';
+import { SHARED_SESSION_KEEP_DAYS, sharedCleanupError } from '@/lib/sharedSessions';
 
 async function removeUnapprovedAccounts(admin: ReturnType<typeof createAdminClient>): Promise<number> {
   const { data: waiting, error } = await admin
@@ -62,15 +62,18 @@ async function run(request: Request) {
   }
 
   // Housekeeping: train-together sessions (00070) are deleted after 7 days;
-  // their member rows go with them. An error before 00070 runs is ignored.
-  await admin
+  // their member rows go with them. Only "table missing" (before 00070 runs)
+  // is quiet: any other failure is logged and in the run result, so "kept
+  // 7 days" cannot silently stop being true.
+  const sharedCleanup = await admin
     .from('shared_sessions')
     .delete()
     .lt('created_at', new Date(Date.now() - SHARED_SESSION_KEEP_DAYS * 86_400_000).toISOString())
     .then(
-      () => undefined,
-      () => undefined
+      ({ error }) => sharedCleanupError(error),
+      (e: unknown) => sharedCleanupError({ message: e instanceof Error ? e.message : String(e) })
     );
+  if (sharedCleanup) console.error('Shared session clean-up failed', sharedCleanup);
 
   // Housekeeping: the scheduled job run log (00056) is kept for a year
   await admin
@@ -111,14 +114,14 @@ async function run(request: Request) {
     return 0;
   });
 
-  if (!pushConfigured()) return Response.json({ error: 'VAPID keys missing', removed, heardFrom, competition }, { status: 503 });
+  if (!pushConfigured()) return Response.json({ error: 'VAPID keys missing', removed, heardFrom, competition, sharedCleanup }, { status: 503 });
 
   const { data: prefs, error } = await admin
     .from('notification_preferences')
     .select('user_id, reminder_enabled, push_enabled, reminder_days, timezone, last_reminded_on')
     .eq('reminder_enabled', true)
     .eq('push_enabled', true);
-  if (error) return Response.json({ error: error.message, competition }, { status: 500 });
+  if (error) return Response.json({ error: error.message, competition, sharedCleanup }, { status: 500 });
 
   // A locked under-16 (00036) cannot open the app, so a nudge to train in it is noise
   const { data: locked } = await admin
@@ -179,7 +182,7 @@ async function run(request: Request) {
     return 0;
   });
 
-  return Response.json({ checked: prefs?.length || 0, sent, skipped, removed, heardFrom, foundingReminders, competition });
+  return Response.json({ checked: prefs?.length || 0, sent, skipped, removed, heardFrom, foundingReminders, competition, sharedCleanup });
 }
 
 export const GET = withCronLog('reminders', run);

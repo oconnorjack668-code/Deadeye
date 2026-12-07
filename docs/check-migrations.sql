@@ -14,7 +14,7 @@
 --   00008, 00009, 00012, 00029, 00030, 00040, 00059, 00063, 00064, 00065, 00066, 00069
 --
 -- Written by scripts/build-migration-check.mjs from supabase/migrations/
--- (00001 to 00070, 70 files, 338 things). Do not edit it by
+-- (00001 to 00070, 70 files, 339 things). Do not edit it by
 -- hand: add a migration, then run  node scripts/build-migration-check.mjs
 --
 -- NOTE ON STYLE: no apostrophes in these comments (see 00035).
@@ -351,6 +351,7 @@ WITH expected(migration, kind, obj, col) AS (
     ('00070', 'index', 'idx_shared_sessions_created', ''),
     ('00070', 'table', 'shared_session_members', ''),
     ('00070', 'index', 'idx_shared_session_members_user', ''),
+    ('00070', 'function', 'session_parent_ok', ''),
     ('00070', 'function', 'can_invite_to_session', ''),
     ('00070', 'function', 'session_invite_candidates', ''),
     ('00070', 'function', 'invite_to_session', ''),

@@ -11,6 +11,15 @@ export const MAX_TEAM_INVITES = 15;
 /** Deleted by the daily clean-up after this many days (and with the account). */
 export const SHARED_SESSION_KEEP_DAYS = 7;
 
+/**
+ * The 7-day clean-up's error worth reporting, or null. 42P01 (table missing)
+ * only means 00070 has not run yet.
+ */
+export function sharedCleanupError(error: { code?: string; message: string } | null): string | null {
+  if (!error || error.code === '42P01') return null;
+  return error.message;
+}
+
 export type InviteGroup = 'friend' | 'team';
 
 export function inviteCap(who: InviteGroup): number {
@@ -37,7 +46,8 @@ export type MemberStatus = 'in' | 'invited' | 'not_joined';
 export const STATUS_LABEL: Record<MemberStatus, string> = { in: 'In', invited: 'Invited', not_joined: 'Not joined' };
 
 export interface Member {
-  user_id: string;
+  /** Only for your own row, or for everyone when you are the host (Cancel needs it) */
+  user_id: string | null;
   display_name: string;
   status: MemberStatus;
   drills_done: number;

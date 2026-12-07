@@ -119,15 +119,15 @@ export function TodayInvites({
             <span className="text-sm text-zinc-400">They close at midnight</span>
           </div>
           <ul className="mt-1">
-            {members.map((m) => (
-              <li key={m.user_id} className="flex min-h-12 items-center gap-3 border-b border-zinc-800 text-sm">
+            {members.map((m, i) => (
+              <li key={m.user_id ?? i} className="flex min-h-12 items-center gap-3 border-b border-zinc-800 text-sm">
                 <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-zinc-800 text-sm font-bold text-zinc-200" aria-hidden="true">
                   {m.display_name.charAt(0).toUpperCase()}
                 </span>
                 <span className="min-w-0 flex-1 truncate font-semibold text-white">{m.display_name}</span>
                 <StatusPill status={m.status} />
-                {m.status === 'invited' && (
-                  <button type="button" onClick={() => cancel(m.user_id)} className="min-h-11 px-1 font-semibold text-zinc-200 underline underline-offset-2" aria-label={`Cancel the invite to ${m.display_name}`}>
+                {m.status === 'invited' && m.user_id && (
+                  <button type="button" onClick={() => cancel(m.user_id!)} className="min-h-11 px-1 font-semibold text-zinc-200 underline underline-offset-2" aria-label={`Cancel the invite to ${m.display_name}`}>
                     Cancel
                   </button>
                 )}

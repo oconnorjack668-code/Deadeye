@@ -64,8 +64,9 @@ export function TogetherButton({ sessionId, drillsDone, drillCount }: { sessionI
       {open && (
         <BottomSheet title="Training together" onClose={() => setOpen(false)}>
           <ul className="mt-3">
-            {members.map((m) => (
-              <li key={m.user_id} className="flex min-h-12 items-center gap-3 border-b border-zinc-800 text-sm">
+            {members.map((m, i) => (
+              // Keyed by position: other members' ids are not handed out
+              <li key={i} className="flex min-h-12 items-center gap-3 border-b border-zinc-800 text-sm">
                 <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-zinc-800 font-bold text-zinc-200" aria-hidden="true">
                   {m.display_name.charAt(0).toUpperCase()}
                 </span>

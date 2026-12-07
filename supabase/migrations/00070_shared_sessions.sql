@@ -9,8 +9,8 @@
 -- What is stored, and nothing else:
 --   shared_sessions: the host, the place (one of three words), friend or team,
 --     the plan (drill slugs from the library), when the invites close.
---   shared_session_members: who is in it, invited / joined / declined, and how
---     many drills each has done. Never makes or attempts: everyone logs their
+--   shared_session_members: who is in it, invited / joined / declined /
+--     cancelled, and how many drills each has done. Never makes or attempts: everyone logs their
 --     own shots in their own training_sessions, which nobody else can read.
 -- No free text anywhere.
 --
@@ -18,8 +18,16 @@
 --   - Rows are written only by the security definer functions below, never
 --     by players directly (no INSERT, UPDATE or DELETE grants or policies).
 --   - Players read their own rows only; who else is in a session comes from
---     shared_session_view(), which hands out names, In / Invited / Not joined
---     and drills done, to the host and to members who joined.
+--     shared_session_view(). Members who joined see the names and drills done
+--     of the others who joined, never anyone invited or who said not now. Only
+--     the host sees who was invited and who did not join, and only the host
+--     gets user ids (for Cancel).
+--   - An under-16 whose parent has not approved (or withdrew approval) is
+--     never listed, invited, or able to answer (age_checks, 00036).
+--   - A cancelled invite stays as status cancelled, so it still counts in the
+--     30 a day, and is hidden from the invitee and the view. Someone who said
+--     not now to a host, or whose invite that host cancelled, is not listed or
+--     invited by that host again for 24 hours.
 --   - Friends: friendships.status accepted. Team: role player on a team the
 --     host is on. Coaches and assistants are not listed.
 --   - coach_and_minor() (00047) keeps an adult who coaches and an under-18
@@ -52,7 +60,7 @@ CREATE INDEX IF NOT EXISTS idx_shared_sessions_created ON public.shared_sessions
 CREATE TABLE IF NOT EXISTS public.shared_session_members (
   session_id uuid NOT NULL REFERENCES public.shared_sessions(id) ON DELETE CASCADE,
   user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
-  status text NOT NULL DEFAULT 'invited' CHECK (status IN ('invited', 'joined', 'declined')),
+  status text NOT NULL DEFAULT 'invited' CHECK (status IN ('invited', 'joined', 'declined', 'cancelled')),
   drills_done smallint NOT NULL DEFAULT 0 CHECK (drills_done BETWEEN 0 AND 6),
   invited_at timestamptz NOT NULL DEFAULT now(),
   responded_at timestamptz,
@@ -80,6 +88,20 @@ REVOKE ALL ON public.shared_session_members FROM anon;
 -- =============================================================================
 -- Who may be invited
 -- =============================================================================
+-- An under-16 needs a parent who approved (00036): pending or withdrawn is a no
+CREATE OR REPLACE FUNCTION public.session_parent_ok(p_user uuid)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT NOT EXISTS (
+    SELECT 1 FROM public.age_checks a
+    WHERE a.user_id = p_user AND NOT a.is_16_plus AND a.consent_status <> 'approved'
+  );
+$$;
+
 -- One rule for the list and for the invite itself, so a player who is not
 -- listed can never be invited by calling the function directly.
 CREATE OR REPLACE FUNCTION public.can_invite_to_session(p_host uuid, p_user uuid, p_who text)
@@ -94,6 +116,16 @@ AS $$
     AND p_user <> p_host
     AND EXISTS (SELECT 1 FROM public.profiles WHERE id = p_user AND allow_session_invites)
     AND NOT public.coach_and_minor(p_host, p_user)
+    AND public.session_parent_ok(p_host)
+    AND public.session_parent_ok(p_user)
+    -- Said not now to this host, or this host cancelled their invite: not again for 24 hours
+    AND NOT EXISTS (
+      SELECT 1 FROM public.shared_session_members m
+      JOIN public.shared_sessions s ON s.id = m.session_id
+      WHERE s.host_id = p_host AND m.user_id = p_user
+        AND m.status IN ('declined', 'cancelled')
+        AND coalesce(m.responded_at, m.invited_at) > now() - interval '24 hours'
+    )
     AND CASE p_who
       WHEN 'friend' THEN EXISTS (
         SELECT 1 FROM public.friendships f
@@ -188,7 +220,7 @@ BEGIN
     AND (sid IS NULL OR NOT EXISTS (SELECT 1 FROM public.shared_session_members m WHERE m.session_id = sid AND m.user_id = x));
   IF wanted IS NULL OR array_length(wanted, 1) IS NULL THEN RETURN jsonb_build_object('status', 'ok', 'session_id', sid, 'invited', 0); END IF;
 
-  IF array_length(wanted, 1) + coalesce((SELECT count(*) FROM public.shared_session_members m WHERE m.session_id = sid AND m.user_id <> me), 0) > cap THEN
+  IF array_length(wanted, 1) + coalesce((SELECT count(*) FROM public.shared_session_members m WHERE m.session_id = sid AND m.user_id <> me AND m.status IN ('invited', 'joined')), 0) > cap THEN
     RETURN jsonb_build_object('status', 'too_many');
   END IF;
 
@@ -221,6 +253,7 @@ SET search_path = public
 AS $$
 BEGIN
   IF auth.uid() IS NULL THEN RAISE EXCEPTION 'Not logged in'; END IF;
+  IF NOT public.session_parent_ok(auth.uid()) THEN RETURN false; END IF;
   UPDATE public.shared_session_members m
   SET status = CASE WHEN p_join THEN 'joined' ELSE 'declined' END, responded_at = now()
   FROM public.shared_sessions s
@@ -230,15 +263,17 @@ BEGIN
 END;
 $$;
 
--- The host takes back an invite nobody has answered
+-- The host takes back an invite nobody has answered. The row stays, as
+-- cancelled, so it still counts in the 30 a day and in the 24 hour pause.
 CREATE OR REPLACE FUNCTION public.cancel_session_invite(p_session uuid, p_user uuid)
 RETURNS void
 LANGUAGE sql
 SECURITY DEFINER
 SET search_path = public
 AS $$
-  DELETE FROM public.shared_session_members m
-  USING public.shared_sessions s
+  UPDATE public.shared_session_members m
+  SET status = 'cancelled', responded_at = now()
+  FROM public.shared_sessions s
   WHERE m.session_id = p_session AND m.user_id = p_user AND m.status = 'invited'
     AND s.id = m.session_id AND s.host_id = auth.uid() AND p_user <> auth.uid();
 $$;
@@ -279,8 +314,10 @@ AS $$
   LIMIT 5;
 $$;
 
--- Training together: names, In / Invited / Not joined, drills done. For the
--- host and for members who joined; nobody else gets a row.
+-- Training together: for the host and for members who joined; nobody else
+-- gets a row. Members see only the others who joined (name, drills done).
+-- The host also sees who was invited and who did not join, and is the only
+-- one given user ids (for Cancel). Cancelled invites are never shown.
 CREATE OR REPLACE FUNCTION public.shared_session_view(p_session uuid)
 RETURNS TABLE (user_id uuid, display_name text, status text, drills_done integer, is_me boolean, is_host boolean)
 LANGUAGE sql
@@ -288,7 +325,7 @@ STABLE
 SECURITY DEFINER
 SET search_path = public
 AS $$
-  SELECT m.user_id,
+  SELECT CASE WHEN m.user_id = auth.uid() OR s.host_id = auth.uid() THEN m.user_id END,
     coalesce(p.display_name, 'Player'),
     CASE
       WHEN m.status = 'joined' THEN 'in'
@@ -302,6 +339,8 @@ AS $$
   JOIN public.shared_session_members m ON m.session_id = s.id
   JOIN public.profiles p ON p.id = m.user_id
   WHERE s.id = p_session
+    AND m.status <> 'cancelled'
+    AND (m.status = 'joined' OR m.user_id = auth.uid() OR s.host_id = auth.uid())
     -- Two invitees may not be friends with each other: an adult who coaches
     -- and an under-18 in the same session are still not shown to each other
     AND (m.user_id = auth.uid() OR NOT public.coach_and_minor(auth.uid(), m.user_id))
@@ -315,6 +354,8 @@ $$;
 -- =============================================================================
 -- Grants
 -- =============================================================================
+REVOKE EXECUTE ON FUNCTION public.session_parent_ok(uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.session_parent_ok(uuid) TO service_role;
 REVOKE EXECUTE ON FUNCTION public.can_invite_to_session(uuid, uuid, text) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.can_invite_to_session(uuid, uuid, text) TO service_role;
 

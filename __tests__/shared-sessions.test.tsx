@@ -43,7 +43,8 @@ import { InviteCard } from '@/components/today/InviteCard';
 import { InviteSheet } from '@/components/today/InviteSheet';
 import { TodayInvites } from '@/components/today/TodayInvites';
 import { buildTodaySession, sessionFromPlan } from '@/lib/todaySession';
-import { MAX_FRIEND_INVITES, MAX_TEAM_INVITES, midnightTonight, planSlugs, readInviteResult, trainedWith, type Member } from '@/lib/sharedSessions';
+import { TogetherButton } from '@/components/today/TogetherButton';
+import { MAX_FRIEND_INVITES, MAX_TEAM_INVITES, midnightTonight, sharedCleanupError, planSlugs, readInviteResult, trainedWith, type Member } from '@/lib/sharedSessions';
 
 const MIGRATION = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '00070_shared_sessions.sql'), 'utf8');
 const CODE = MIGRATION.replace(/--[^\n]*/g, '');
@@ -94,7 +95,7 @@ describe('00070_shared_sessions.sql', () => {
 
   it('runs every function as definer with a fixed search_path, and grants none to anon', () => {
     const fns = [...CODE.matchAll(/CREATE OR REPLACE FUNCTION public\.(\w+)[\s\S]*?\$\$;/g)];
-    expect(fns.length).toBe(8);
+    expect(fns.length).toBe(9);
     for (const [body, name] of fns) {
       expect({ name, definer: /SECURITY DEFINER/.test(body), path: /SET search_path = public/.test(body) }).toEqual({ name, definer: true, path: true });
     }
@@ -102,8 +103,48 @@ describe('00070_shared_sessions.sql', () => {
     expect(CODE).toMatch(/REVOKE EXECUTE ON FUNCTION public\.can_invite_to_session\(uuid, uuid, text\) FROM PUBLIC, anon, authenticated/);
   });
 
+  it('B1: members see only the others who joined; only the host sees the rest and gets user ids', () => {
+    const view = CODE.slice(CODE.indexOf('FUNCTION public.shared_session_view'), CODE.indexOf('REVOKE EXECUTE ON FUNCTION public.session_parent_ok'));
+    expect(view).toContain("AND (m.status = 'joined' OR m.user_id = auth.uid() OR s.host_id = auth.uid())");
+    expect(view).toContain("SELECT CASE WHEN m.user_id = auth.uid() OR s.host_id = auth.uid() THEN m.user_id END");
+    expect(view).toContain("m.status <> 'cancelled'");
+  });
+
+  it('F2: a cancelled invite is kept (it counts in the 30 a day), and Not now or Cancel pauses that host for 24 hours', () => {
+    expect(CODE).toContain("CHECK (status IN ('invited', 'joined', 'declined', 'cancelled'))");
+    const cancel = CODE.slice(CODE.indexOf('FUNCTION public.cancel_session_invite'), CODE.indexOf('FUNCTION public.set_session_progress'));
+    expect(cancel).toContain("SET status = 'cancelled', responded_at = now()");
+    expect(cancel).not.toContain("DELETE");
+    const rule = CODE.slice(CODE.indexOf('FUNCTION public.can_invite_to_session'), CODE.indexOf('FUNCTION public.session_invite_candidates'));
+    expect(rule).toContain("m.status IN ('declined', 'cancelled')");
+    expect(rule).toContain("interval '24 hours'");
+    // The daily count reads every invite row this host made, cancelled ones included
+    const invite = CODE.slice(CODE.indexOf('FUNCTION public.invite_to_session'), CODE.indexOf('FUNCTION public.respond_session_invite'));
+    expect(invite).toContain("WHERE s.host_id = me AND m.user_id <> me AND m.invited_at > now() - interval '1 day'");
+  });
+
+  it('F3: an under-16 without parent approval is never listed, invited, or able to answer', () => {
+    const gate = CODE.slice(CODE.indexOf('FUNCTION public.session_parent_ok'), CODE.indexOf('FUNCTION public.can_invite_to_session'));
+    expect(gate).toContain("NOT a.is_16_plus AND a.consent_status <> 'approved'");
+    const rule = CODE.slice(CODE.indexOf('FUNCTION public.can_invite_to_session'), CODE.indexOf('FUNCTION public.session_invite_candidates'));
+    expect(rule).toContain("session_parent_ok(p_host)");
+    expect(rule).toContain("session_parent_ok(p_user)");
+    const respond = CODE.slice(CODE.indexOf('FUNCTION public.respond_session_invite'), CODE.indexOf('FUNCTION public.cancel_session_invite'));
+    expect(respond).toContain("IF NOT public.session_parent_ok(auth.uid()) THEN RETURN false");
+  });
+
   it('has no apostrophe in its comments (see 00035)', () => {
     expect(MIGRATION.split('\n').filter((l) => l.trim().startsWith('--') && l.includes("'"))).toEqual([]);
+  });
+
+  it('F5, F6: the privacy page states the real coach rule and who sees what; the parents page names it', () => {
+    const read = (...p: string[]) => fs.readFileSync(path.join(__dirname, '..', ...p), 'utf8').replace(/\s+/g, ' ');
+    const privacy = read('src', 'app', 'privacy', 'page.tsx');
+    expect(privacy).toContain('If you are under 18, an adult who coaches can never invite you or be shown to you in a session.');
+    expect(privacy).toContain('(a friend&apos;s friend may be one of them)');
+    expect(privacy).toContain('The person who started it also sees who was invited and who did not join.');
+    const parents = read('src', 'app', 'parents', 'WhatParentsAgreeTo.tsx');
+    expect(parents).toContain('Training together: friends and teammates can invite {child} to the same session');
   });
 
   it('is in the data export, and cleaned up after 7 days', () => {
@@ -141,6 +182,14 @@ describe('shared session helpers', () => {
     expect(fixed.drills.map((d) => d.slug)).toEqual(['pivot-series']);
     expect(fixed.name).toBe('Footwork');
     expect(fixed.totalMinutes).toBe(base.warmupMinutes + 6);
+  });
+
+  it('F4: reports a clean-up failure, but not a missing table before 00070', () => {
+    expect(sharedCleanupError(null)).toBeNull();
+    expect(sharedCleanupError({ code: '42P01', message: 'relation does not exist' })).toBeNull();
+    expect(sharedCleanupError({ code: '57014', message: 'timeout' })).toBe('timeout');
+    const cron = fs.readFileSync(path.join(__dirname, '..', 'src', 'app', 'api', 'cron', 'reminders', 'route.ts'), 'utf8');
+    expect(cron).toContain("console.error('Shared session clean-up failed'");
   });
 
   it('closes invites at midnight, with the founder caps', () => {
@@ -239,6 +288,11 @@ describe('InviteCard', () => {
     slugs: ['five-spot-midrange', 'speed-layups'],
   };
 
+  it('F1: says what joining shares', () => {
+    render(<InviteCard invite={invite} />);
+    expect(screen.getByText('If you join, the others who join see your name and how many drills you have done. Never your makes.')).toBeTruthy();
+  });
+
   it('gives Join session and Not now the same size', () => {
     render(<InviteCard invite={invite} />);
     expect(screen.getByRole('heading', { name: 'Cian invited you to train today' })).toBeTruthy();
@@ -262,5 +316,24 @@ describe('InviteCard', () => {
     await waitFor(() => expect(screen.queryByRole('heading', { name: /invited you/ })).toBeNull());
     expect(db.calls).toEqual([{ fn: 'respond_session_invite', args: { p_session: 's1', p_join: false } }]);
     expect(pushed).toEqual([]);
+  });
+});
+
+describe('TogetherButton', () => {
+  it('lists members without their ids (keyed by position) and never shows makes', async () => {
+    db.rpc.shared_session_view = {
+      data: [
+        { user_id: 'me', display_name: 'Sam', status: 'in', drills_done: 1, is_me: true, is_host: false },
+        { user_id: null, display_name: 'Cian', status: 'in', drills_done: 2, is_me: false, is_host: true },
+        { user_id: null, display_name: 'Aoife', status: 'in', drills_done: 0, is_me: false, is_host: false },
+      ],
+      error: null,
+    };
+    render(<TogetherButton sessionId="s1" drillsDone={1} drillCount={3} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Training together: Cian +1' }));
+    expect(screen.getByText('You')).toBeTruthy();
+    expect(screen.getByText('2 of 3')).toBeTruthy();
+    expect(screen.getByText('0 of 3')).toBeTruthy();
+    expect(db.calls.some((c) => c.fn === 'set_session_progress')).toBe(true);
   });
 });

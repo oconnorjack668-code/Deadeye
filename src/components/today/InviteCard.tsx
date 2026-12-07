@@ -83,6 +83,9 @@ export function InviteCard({ invite }: { invite: InviteCardData }) {
         </p>
       )}
       <p className="mt-3 text-sm text-zinc-400">
+        If you join, the others who join see your name and how many drills you have done. Never your makes.
+      </p>
+      <p className="mt-1 text-sm text-zinc-400">
         Only friends and teammates can invite you.{' '}
         <Link href="/settings" className="underline underline-offset-2 hover:text-white">
           Turn invites off in Settings
