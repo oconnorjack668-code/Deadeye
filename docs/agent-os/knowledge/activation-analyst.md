@@ -1,6 +1,6 @@
 # Activation analyst knowledge
 
-Last researched: 2026-11-30 (sign-up surges and email confirmation)
+Last researched: 2026-12-07 (honeypot fields; before that 2026-11-30, sign-up surges and email confirmation)
 
 Rules for this file: `README.md`. Strength: **strong** (meta-analysis, large
 trial), **moderate** (one trial or field study), **practitioner**, **official**.
@@ -14,6 +14,13 @@ None yet.
 
 What the outcome of earlier work taught (see "Results review" in the agent
 file). Newest first, each with the date, what happened, and the rule.
+
+- 2026-12-07: 6 weeks running, no bet was judged (E6, S42, E13). Each measurement item
+  waited on a founder merge, check or approval (E6's clause, #177 open 7 days, the S58 SQL),
+  and the 11-30 decision line could only fall to "None of these". Rule: while the deciding
+  item waits on the founder, `NEXT` is a change a builder can ship alone whose read comes
+  from the public Monday file (E14, read from "Joined in 7 days"); the founder's job is
+  named first in the report, not made the builder's NEXT.
 
 - 2026-11-30: "Joined" jumped from 0 to 33 in a week, all-time "A friend or
   teammate" went to 35, and 0 of the 33 finished setup or reached any step.
@@ -95,6 +102,8 @@ file). Newest first, each with the date, what happened, and the rule.
       size, and says "hint" when fewer than 30 players will reach it.
 - [ ] The success line is "x of the next n" with n counted by a marker on
       the changed screen (no marker, no bet), plus a read date.
+- [ ] Can a builder ship it this week with no founder approval, and can it be read from
+      the Monday file without the founder? If not, say who it waits on and pick another.
 - [ ] Reach check: how many players will see this before the read date?
       Under 5: choose a screen every new player sees, or measure reach first.
 - [ ] The success line is a number written before the build ("at least 6 of

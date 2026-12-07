@@ -1,8 +1,8 @@
-Skills: all 5 loaded (2026-11-30 S58 step 1 review)
+Skills: all 5 loaded (2026-12-07 drafts review)
 
 # Safety reviewer knowledge
 
-Last researched: 2026-11-30 (disclosure by differencing, for S58 counts; content made to be shared, CAP 5.2.1; Instagram poll voters); 2026-11-23 (Google Play Families policy and target audience, for the S47 listing); 2026-11-18 (competitions and prizes for children, Play review rule, Art 14 notices); 2026-11-16 (EDPB 2/2023 on browser-sent events; press and children, ASAI free offers); 2026-11-13 (attribution links, ePrivacy, small numbers)
+Last researched: 2026-12-07 (FDYS age range, for the outreach review); 2026-11-30 (disclosure by differencing, for S58 counts; content made to be shared, CAP 5.2.1; Instagram poll voters); 2026-11-23 (Google Play Families policy and target audience, for the S47 listing); 2026-11-18 (competitions and prizes for children, Play review rule, Art 14 notices); 2026-11-16 (EDPB 2/2023 on browser-sent events; press and children, ASAI free offers); 2026-11-13 (attribution links, ePrivacy, small numbers)
 
 Read `README.md` in this folder for how this file works. This is research,
 not legal advice: lines marked **(legal advice)** need a solicitor before the
@@ -19,45 +19,31 @@ None yet.
 What the outcome of earlier work taught (see "Results review" in the agent
 file). Newest first, each with the date, what happened, and the rule.
 
-- 2026-11-30 · S58 review. My E6 under-5 fix (passed 16 and 23 Nov) rode on
-  a branch that never merged, so main's 23 and 30 Nov public files printed raw
-  1 to 4 again (`data/2026-11-30-funnel.md:13-14`), and my DPIA R8 condition is
-  still undone. Rule: a safety fix on an experiment branch is not done until
-  it is on main; when the branch stalls or is paused, ask for the fix as its
-  own PR that week, and check the next public file.
-- 2026-11-30 · Drafts review. My own 23 Nov listing fix ("video is uploaded
-  only if you choose to send a clip to your coach") missed the Saved clips
-  tab, which uploads to `videos` (`ClipUploader.tsx`): it writes
-  `supabase.storage` and `.from('videos')` on two lines, so a one-line grep
-  for `storage.from(` never finds it. Rule: search uploads with
-  `.from('videos')`, `.from('avatars')` and `.upload(`, and list the tables
-  that hold paths (`video_assets`), before writing any "uploaded only" line.
-- 2026-11-23 · E6 re-review. My 16 Nov clause missed `sample_finished` and
-  copied-in plays (`play_drawn`); my DPIA R8 condition was still undone. Rule:
-  pair every `EVENT_NAMES` entry with its clause words, read from the code
-  that fires it; on a re-review, check each condition I set earlier.
-- 2026-11-23 · Drafts review. My 18 Nov competition pass checked the rules
-  against the code but not who opens the owner page: `/admin/competition`
-  shows every entry's feedback (names on request) to the owner account the
-  founder uses, while the rules and privacy page say the two judges read it
-  with names hidden. The friends draft then said "tell me" what you liked.
-  Rule: for any "read only by X" line, list every screen and account that
-  shows the data (owner pages included) and who signs in to it.
-- 2026-11-16 · E6 review. I passed F2 and F3 though they added five
-  `EVENT_NAMES` the privacy clause never named, and my "repo must stay
-  private" condition (25 Oct) was false: the repo is public. Rule: every
-  `EVENT_NAMES` change is checked name by name; a condition I set is checked
-  as a fact today, and if false it becomes a finding with a fix.
-- 2026-11-16 · Focus Finder and FDYS. "Send to team" could put a Pro IQ
-  lesson in front of a Free child; my "videos stay on the phone" fix left out
-  uploads kept to watch back (missed again on 23 Nov, see 30 Nov). Rule: open
-  coach-set work as a Free player on that team; list every upload path first.
-- 2026-11-16 · Clubs draft said teammates see nothing; `team_roster` (00034)
-  shows weekly totals, and film questions get a written answer to one player.
-  Rule: club and DSCO wording is checked against the RPCs and RLS per role.
-- 2026-11-11 · Routine import: count rows deleted only on the player's next
-  import. Rule: a retention I ask for runs on a schedule (daily housekeeping,
-  `src/app/api/cron/reminders/route.ts`), not on the player's next use.
+- 2026-12-07 · Drafts review. My 30 Nov wording "a parent approves by email,
+  check inbox and spam" (post 1, adult message) came back in two drafts, and it
+  is wrong: the player gets a link to send a parent, and Deadeye emails the
+  parent only after they fill in that link (`parent-approval/page.tsx`,
+  `api/parents/consent`). Rule: any line on how parent approval works is read
+  from the waiting screen and the consent route, step by step, before it passes.
+- 2026-11-30 · S58. My E6 under-5 fix rode on a branch that never merged, so
+  main's public files print raw 1 to 4 again (still true 7 Dec). Rule: a safety
+  fix is done only on main; if the branch stalls, ask for its own PR that week.
+- 2026-11-30 · My 23 Nov listing fix missed the Saved clips upload
+  (`ClipUploader.tsx` puts `storage` and `.from('videos')` on two lines). Rule:
+  search `.from('videos')`, `.from('avatars')`, `.upload(` and path tables
+  (`video_assets`) before any "uploaded only" line (FDYS 16 Nov missed it too).
+- 2026-11-23 · E6: my clause missed `sample_finished` and `play_drawn`. 16 Nov:
+  five new `EVENT_NAMES` passed unnamed, and my "repo stays private" condition
+  was false. Rule: pair every event name with clause words from the code that
+  fires it; re-check each condition I set as a fact today.
+- 2026-11-23 · Competition: `/admin/competition` shows entry feedback to the
+  owner account, though the rules said two judges, names hidden. Rule: for any
+  "read only by X" line, list every screen and account (owner pages too).
+- 2026-11-16 · "Send to team" could put a Pro lesson before a Free child; club
+  draft said teammates see nothing (`team_roster` shows weekly totals). Rule:
+  open coach-set work as a Free player; club wording is checked per role.
+- 2026-11-11 · Routine-import counts were deleted only on the next import.
+  Rule: retention runs on a schedule (daily housekeeping), not on next use.
 
 ## Checklist (every branch, beside the rules in the agent file)
 

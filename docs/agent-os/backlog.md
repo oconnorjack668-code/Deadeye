@@ -175,6 +175,19 @@ Report: [support 2026-11-30](reports/2026-11-30-support.md) · for builder to ch
   8. If it is broken (an error on `/admin/funnel` or `agent-counts` failing): Vercel -> project -> Deployments -> the one before this merge ->
      Instant Rollback (never "Redeploy" an old deployment), then "Undo Rollback" once a fix is merged, or new merges will not go live.
      No migration ran, so there is nothing to undo in Supabase.
+- Support-triage 7 Dec ([report](reports/2026-12-07-support.md)): P1 stands, narrowed; diagnostics still not reported. The new week (35 joined, under 5
+  finished setup, none logged) shows sign-up, email and setup work end to end on unchanged code, so "the code blocks everyone" is unlikely and
+  "setup is broken" is last. 34 of 35 picked "A friend or teammate" although nothing is picked by default (`heardFrom.ts`), which fits a
+  form-filling script (A) better than real people, but a class with a school email filter (B) fits too. Why it is still P1: if A, the
+  sender deadeye.ie that parent approval emails use takes the bounces and the hourly limit can run out. #177 merges into `main` with no
+  conflicts (`git merge-tree`, 7 Dec). Extra founder counts (add to the SELECT in the SQL above, counts only): `count(distinct
+  split_part(u.email,'@',2)) email_domains` and `(select max(c) from (select count(*) c from auth.users where created_at >= '2026-11-23'
+  group by split_part(email,'@',2)) d) most_from_one_domain`. Many one-off or one odd domain = A; one school domain = B. Do not write any
+  address in the answer.
+- Activation analyst 7 Dec ([report](reports/2026-12-07-activation.md)): decision line read as set, not moved. Its counts (confirmed, opened
+  setup) are on neither the public file nor a founder answer, so the branch is "None of these: read the 12-07 file": setup works end to end
+  for a few (under 5 of 35), the first-answer pattern repeats; not decided, leaning "not players". Stays `review`; merging #177 and the SQL
+  are the founder's first job. Read again the day #177 is live. Meanwhile E14 is NEXT (no founder wait; read from the Joined row).
 - Result:
 
 ## E1 · First log opens in "Enter totals" · kept (shipped 2026-10-22)
@@ -371,7 +384,7 @@ Report: [2026-11-09](reports/2026-11-09-activation.md)
 - Founder checklist: <from release-checker>
 - Result:
 
-## E6 · Marker for a no-session player reaching the dashboard · idea (was NEXT; paused behind S58 on 2026-11-30, support-triage P1; returns to NEXT if S58 needs no code)
+## E6 · Marker for a no-session player reaching the dashboard · idea (paused behind S58 on 2026-11-30, support-triage P1; can be picked again once S58 needs no code)
 
 Report: [2026-11-23](reports/2026-11-23-activation.md), [2026-11-16](reports/2026-11-16-activation.md) (first proposed [2026-11-09](reports/2026-11-09-activation.md))
 
@@ -601,13 +614,33 @@ Report: [2026-11-23](reports/2026-11-23-activation.md)
 - Signal: `tracker_started` per `tracker_setup`. Success: 4 of the next 6 who pick a source start. Guardrail:
   `tracker_saved` not lower. Hint, tiny reach. Read 14 days after it ships.
 - ICE 2/2/3. Safety: <safety-reviewer verdict> · Founder checklist: <from release-checker> · Result:
+- 2026-12-07: #194 (live 3-4 Dec) moves clearly-off rim taps onto the ring, part of this idea; read `tracker_started` per
+  `tracker_setup` before building the picture.
 
 Safety question first, not scored (2026-11-23): one email to players who set up and saved nothing, pointing back to
 Home. It messages under-18s; safety-reviewer before it is ranked.
 
-## E14 · Honeypot field on sign-up · idea
+## E14 · Honeypot field on sign-up · NEXT (2026-12-07)
 
-Report: [report](reports/2026-11-30-activation.md)
+Report: [2026-12-07](reports/2026-12-07-activation.md) (first proposed [2026-11-30](reports/2026-11-30-activation.md))
+
+- NEXT (activation, 2026-12-07): the one item a builder can build and read this week without the founder. S58 step 1 (#177)
+  is built and waits on the founder's merge and SQL (their first job); E6 needs a founder clause approval; S61 needs safety and
+  S58's answer. Why now: two weeks running, at least 30 of 35 and at least 31 of 33 new accounts picked the first listed answer,
+  with nothing picked by default (`heardFrom.ts`), and under 5 a week reached any later step; setup works for the few who do.
+  **Build (one file and its test):** in `src/app/(auth)/signup/page.tsx`, one extra text input with a plain name (not
+  "honeypot"), moved off screen with CSS (not `display:none`), `aria-hidden="true"`, `tabIndex={-1}`, `autoComplete="off"`,
+  and the password-manager ignore attributes (`data-lpignore="true"`, `data-1p-ignore`, `data-bwignore`). In `handleSignUp`,
+  if it has any value: do not call `auth.signUp`, go to the usual Check your email screen. A test: filled = no `signUp` call and
+  the usual screen; empty = `signUp` called as now. No route, no table, no marker, no stored data, nothing players see
+  (no designer). Safety-reviewer and release-checker as usual.
+  Decision line (set 2026-12-07, before the build; replaces the 11-30 line, which was never used), first Monday file with 7
+  full days live, "Joined in 7 days": 10 or fewer (from 33 and 35) = a form-filling script; keep E14, S61 next after safety,
+  CAPTCHA not needed yet. 25 or more with the same first-answer pattern = not a browser form-filler (a direct-API script or real
+  people); CAPTCHA (safety first) or E15, by #177's Confirmed row. 11 to 24: read one more week. Guardrail: the founder's own
+  phone sign-up with the phone's password manager on reaches Check your email and the email arrives (autofill can fill hidden
+  fields); a screen-reader sign-up still works. Limit: the script could stop by itself, so read it with #177's Confirmed row once
+  live. Reach: every sign-up, about 35 a week. Read: the first full live week's file, then the next. ICE 3/3/5.
 
 - Hypothesis: the 33 sign-ups of 23-30 Nov are a script, not players (OWASP OAT-019 signs: a jump from 0, at least 31 of 33 on
   the first answer, nothing used). Only if S58's check or step 1 shows that.
@@ -616,7 +649,7 @@ Report: [report](reports/2026-11-30-activation.md)
   party, no new data. Does not stop a script calling the Supabase API directly; CAPTCHA (S58 step 2) does.
 - Signal: Joined in 7 days against confirmed and finished setup. Success: of the next 15 accounts, at least 8 finish setup
   (27 of 35 did before 23 Nov). Guardrail: the founder's test sign-up and a screen-reader sign-up still work. Read 14 days live.
-- ICE 3/2/5. Safety: <safety-reviewer verdict> · Founder checklist: <from release-checker> · Result:
+- ICE 3/2/5 (11-30; 3/3/5 on 12-07). Safety: <safety-reviewer verdict> · Founder checklist: <from release-checker> · Result:
 
 ## E15 · "Check your email" says where to look, and offers a code · idea
 
@@ -629,6 +662,19 @@ Report: [report](reports/2026-11-30-activation.md)
 - Signal: Confirmed their email (S58 step 1) per joined. Success: at least 10 of the next 15 confirm. Guardrail: no rise in
   callback errors (`/login?error`). Hint under 30. Read 14 days live.
 - ICE 3/2/3. Safety: <safety-reviewer verdict> · Founder checklist: <from release-checker> · Result:
+
+## E16 · Email-domain spread as two counts in the funnel · idea
+
+Report: [2026-12-07](reports/2026-12-07-activation.md)
+
+- Hypothesis: support-triage's test for S58, A (script: many one-off domains or one odd one) or B (a class: one school domain),
+  can be read every Monday without the founder's SQL.
+- Change: after #177 merges (same file), `funnel-server.ts` works out for the 7-day cohort "different email domains" and "most
+  accounts on one domain"; `/admin/funnel` and the counts file print the two numbers only, never a domain, under the under-5 rule.
+  Nothing stored.
+- Signal: the two counts in the next Monday file. Success: the A-or-B call made from the file alone in its first week live.
+  Guardrail: no domain or address in any file. Safety-reviewer reads it first (email addresses handled for counts).
+- ICE 3/3/3. Safety: <safety-reviewer verdict> · Founder checklist: <from release-checker> · Result:
 
 ## S41 · Landing demo stuck on "Starting…" when the clip download fails · idea (P2, found by qa-tester)
 
@@ -655,6 +701,19 @@ Report: [qa 2026-11-16](qa/2026-11-16-qa.md) B3 · for support-triage to check b
 - Safety: <safety-reviewer verdict> (signed-out page; nothing stored)
 - Founder checklist: <from release-checker>
 - Result:
+
+## S61 · Accounts that never confirm their email are never deleted · idea (P2, found by support-triage 2026-12-07; depends on S58)
+
+Report: [support 2026-12-07](reports/2026-12-07-support.md) group 2 · for builder to check, safety-reviewer first
+
+- Hypothesis: no job removes an account whose email was never confirmed (only the player's own deletion, `accountDeletion.ts:74`, and the
+  30-day sweep of under-16s without a parent, `parentApproval.ts:21`; `email_confirmed_at` is read nowhere on main). If S58 shows bots,
+  about 70 accounts hold addresses of people who never asked, with no end date (GDPR Art 5(1)(c), (e)). Likely, not confirmed live.
+- Change: a daily job step deleting accounts still unconfirmed after 7 days (service role, same pattern as the reminders job; window
+  longer if S58 shows real players finding their email late), a test that a confirmed account and a 6-day-old unconfirmed one stay, a
+  retention line in the privacy page and the DPIA. Not before S58's founder check.
+- Signal: no new report of this; "Joined" in the counts stops carrying accounts that never confirmed after 7 days.
+- Safety: <safety-reviewer verdict> · Founder checklist: <from release-checker> · Result:
 
 ## E0 · Ask 5 players why they stopped · founder
 

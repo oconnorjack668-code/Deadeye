@@ -179,6 +179,20 @@ when a better source arrives, rather than adding beside it.
   normal confirm loss, so look for a block or for accounts that are not players.
   [source](https://prospeo.io/s/double-opt-in), 2025-26, practitioner (vendor), weak.
 
+- Honeypot fields (a hidden input that people never fill) stop simple form-filling bots at no
+  cost to players, but miss headless browsers that check visibility and scripts that call the
+  sign-up API directly. Password managers and autofill can fill a hidden field, silently
+  blocking a real person; there is no standard ignore attribute (LastPass `data-lpignore`,
+  1Password `data-1p-ignore`, Bitwarden `data-bwignore`). Advice: plain field name, off-screen
+  rather than `display:none`, `aria-hidden` and `tabindex=-1`, and watch for false positives.
+  **Deadeye:** E14 uses all of these, and its guardrail is the founder's sign-up with a
+  password manager on; one layer, not a replacement for CAPTCHA if a direct-API script.
+  Practitioner, accessed 2026-12-07:
+  [dev.to, honeypots catching humans](https://dev.to/alexisfranorge/why-your-honeypot-catches-humans-not-bots-3bcd),
+  [OpenReplay](https://blog.openreplay.com/honeypot-fields-stop-bots/),
+  [Webflow help](https://help.webflow.com/hc/en-us/articles/45025662151827-Use-the-honeypot-technique-to-filter-spam-form-submissions),
+  [WebAIM list on aria-hidden honeypots](https://webaim.org/discussion/mail_message?id=32225).
+
 ## Open questions
 
 - Does "Joined" (every `auth.users` row, confirmed or not) need a confirmed
