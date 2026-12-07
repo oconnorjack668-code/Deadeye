@@ -21,12 +21,13 @@ import { createClient } from '@/lib/supabase/server';
 import { getActiveProgram } from '@/lib/programs';
 import { loadAchievements } from '@/lib/achievements-server';
 import { ShotHeatMap } from '@/components/basketball/ShotHeatMap';
-import { recommendedProgramGoal, programGoalLabel } from '@/lib/recommend';
 import { squadActivityLine, type FriendRow } from '@/lib/friends';
 import { InstallNudge } from '@/components/InstallNudge';
 import { RemindersCard } from '@/app/(app)/profile/RemindersCard';
 import { StarterSteps } from '@/components/StarterSteps';
-import { TodayFirstStep } from '@/components/TodayFirstStep';
+import { TodaySession } from '@/components/today/TodaySession';
+import { daySeed, type GenDrill, type GenExercise } from '@/lib/generator';
+import { focusFor, levelFor } from '@/lib/todaySession';
 import { FounderPostCard } from '@/components/FounderPostCard';
 import { DashboardClubCard } from '@/components/clubs/DashboardClubCard';
 import { FounderNotice } from '@/components/FounderNotice';
@@ -105,7 +106,7 @@ export default async function DashboardPage() {
   const hasLogged = metrics.totalSessions > 0 || achievements.stats.totalWorkouts > 0;
   // Nothing logged yet and no program on the go
   const firstRun = !hasLogged && !activeProgram;
-  // Today asks a player with no hoops session to log shots (TodayFirstStep)
+  // No programme and no hoops session: Today's card already has Log shots by hand (TodaySession)
   const todayAsksForShots = !activeProgram && metrics.totalSessions === 0;
   const squadLine = squadActivityLine((squad.data || []) as unknown as FriendRow[]);
   const isPro = hasPro(subscription);
@@ -123,8 +124,15 @@ export default async function DashboardPage() {
     : rankZones(await getRecentZoneTotals(user.id, 30));
 
   const weeklyGoalPercentage = Math.round((metrics.weeklyGoalProgress / metrics.weeklyGoalTarget) * 100);
-  const recommendedGoal = recommendedProgramGoal(profile?.goals, profile?.focus_areas);
-  const recommendedLabel = programGoalLabel(recommendedGoal);
+  // Today's session (D12) for a player with no programme day to do: the
+  // libraries it is built from. Small tables (about 175 drills), read once.
+  const showTodaySession = !activeProgram?.next;
+  const [{ data: libraryDrills }, { data: libraryExercises }] = showTodaySession
+    ? await Promise.all([
+        supabase.from('drills').select('slug, name, skill, level, players, equipment, duration_minutes'),
+        supabase.from('exercise_library').select('name, primary_muscle, equipment').eq('is_system', true),
+      ])
+    : [{ data: null }, { data: null }];
 
   return (
     <div className="flex-1 overflow-auto">
@@ -185,47 +193,17 @@ export default async function DashboardPage() {
                 <Button variant="primary" className="w-full sm:w-auto">Start today&apos;s session</Button>
               </Link>
             </>
-          ) : todayAsksForShots ? (
-            // A player who has never logged anything is sent to log shots, the
-            // thing the landing page promised, rather than to sign up for a
-            // weeks-long program. On 19 Oct 2026, 12 of the 17 players who had
-            // finished setup had done nothing at all, and 1 had started a program.
-            // One button, the other ways in as quiet links, each tap a marker.
-            <TodayFirstStep
-              programHref={recommendedGoal ? `/programs?goal=${recommendedGoal}` : '/programs'}
-              programLabel={recommendedLabel ? `See ${recommendedLabel.toLowerCase()} programs` : 'Follow a program'}
-            />
           ) : (
-            <>
-              <div className="mt-1 text-lg font-bold text-white">
-                {activeProgram ? `${activeProgram.program.name} complete!` : 'What are you working on today?'}
-              </div>
-              {/* Point at what the player said they wanted. Onboarding collects
-                  goals and focus areas and, until now, only the AI coach ever
-                  read them - so anyone without an AI key answered three screens
-                  of questions and saw nothing come of it. */}
-              {recommendedLabel && (
-                <div className="mt-1 text-sm text-zinc-300">
-                  You said you want to work on{' '}
-                  <span className="font-semibold text-orange-300">{recommendedLabel.toLowerCase()}</span>.
-                </div>
-              )}
-              {/* Default Button size (44px), one above the other on a phone */}
-              <div className="mt-3 grid gap-2 sm:flex sm:flex-wrap">
-                <Link href={recommendedGoal ? `/programs?goal=${recommendedGoal}` : '/programs'}>
-                  <Button variant="primary" className="w-full sm:w-auto">
-                    {recommendedLabel
-                      ? `See ${recommendedLabel.toLowerCase()} programs`
-                      : activeProgram
-                        ? 'Pick your next program'
-                        : 'Follow a program'}
-                  </Button>
-                </Link>
-                <Link href="/train/generate">
-                  <Button variant="outline" className="w-full sm:w-auto">Build a quick workout</Button>
-                </Link>
-              </div>
-            </>
+            // Two questions, the session they make, one Start (D12). It replaced
+            // the D6 first-run card, whose one button was Log shots: that stays as
+            // a quiet link with its marker, for the comparison.
+            <TodaySession
+              drills={(libraryDrills ?? []) as GenDrill[]}
+              exercises={(libraryExercises ?? []) as GenExercise[]}
+              focus={focusFor(profile?.goals, profile?.focus_areas)}
+              level={levelFor(profile?.playing_level)}
+              serverSeed={daySeed()}
+            />
           )}
         </div>
 

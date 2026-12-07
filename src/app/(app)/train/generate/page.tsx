@@ -7,7 +7,9 @@ import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/Button';
 import {
   generateWorkout,
+  daySeed,
   COURT_FOCUS,
+  type Group,
   type Focus,
   type GenDrill,
   type GenExercise,
@@ -33,9 +35,27 @@ const LOCATIONS: Array<{ id: Location; label: string }> = [
   { id: 'gym', label: 'Weights gym' },
 ];
 
-function daySeed(): number {
-  const d = new Date();
-  return d.getFullYear() * 10_000 + (d.getMonth() + 1) * 100 + d.getDate();
+const GROUPS: Array<{ id: Group; label: string }> = [
+  { id: 'solo', label: 'Just me' },
+  { id: 'friend', label: 'With a friend' },
+  { id: 'team', label: 'With my team' },
+];
+const FOCUS_IDS = new Set<string>(FOCUS_OPTIONS.map((f) => f.id));
+
+/**
+ * The choices Today already made (?where=&who=&focus=), so "Change focus
+ * or time" opens on the same session rather than on the defaults.
+ */
+function prefill(search: string): { location?: Location; group?: Group; focus?: Focus[] } {
+  const q = new URLSearchParams(search);
+  const where = q.get('where');
+  const who = q.get('who');
+  const focus = (q.get('focus') || '').split(',').filter((f): f is Focus => FOCUS_IDS.has(f));
+  return {
+    location: LOCATIONS.some((l) => l.id === where) ? (where as Location) : undefined,
+    group: GROUPS.some((g) => g.id === who) ? (who as Group) : undefined,
+    focus: focus.length ? focus : undefined,
+  };
 }
 
 export default function WorkoutBuilderPage() {
@@ -47,11 +67,15 @@ export default function WorkoutBuilderPage() {
   const [focus, setFocus] = useState<Focus[]>(['shooting', 'ball_handling']);
   const [location, setLocation] = useState<Location>('court_hoop');
   const [level, setLevel] = useState<Level>('intermediate');
-  const [withPartner, setWithPartner] = useState(false);
+  const [group, setGroup] = useState<Group>('solo');
   const [seed, setSeed] = useState(daySeed());
 
   useEffect(() => {
     (async () => {
+      const from = prefill(window.location.search);
+      if (from.location) setLocation(from.location);
+      if (from.group) setGroup(from.group);
+      if (from.focus) setFocus(from.focus);
       const supabase = createClient();
       const {
         data: { user },
@@ -71,8 +95,8 @@ export default function WorkoutBuilderPage() {
   }, []);
 
   const workout = useMemo(
-    () => (loading || focus.length === 0 ? null : generateWorkout(drills, exercises, { minutes, focus, location, level, withPartner, seed })),
-    [drills, exercises, minutes, focus, location, level, withPartner, seed, loading]
+    () => (loading || focus.length === 0 ? null : generateWorkout(drills, exercises, { minutes, focus, location, level, group, seed })),
+    [drills, exercises, minutes, focus, location, level, group, seed, loading]
   );
 
   function toggleFocus(f: Focus) {
@@ -140,8 +164,14 @@ export default function WorkoutBuilderPage() {
               </select>
             </label>
             <label className="text-sm text-zinc-300 flex items-center gap-2">
-              <input type="checkbox" checked={withPartner} onChange={(e) => setWithPartner(e.target.checked)} className="h-4 w-4 accent-orange-500" />
-              I have a partner
+              Who
+              <select value={group} onChange={(e) => setGroup(e.target.value as Group)} className="rounded-lg bg-zinc-900 border border-zinc-800 px-2 py-1 text-sm text-white">
+                {GROUPS.map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {g.label}
+                  </option>
+                ))}
+              </select>
             </label>
           </div>
         </section>

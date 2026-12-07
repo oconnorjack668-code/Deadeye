@@ -14,6 +14,8 @@ export type Focus =
 
 export type Location = 'court_hoop' | 'court_no_hoop' | 'gym';
 export type Level = 'beginner' | 'intermediate' | 'advanced';
+/** Who is training: alone, with one friend (partner drills too), or with a team (team drills too). */
+export type Group = 'solo' | 'friend' | 'team';
 
 export interface GenDrill {
   slug: string;
@@ -36,7 +38,7 @@ export interface GeneratorOptions {
   focus: Focus[];
   location: Location;
   level: Level;
-  withPartner: boolean;
+  group: Group;
   seed: number;
 }
 
@@ -131,6 +133,19 @@ export function prescriptionFor(name: string, reps: string): string {
   return reps;
 }
 
+/** The same workout all day; Shuffle adds one to get another. */
+export function daySeed(date = new Date()): number {
+  return date.getFullYear() * 10_000 + (date.getMonth() + 1) * 100 + date.getDate();
+}
+
+/** The drills a group can do: a friend opens partner drills, a team opens team drills too. */
+export function fitsGroup(players: string, group: Group): boolean {
+  if (players === 'solo') return true;
+  if (players === 'partner') return group !== 'solo';
+  if (players === 'team') return group === 'team';
+  return false;
+}
+
 function needsHoop(d: GenDrill): boolean {
   return d.equipment.some((e) => e.toLowerCase().includes('hoop'));
 }
@@ -152,9 +167,9 @@ export function generateWorkout(drills: GenDrill[], exercises: GenExercise[], o:
     const eligible = drills.filter(
       (d) =>
         LEVEL_RANK[d.level] <= LEVEL_RANK[o.level] &&
-        // A partner opens partner drills, not team ones: a shell drill or
+        // A friend opens partner drills, not team ones: a shell drill or
         // knockout needs a team, and "I have a partner" was pulling them in
-        (d.players === 'solo' || (o.withPartner && d.players === 'partner')) &&
+        fitsGroup(d.players, o.group) &&
         (o.location === 'court_hoop' || !needsHoop(d))
     );
     const pools = courtFocus.map((f) => shuffle(eligible.filter((d) => d.skill === f), random));

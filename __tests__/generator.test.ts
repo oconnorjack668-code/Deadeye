@@ -1,6 +1,6 @@
 // __tests__/generator.test.ts
 import { describe, it, expect } from 'vitest';
-import { generateWorkout, exerciseLevel, prescriptionFor, type GenDrill, type GenExercise } from '@/lib/generator';
+import { generateWorkout, fitsGroup, daySeed, exerciseLevel, prescriptionFor, type GenDrill, type GenExercise } from '@/lib/generator';
 
 const drill = (slug: string, skill: string, level = 'beginner', minutes = 10, equipment = ['ball', 'hoop'], players = 'solo'): GenDrill => ({
   slug,
@@ -35,7 +35,7 @@ const EXERCISES: GenExercise[] = [
   { name: 'Copenhagen Plank', primary_muscle: 'injury_prevention', equipment: ['bench'] },
 ];
 
-const base = { minutes: 45, level: 'intermediate' as const, withPartner: false, seed: 42 };
+const base = { minutes: 45, level: 'intermediate' as const, group: 'solo' as const, seed: 42 };
 
 describe('generateWorkout', () => {
   it('fills the time with the chosen skills and respects level and solo', () => {
@@ -93,7 +93,7 @@ describe('generateWorkout, safety', () => {
 
   it('never gives a beginner an exercise for experienced lifters, whatever the seed', () => {
     for (let seed = 1; seed <= 200; seed++) {
-      const w = generateWorkout([], RISKY, { minutes: 60, level: 'beginner', withPartner: false, seed, focus: ['strength', 'athleticism'], location: 'gym' });
+      const w = generateWorkout([], RISKY, { minutes: 60, level: 'beginner', group: 'solo' as const, seed, focus: ['strength', 'athleticism'], location: 'gym' });
       const names = w.exercises.map((e) => e.name);
       expect(names).not.toContain('Depth Jumps');
       expect(names).not.toContain('Barbell Hang Power Clean');
@@ -105,7 +105,7 @@ describe('generateWorkout, safety', () => {
   it('still lets an advanced player have them', () => {
     const seen = new Set<string>();
     for (let seed = 1; seed <= 200; seed++) {
-      const w = generateWorkout([], RISKY, { minutes: 60, level: 'advanced', withPartner: false, seed, focus: ['strength', 'athleticism'], location: 'gym' });
+      const w = generateWorkout([], RISKY, { minutes: 60, level: 'advanced', group: 'solo' as const, seed, focus: ['strength', 'athleticism'], location: 'gym' });
       w.exercises.forEach((e) => seen.add(e.name));
     }
     expect(seen.has('Depth Jumps')).toBe(true);
@@ -131,8 +131,33 @@ describe('generateWorkout, safety', () => {
       drill('slides', 'defense', 'beginner', 6, ['none']),
     ];
     for (let seed = 1; seed <= 50; seed++) {
-      const w = generateWorkout(drills, [], { minutes: 30, level: 'beginner', withPartner: true, seed, focus: ['defense'], location: 'court_hoop' });
+      const w = generateWorkout(drills, [], { minutes: 30, level: 'beginner', group: 'friend', seed, focus: ['defense'], location: 'court_hoop' });
       expect(w.drills.map((d) => d.slug)).not.toContain('shell-drill');
     }
+  });
+
+  it('opens team drills only for a team, partner drills for a friend or a team', () => {
+    const drills = [
+      drill('partner-closeout', 'defense', 'beginner', 6, ['ball'], 'partner'),
+      drill('shell-drill', 'defense', 'beginner', 6, ['ball'], 'team'),
+      drill('slides', 'defense', 'beginner', 6, ['none']),
+    ];
+    const seen = { solo: new Set<string>(), friend: new Set<string>(), team: new Set<string>() };
+    for (const group of ['solo', 'friend', 'team'] as const) {
+      for (let seed = 1; seed <= 50; seed++) {
+        const w = generateWorkout(drills, [], { minutes: 30, level: 'beginner', group, seed, focus: ['defense'], location: 'court_hoop' });
+        w.drills.forEach((d) => seen[group].add(d.slug));
+      }
+    }
+    expect([...seen.solo]).toEqual(['slides']);
+    expect(seen.friend.has('partner-closeout')).toBe(true);
+    expect(seen.friend.has('shell-drill')).toBe(false);
+    expect(seen.team.has('shell-drill')).toBe(true);
+    expect(fitsGroup('team', 'friend')).toBe(false);
+  });
+
+  it('gives the same seed all day', () => {
+    expect(daySeed(new Date(2026, 11, 7, 8))).toBe(daySeed(new Date(2026, 11, 7, 23)));
+    expect(daySeed(new Date(2026, 11, 8))).not.toBe(daySeed(new Date(2026, 11, 7)));
   });
 });
