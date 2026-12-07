@@ -6,7 +6,8 @@
 import React from 'react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { Check, X } from 'lucide-react';
+import { Check, Users, X } from 'lucide-react';
+import { trainedWith, type Member } from '@/lib/sharedSessions';
 import { requireUser } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
 import { loadAchievements } from '@/lib/achievements-server';
@@ -30,20 +31,23 @@ interface DrillRow {
   shooting_entries: Array<{ makes: number; attempts: number }> | null;
 }
 
-export default async function SessionDonePage({ searchParams }: { searchParams: Promise<{ id?: string; drills?: string; name?: string }> }) {
+export default async function SessionDonePage({ searchParams }: { searchParams: Promise<{ id?: string; drills?: string; name?: string; shared?: string }> }) {
   const user = await requireUser();
-  const { id, drills: rawDrills, name } = await searchParams;
+  const { id, drills: rawDrills, name, shared } = await searchParams;
   if (!id || !UUID.test(id)) redirect('/dashboard');
   const title = name && NAME.test(name) ? name : 'Today’s session';
   const slugs = parseSlugs(rawDrills);
 
   const supabase = await createClient();
-  const [{ data: session }, { data: drillRows }, { count: sessionCount }, achievements] = await Promise.all([
+  const [{ data: session }, { data: drillRows }, { count: sessionCount }, achievements, together] = await Promise.all([
     supabase.from('training_sessions').select('id, duration_minutes').eq('id', id).eq('user_id', user.id).maybeSingle(),
     supabase.from('session_drills').select('name, minutes, shooting_entries(makes, attempts)').eq('session_id', id).eq('user_id', user.id),
     supabase.from('training_sessions').select('id', { count: 'exact', head: true }).eq('user_id', user.id),
     loadAchievements(user.id),
+    // Names of who trained with you, on your own screen only (share cards never carry them)
+    shared && UUID.test(shared) ? supabase.rpc('shared_session_view', { p_session: shared }) : Promise.resolve({ data: null, error: null }),
   ]);
+  const withLine = !together.error && together.data ? trainedWith(together.data as Member[]) : null;
   if (!session) redirect('/dashboard');
 
   // The hand-written types do not describe this relation (as in AfterSession)
@@ -94,6 +98,11 @@ export default async function SessionDonePage({ searchParams }: { searchParams: 
                 <h1 className="mt-3 text-[72px] font-black leading-none tracking-tight text-white tabular-nums">{drills.length}</h1>
                 <p className="mt-2 text-base font-semibold text-zinc-200">{drills.length === 1 ? 'drill done' : 'drills done'}</p>
               </>
+            )}
+            {withLine && (
+              <p className="mx-auto mt-4 inline-flex items-center gap-2 rounded-full bg-zinc-800 px-4 py-2 text-sm font-semibold text-zinc-100">
+                <Users className="h-4 w-4" aria-hidden="true" /> {withLine}
+              </p>
             )}
           </section>
 

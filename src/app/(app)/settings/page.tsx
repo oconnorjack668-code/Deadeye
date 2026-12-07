@@ -71,6 +71,8 @@ export default async function SettingsPage() {
               show_height: profile.show_height ?? false,
               show_location: profile.show_location ?? false,
               allow_friend_requests: profile.allow_friend_requests ?? true,
+              // On by default for every age (founder, 2026-12-07); missing before 00070
+              allow_session_invites: profile.allow_session_invites ?? null,
               share_with_coaches: profile.share_with_coaches ?? false,
               // Defaults on, so a profile row written before migration 00032
               // behaves as it always did rather than silently losing the coach

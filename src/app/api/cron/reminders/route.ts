@@ -15,6 +15,7 @@ import { FOUNDING_REMINDER_DAYS } from '@/lib/founding';
 import { pruneOldRoutineImports } from '@/lib/routineImport';
 import { clearExpiredHeardFrom } from '@/lib/heardFrom-server';
 import { applyCompetitionRetention } from '@/lib/competition-server';
+import { SHARED_SESSION_KEEP_DAYS } from '@/lib/sharedSessions';
 
 async function removeUnapprovedAccounts(admin: ReturnType<typeof createAdminClient>): Promise<number> {
   const { data: waiting, error } = await admin
@@ -59,6 +60,17 @@ async function run(request: Request) {
         () => undefined
       );
   }
+
+  // Housekeeping: train-together sessions (00070) are deleted after 7 days;
+  // their member rows go with them. An error before 00070 runs is ignored.
+  await admin
+    .from('shared_sessions')
+    .delete()
+    .lt('created_at', new Date(Date.now() - SHARED_SESSION_KEEP_DAYS * 86_400_000).toISOString())
+    .then(
+      () => undefined,
+      () => undefined
+    );
 
   // Housekeeping: the scheduled job run log (00056) is kept for a year
   await admin

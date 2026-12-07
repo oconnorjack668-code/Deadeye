@@ -17,9 +17,11 @@ import {
   buildTodaySession,
   builderHref,
   parseChoice,
+  sessionFromPlan,
   startHref,
   type TodayChoice,
 } from '@/lib/todaySession';
+import { TodayInvites, type Hosted } from './TodayInvites';
 
 const WHERE: Array<{ id: Location; label: string; icon: ReactNode }> = [
   { id: 'court_hoop', label: 'At a hoop', icon: <Target className="h-5 w-5" aria-hidden="true" /> },
@@ -132,12 +134,17 @@ export function TodaySession({ drills, exercises, focus, level, serverSeed }: To
   const choice = picked ?? parseChoice(stored);
   const day = useSyncExternalStore(noSubscribe, () => daySeed(), () => serverSeed);
   const [swaps, setSwaps] = useState(0);
+  // A train-together session this player started today (part 4): Start runs its plan
+  const [hosted, setHosted] = useState<Hosted | null>(null);
 
-  const session = useMemo(
+  const built = useMemo(
     () => buildTodaySession({ drills, exercises, focus, level, choice, seed: day + swaps }),
     [drills, exercises, focus, level, choice, day, swaps]
   );
-  const href = startHref(session);
+  const sharing = choice.who !== 'solo' && built.kind === 'court';
+  const shared = sharing && hosted?.plan.length ? hosted : null;
+  const session = shared ? sessionFromPlan(built, shared.plan, drills) : built;
+  const href = shared ? `/train/session?drills=${shared.plan.join(',')}&shared=${shared.id}` : startHref(session);
 
   function choose(next: Partial<TodayChoice>) {
     const value = { ...choice, ...next };
@@ -159,6 +166,9 @@ export function TodaySession({ drills, exercises, focus, level, serverSeed }: To
     <>
       <Tiles legend="Where are you training?" name="today-where" options={WHERE} value={choice.where} onChange={(where) => choose({ where })} />
       <Tiles legend="Who is training with you?" name="today-who" options={WHO} value={choice.who} onChange={(who) => choose({ who })} />
+      {sharing && choice.who !== 'solo' && (
+        <TodayInvites who={choice.who} place={choice.where} plan={built.drills.map((d) => d.slug)} onHosted={setHosted} />
+      )}
 
       <div className="mt-5 border-t border-zinc-700/60 pt-4">
         <h2 className="text-xl font-black text-white">{session.name}</h2>
@@ -167,6 +177,7 @@ export function TodaySession({ drills, exercises, focus, level, serverSeed }: To
             <Clock className="h-4 w-4 flex-shrink-0 text-zinc-400" aria-hidden="true" />
             {count} · about {session.totalMinutes} min
           </p>
+          {!shared && (
           <button
             type="button"
             onClick={() => setSwaps((s) => s + 1)}
@@ -174,6 +185,7 @@ export function TodaySession({ drills, exercises, focus, level, serverSeed }: To
           >
             <Shuffle className="h-4 w-4" aria-hidden="true" /> Swap drills
           </button>
+          )}
         </div>
         {session.note && <p className="mt-2 text-sm text-zinc-300">{session.note}</p>}
 

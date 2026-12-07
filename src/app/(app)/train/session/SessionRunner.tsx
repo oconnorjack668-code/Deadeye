@@ -18,6 +18,7 @@ import { planFor } from '@/lib/drillTimer';
 import { FREE_CHAT_PER_DAY } from '@/lib/ai/chat';
 import { DrillTimer } from '@/components/DrillTimer';
 import { DrillCourt } from '@/components/drills/DrillCourt';
+import { TogetherButton } from '@/components/today/TogetherButton';
 import { SavedOfflineCard } from '@/components/SavedOfflineCard';
 import { FinishSheet, type FinishValues } from '@/components/basketball/FinishSheet';
 import { enqueue, getUserIdForSave, isOffline, newId, NOT_KEPT_MESSAGE, saveBasketballSession, type BasketballSavePayload } from '@/lib/offline';
@@ -65,6 +66,7 @@ export function SessionRunner({
   warmUp,
   drills,
   coachOn,
+  sharedId = null,
 }: {
   /** The session's name, under "Drill 1 of 3" */
   title: string;
@@ -72,6 +74,8 @@ export function SessionRunner({
   drills: RunnerDrill[];
   /** False when the player turned the AI coach off in Settings */
   coachOn: boolean;
+  /** A train-together session (00070) this player joined or started */
+  sharedId?: string | null;
 }) {
   const router = useRouter();
   const steps = warmUp ? [warmUp, ...drills] : drills;
@@ -213,6 +217,7 @@ export function SessionRunner({
     }
     clearDraft();
     const q = new URLSearchParams({ id: payload.id, drills: plan, name: title });
+    if (sharedId) q.set('shared', sharedId);
     router.push(`/train/session/done?${q.toString()}`);
     router.refresh();
   }
@@ -246,6 +251,7 @@ export function SessionRunner({
             <p className="font-bold text-white">{isWarmUp ? 'Warm-up' : `Drill ${drillNumber} of ${drills.length}`}</p>
             <p className="truncate text-sm text-zinc-400">{title}</p>
           </div>
+          {sharedId && <TogetherButton sessionId={sharedId} drillsDone={done.length} drillCount={drills.length} />}
         </header>
 
         <div className="px-4 pt-3">

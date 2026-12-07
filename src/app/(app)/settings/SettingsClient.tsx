@@ -29,6 +29,8 @@ interface Initial {
   show_height: boolean;
   show_location: boolean;
   allow_friend_requests: boolean;
+  /** Null or missing before 00070 runs: the switch is hidden */
+  allow_session_invites?: boolean | null;
   share_with_coaches: boolean;
   ai_coaching_enabled: boolean;
   country: string | null;
@@ -37,7 +39,10 @@ interface Initial {
   measurement_system: MeasurementSystem;
 }
 
-type Patch = Partial<Omit<Initial, 'measurement_system'>> & { measurement_system?: MeasurementSystem };
+type Patch = Partial<Omit<Initial, 'measurement_system' | 'allow_session_invites'>> & {
+  measurement_system?: MeasurementSystem;
+  allow_session_invites?: boolean;
+};
 
 function Section({ icon: Icon, title, id, children }: { icon: React.ElementType; title: string; id?: string; children: React.ReactNode }) {
   return (
@@ -382,6 +387,14 @@ export function SettingsClient({
           checked={s.allow_friend_requests}
           onChange={(v) => void save({ allow_friend_requests: v })}
         />
+        {typeof s.allow_session_invites === 'boolean' && (
+          <Toggle
+            label="Let friends and teammates invite me"
+            hint="To train together on the same session. The invite is a card in Deadeye, nothing else, and nobody sees your makes."
+            checked={s.allow_session_invites}
+            onChange={(v) => void save({ allow_session_invites: v })}
+          />
+        )}
         <Toggle
           label="Share my training details with coaches"
           hint="Default for teams you join. Coaches then see your sessions, shooting zones, workouts, tests and games (never notes or videos). Change it per team on the team page."

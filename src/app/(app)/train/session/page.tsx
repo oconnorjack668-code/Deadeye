@@ -14,11 +14,12 @@ import { SessionRunner } from './SessionRunner';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Today’s session - Deadeye' };
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const COLUMNS = 'slug, name, skill, level, players, reps, duration_minutes, coaching_cues, tracks_makes';
 
-export default async function TodaySessionPage({ searchParams }: { searchParams: Promise<{ drills?: string }> }) {
+export default async function TodaySessionPage({ searchParams }: { searchParams: Promise<{ drills?: string; shared?: string }> }) {
   await requireUser();
-  const { drills: raw } = await searchParams;
+  const { drills: raw, shared } = await searchParams;
   const slugs = parseSlugs(raw).filter((s) => s !== WARM_UP_SLUG);
   if (!slugs.length) redirect('/dashboard');
 
@@ -38,6 +39,8 @@ export default async function TodaySessionPage({ searchParams }: { searchParams:
       warmUp={bySlug.get(WARM_UP_SLUG) ?? null}
       drills={drills}
       coachOn={profile?.ai_coaching_enabled !== false}
+      // Whether this player is in it is the database's call (shared_session_view)
+      sharedId={shared && UUID.test(shared) ? shared : null}
     />
   );
 }

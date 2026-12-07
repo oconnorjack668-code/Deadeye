@@ -27,7 +27,9 @@ import { RemindersCard } from '@/app/(app)/profile/RemindersCard';
 import { StarterSteps } from '@/components/StarterSteps';
 import { TodaySession } from '@/components/today/TodaySession';
 import { daySeed, type GenDrill, type GenExercise } from '@/lib/generator';
-import { focusFor, levelFor } from '@/lib/todaySession';
+import { focusFor, levelFor, sessionName } from '@/lib/todaySession';
+import { InviteCard, type InviteCardData } from '@/components/today/InviteCard';
+import { planSlugs } from '@/lib/sharedSessions';
 import { FounderPostCard } from '@/components/FounderPostCard';
 import { DashboardClubCard } from '@/components/clubs/DashboardClubCard';
 import { FounderNotice } from '@/components/FounderNotice';
@@ -42,6 +44,32 @@ export const dynamic = 'force-dynamic';
 export const metadata = {
   title: 'Dashboard - Deadeye',
 };
+
+const PLACE_LABEL: Record<string, string> = { court_hoop: 'At a hoop', court_no_hoop: 'No hoop', gym: 'Weights room' };
+
+/**
+ * An open train-together invite (D12, 00070), as the card shows it. Null when
+ * there is none, or before 00070 has run (the function is missing), so Today
+ * looks as it always did.
+ */
+async function loadInvite(supabase: Awaited<ReturnType<typeof createClient>>): Promise<InviteCardData | null> {
+  const { data, error } = await supabase.rpc('my_session_invites');
+  const first = !error ? data?.[0] : undefined;
+  if (!first) return null;
+  const slugs = planSlugs(first.plan);
+  if (!slugs.length) return null;
+  const { data: rows } = await supabase.from('drills').select('slug, skill, duration_minutes').in('slug', slugs);
+  const drills = (rows ?? []) as Array<{ slug: string; skill: string; duration_minutes: number }>;
+  return {
+    sessionId: first.session_id,
+    hostName: first.host_name,
+    placeLabel: PLACE_LABEL[first.place] ?? 'At a hoop',
+    sessionName: sessionName(drills.map((d) => d.skill)),
+    drills: slugs.length,
+    minutes: 5 + drills.reduce((n, d) => n + d.duration_minutes, 0),
+    slugs,
+  };
+}
 
 export default async function DashboardPage() {
   const user = await requireUser();
@@ -133,6 +161,7 @@ export default async function DashboardPage() {
         supabase.from('exercise_library').select('name, primary_muscle, equipment').eq('is_system', true),
       ])
     : [{ data: null }, { data: null }];
+  const invite = await loadInvite(supabase);
 
   return (
     <div className="flex-1 overflow-auto">
@@ -177,6 +206,10 @@ export default async function DashboardPage() {
 
         {/* The starting steps include the home screen, so one nudge at a time */}
         {!showStarterSteps && <InstallNudge />}
+
+        {/* A friend or teammate asked this player to train with them today (D12):
+            in the app only, Join and Not now the same size */}
+        {invite && <InviteCard invite={invite} />}
 
         {/* Today. Deliberately the first thing under the greeting: you open the
             app to decide what to train, not to look at a reward meter. */}

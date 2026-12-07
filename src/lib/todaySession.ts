@@ -161,6 +161,22 @@ export function buildTodaySession({ drills, exercises, focus, level, choice, see
   };
 }
 
+/**
+ * The session an invite fixed (part 4): once invites are out, the host trains
+ * the plan the invitees got, not whatever Swap drills shows next.
+ */
+export function sessionFromPlan(base: TodaySession, slugs: string[], library: GenDrill[]): TodaySession {
+  const drills = slugs.map((s) => library.find((d) => d.slug === s)).filter((d): d is GenDrill => !!d);
+  if (!drills.length) return base;
+  return {
+    ...base,
+    name: sessionName(drills.map((d) => d.skill)),
+    drills,
+    totalMinutes: base.warmupMinutes + drills.reduce((n, d) => n + d.duration_minutes, 0),
+    note: null,
+  };
+}
+
 /** Where Start goes: the session runner (train/session) for court drills, the gym logger for the weights room. */
 export function startHref(s: TodaySession): string | null {
   if (s.kind === 'gym') {
