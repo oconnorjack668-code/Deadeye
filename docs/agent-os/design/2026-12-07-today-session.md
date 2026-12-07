@@ -118,4 +118,5 @@ With a friend / With my team shows an optional "Invite a friend / your team" ope
 `drills/[slug]`). 4. Invites. Reuse `Button`, `CountUp`, `DrillTimer`, `CourtMarkings`, `ShareCardButton`.
 Founder's answers (2026-12-07): (1) the picker replaces the D6 first-run card for every player, compared against
 `today_log_tapped`; (2) invites on by default for under-18s, with the Settings switch to turn them off; (3) no same-side-of-18
-rule, follow the friends rules; (4) up to 9 friends per session (10 players with the host); (5) keep the existing rank names.
+rule on the friend path, follow the friends rules; team invites stay on one side of 18 (decided after safety review,
+2026-12-07, as `send_friend_request_to`); (4) up to 9 friends per session (10 players with the host); (5) keep the existing rank names.

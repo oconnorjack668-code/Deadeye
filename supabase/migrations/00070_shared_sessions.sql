@@ -31,8 +31,10 @@
 --   - Friends: friendships.status accepted. Team: role player on a team the
 --     host is on. Coaches and assistants are not listed.
 --   - coach_and_minor() (00047) keeps an adult who coaches and an under-18
---     apart, as in every friends function. No extra age rule (founder,
---     2026-12-07): invites follow the friends rules.
+--     apart, as in every friends function. Friend invites follow the friends
+--     rules. Team invites stay on one side of 18: under-18s invite under-18s,
+--     adults invite adults (founder, 2026-12-07, as send_friend_request_to).
+--     session_invite_candidates runs the same rule, so the list matches.
 --   - profiles.allow_session_invites (default on for every age, founder
 --     2026-12-07) is the Settings switch. Off: never listed, never invited,
 --     and any open invite stops showing.
@@ -138,6 +140,9 @@ AS $$
         JOIN public.team_members me ON me.team_id = them.team_id AND me.user_id = p_host
         WHERE them.user_id = p_user AND them.role = 'player'
       )
+      -- Team invites stay on one side of 18, as send_friend_request_to does
+      -- (founder, 2026-12-07). The friend path follows the friends rules.
+      AND public.is_minor(p_host) = public.is_minor(p_user)
       ELSE false
     END;
 $$;

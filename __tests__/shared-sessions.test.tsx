@@ -133,6 +133,20 @@ describe('00070_shared_sessions.sql', () => {
     expect(respond).toContain("IF NOT public.session_parent_ok(auth.uid()) THEN RETURN false");
   });
 
+  it('keeps team invites on one side of 18, and leaves the friend path to the friends rules (founder, 2026-12-07)', () => {
+    const rule = CODE.slice(CODE.indexOf('FUNCTION public.can_invite_to_session'), CODE.indexOf('FUNCTION public.session_invite_candidates'));
+    const team = rule.slice(rule.indexOf("WHEN 'team'"), rule.indexOf('ELSE false'));
+    const friend = rule.slice(rule.indexOf("WHEN 'friend'"), rule.indexOf("WHEN 'team'"));
+    expect(team).toContain('AND public.is_minor(p_host) = public.is_minor(p_user)');
+    expect(friend).not.toContain('is_minor');
+    // The list runs the same rule, so nobody is listed who cannot be invited
+    const list = CODE.slice(CODE.indexOf('FUNCTION public.session_invite_candidates'), CODE.indexOf('FUNCTION public.invite_to_session'));
+    expect(list).toContain('WHERE public.can_invite_to_session(auth.uid(), people.uid, p_who)');
+    expect(fs.readFileSync(path.join(__dirname, '..', 'src', 'app', 'privacy', 'page.tsx'), 'utf8').replace(/\s+/g, ' ')).toContain(
+      'Team invites stay on your side of 18'
+    );
+  });
+
   it('has no apostrophe in its comments (see 00035)', () => {
     expect(MIGRATION.split('\n').filter((l) => l.trim().startsWith('--') && l.includes("'"))).toEqual([]);
   });
