@@ -44,6 +44,12 @@ Newest first. Seeded 2026-11-07 from real failures in the handoffs.
 What the outcome of earlier work taught (see "Results review" in the agent
 file). Newest first, each with the date, what happened, and the rule.
 
+- 2026-12-07 · A week after the S58 P1 (`reports/2026-12-07-support.md`): founder's checks still unreported, 35 more joined, a few
+  finished setup. **Rule:** a later week that gets some accounts through the whole path proves the code is not blocking everyone; say
+  so and drop "setup is broken" to last. Check whether an answer was a default before reading meaning into it: nothing is picked by
+  default on the sign-up question (`heardFrom.ts`), so 34 of 35 on the first option is a deliberate click, which fits a form-filling
+  script. Write small step counts as "under 5" in reports (safety rule), and when a P1 waits on the founder, make the check smaller
+  (counts only, one SQL) instead of repeating the triage.
 - 2026-11-30 · The week's biggest signal was not in any report: "Joined" went 35 to 68 with 0 setups, 0 welcome views and one
   identical sign-up answer for all 33 (`reports/2026-11-30-support.md`). **Rule:** when no report arrives, read the funnel
   for a stall that reports cannot show: a jump in "Joined" with an empty 7-day column is either a blocked sign-up or non-human
@@ -80,6 +86,7 @@ file). Newest first, each with the date, what happened, and the rule.
 - [ ] No name, email, id or identifying quote copied anywhere.
 - [ ] "Joined" in the 7-day column read against every later step (and the sign-up answers): a jump with no activity
       checked as blocked or non-human sign-ups before anything else.
+- [ ] Any small count (1 to 4) in my own report written as "under 5"; any sign-up answer read against whether it was a default.
 - [ ] Crash count read against the funnel (it includes owner and test accounts) and against the
       merge times of the night before.
 
