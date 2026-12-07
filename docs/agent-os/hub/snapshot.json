@@ -662,12 +662,12 @@
       "status": "ok"
     },
     {
-      "detail": "Live and up to date: the newest change on main (PR #198, 4 Dec) is running (checked 6 Dec).",
+      "detail": "Live and up to date: the newest change on main (PR #198, 4 Dec) is running (checked 7 Dec).",
       "name": "Live site",
       "status": "ok"
     },
     {
-      "detail": "No server errors in the last 24 hours (checked 6 Dec). 4 crash reports open as of 30 Nov; paste them from Owner tools so support can rank them.",
+      "detail": "No server errors in the last 24 hours (checked 7 Dec). 4 crash reports open as of 30 Nov; paste them from Owner tools so support can rank them.",
       "name": "Errors and crash reports",
       "status": "ok"
     },
@@ -677,7 +677,7 @@
       "status": "warn"
     },
     {
-      "detail": "3 open, all checks pass (checked 6 Dec): PR #177 (sign-up counts, S58) needs updating from main, PR #178 (status notes) has clashing changes, PR #95 (agent runs) ready.",
+      "detail": "3 open, all checks pass (checked 7 Dec): PR #177 (sign-up counts, S58) needs updating from main, PR #178 (status notes) has clashing changes, PR #95 (agent runs) ready.",
       "name": "Code changes",
       "status": "ok"
     }
@@ -722,13 +722,18 @@
   ],
   "log": [
     {
-      "at": "2026-12-06T08:08:49Z",
+      "at": "2026-12-07T08:08:45Z",
       "text": "Morning check: live site up to date (PR #198), no server errors in 24 hours, 3 pull requests open with all checks passing. Nothing urgent.",
       "tone": "ok"
     },
     {
-      "at": "2026-12-05T19:01:27Z",
+      "at": "2026-12-06T19:01:20Z",
       "text": "To-do list rebuilt from STATUS (main 790949e): 22 open (3 pull requests), 0 new, 0 gone since the last update.",
+      "tone": "ok"
+    },
+    {
+      "at": "2026-12-06T08:08:49Z",
+      "text": "Morning check: live site up to date (PR #198), no server errors in 24 hours, 3 pull requests open with all checks passing. Nothing urgent.",
       "tone": "ok"
     },
     {
@@ -815,11 +820,6 @@
       "at": "2026-12-01T09:34:50Z",
       "text": "Club growth monthly: 6 clubs (5 to approach, 1 paused), none contacted yet. New club to approach: Waterford Vikings. 8 directory rows re-checked. One thing: send the Enniscorthy message.",
       "tone": "ok"
-    },
-    {
-      "at": "2026-12-01T08:10:00Z",
-      "text": "Morning check: no real server errors in 24 hours, live site is the newest version (PR #184), 3 pull requests open with all checks passing.",
-      "tone": "ok"
     }
   ],
   "scoreboard": {
@@ -836,6 +836,6 @@
     "setup": 28,
     "third": 0
   },
-  "updatedAt": "2026-12-06T08:08:49Z",
+  "updatedAt": "2026-12-07T08:08:45Z",
   "updatedBy": "Morning check"
 }
