@@ -68,7 +68,7 @@ describe('buildTodaySession', () => {
     expect(s.drills.every((x) => x.players === 'solo')).toBe(true);
     expect(s.name).toMatch(/^(Shooting|Finishing)/);
     expect(s.note).toBeNull();
-    expect(startHref(s)).toBe(`/basketball/new?drills=${s.drills.map((x) => x.slug).join(',')}`);
+    expect(startHref(s)).toBe(`/train/session?drills=${s.drills.map((x) => x.slug).join(',')}`);
   });
 
   it('with no hoop leaves shooting out, tops up with handles and footwork, and says so', () => {

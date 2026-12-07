@@ -83,6 +83,12 @@ function sentence(words: string[]): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+/** A session's name from its first two skills: "Shooting and finishing". */
+export function sessionName(skills: string[]): string {
+  const unique = skills.filter((s, i) => skills.indexOf(s) === i).slice(0, 2);
+  return sentence(unique.map((f) => SKILL_WORDS[f as Focus] || f.replace(/_/g, ' ')));
+}
+
 /** Skills a court with no hoop cannot train: every drill for them needs a rim. */
 const NEEDS_A_HOOP: readonly Focus[] = ['shooting', 'finishing'];
 
@@ -145,7 +151,7 @@ export function buildTodaySession({ drills, exercises, focus, level, choice, see
   const totalMinutes = w.warmupMinutes + w.drills.reduce((n, d) => n + d.duration_minutes, 0);
   return {
     kind: 'court',
-    name: sentence((skills.length ? skills : court).slice(0, 2).map((f) => SKILL_WORDS[f] || f)),
+    name: sessionName(skills.length ? skills : court),
     focus: court,
     warmupMinutes: w.warmupMinutes,
     drills: w.drills,
@@ -155,14 +161,14 @@ export function buildTodaySession({ drills, exercises, focus, level, choice, see
   };
 }
 
-/** Where Start goes: the session runner for court drills, the gym logger for the weights room. */
+/** Where Start goes: the session runner (train/session) for court drills, the gym logger for the weights room. */
 export function startHref(s: TodaySession): string | null {
   if (s.kind === 'gym') {
     if (!s.exercises.length) return null;
     return `/workouts/new?exercises=${encodeURIComponent(s.exercises.map((e) => `${e.name}~${e.sets}`).join('|'))}`;
   }
   if (!s.drills.length) return null;
-  return `/basketball/new?drills=${s.drills.map((d) => d.slug).join(',')}`;
+  return `/train/session?drills=${s.drills.map((d) => d.slug).join(',')}`;
 }
 
 /** "Change focus or time": the Workout Builder, opened on the same choices. */

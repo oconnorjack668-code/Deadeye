@@ -56,7 +56,8 @@ export function isNavActive(pathname: string, match: string[], exact = false): b
  * the setup header.
  */
 export function hidesAppChrome(pathname: string): boolean {
-  return pathname === '/onboarding' || pathname.startsWith('/onboarding/');
+  // The Today session runner (D12) and its finished screen have their own slim header
+  return ['/onboarding', '/train/session'].some((p) => pathname === p || pathname.startsWith(`${p}/`));
 }
 
 export function BottomNav({ mode: savedMode = 'playing' }: { mode?: AppMode }) {
