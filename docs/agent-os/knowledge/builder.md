@@ -10,6 +10,17 @@ Read `README.md` in this folder for how this file works. Stack then: Next.js
 Newest first. Seeded 2026-11-07 from the Gotchas in `docs/handoffs/` (file
 in brackets).
 
+- 2026-12-07 · (D12, self-caught) `npx prettier --write` on one file rewrote
+  all of it to double quotes: the repo has no Prettier config, so its defaults
+  are not the house style. A render-function prop from a server page to a
+  client component cannot cross the boundary, and an async loader called from
+  an effect trips `react-hooks/set-state-in-effect` even when the setState is
+  after an await. Chrome screenshots timed out on every try; JS in the page
+  still ran. **Rule:** never run Prettier here; pass data, not functions, to
+  client components; fetch in a plain async function and set state in its
+  `.then` with a cancelled flag; when screenshots fail, measure 390 and 360 px
+  in a same-origin iframe (scrollWidth, tap heights) and say no image was taken.
+
 - 2026-11-03 · A Turbopack-bundled worker (hoop finder) was created on the
   live site but never ran: no message, no error. Local `next build --webpack`
   hid it. **Rule:** build locally with Turbopack (plain `next build`), never
@@ -122,6 +133,7 @@ file). Newest first, each with the date, what happened, and the rule.
 - [ ] `npm ci` (no junction), `npx next typegen`, `npx tsc --noEmit`.
 - [ ] `npx eslint <changed files>`: `next build` no longer lints, so this is
       the only place compiler and hooks errors show.
+- [ ] No `npx prettier --write` (no repo config: it restyles whole files).
 - [ ] `npm test`; new tests query by role or label, not test id. jest-dom
       matchers (`toHaveAttribute`, `toHaveFocus`) pass in Vitest but fail
       `tsc`: use `getAttribute`, `textContent`, `document.activeElement`.
@@ -131,6 +143,9 @@ file). Newest first, each with the date, what happened, and the rule.
       `getSession()`; no secret key in client code.
 - [ ] New table: RLS on, one policy per operation `to authenticated`,
       `(select auth.uid())`, policy columns indexed, migration runs twice.
+- [ ] People who meet through a feature but are not friends with each other
+      (session members, team lists): `coach_and_minor()` checked between every
+      pair that can see each other, not only between inviter and invitee.
 - [ ] A score or result someone else reads: players get no INSERT/UPDATE on
       it; the server action grades and inserts with the admin client; the
       table is in `SERVER_WRITTEN` (rls-rules test).
