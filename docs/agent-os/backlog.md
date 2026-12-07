@@ -748,6 +748,21 @@ Report: [support 2026-12-07](reports/2026-12-07-support.md) group 2 · for build
 - Founder checklist: pending.
 - Result:
 
+## S62 · Sign-up error message is above the screen on small phones · idea (P2, found by qa-tester 2026-12-07)
+
+Report: [qa 2026-12-07](qa/2026-12-07-run.md) B11 · for support-triage to check before the builder takes it
+
+- Hypothesis: barrier **can't**. A player who taps "Create account" and gets a server error (the hourly email limit,
+  a weak password, no signal) sees nothing change: the red "Sign up failed" box is the first item in the form, 190 to
+  250 px above the screen when the button is in view at 360x740 and 375x667 (3 of 3 and 1 of 1; just visible at 390x844).
+  Seen with local stubs of the server answer, not a real server error; how many real sign-ups met one is not known.
+- Change: on a server error, scroll the alert into view and move focus to it (or show the message by the button). Also
+  swap the raw "Failed to fetch" for "No connection. Check your signal and try again." (qa B12). Same pattern check on
+  `/login`.
+- Signal: the journey passes on the next run (qa 1e: each server error is in view after the tap at 360x740). Success:
+  fewer sign-ups that stop at the sign-up call, read from Supabase auth logs over 14 days.
+- Safety: <safety-reviewer verdict> (copy and scroll only) · Founder checklist: <from release-checker> · Result:
+
 ## Screen review items (designer, 2026-11-20)
 
 From `design/2026-11-20-screen-review.md` (every screen seen at 390 px on deadeye.ie, player and coach as far as an under-18 tester goes). Each is `idea` until the founder approves the mockup; the ranked list in that doc has the files and full spec. Safety: pending on each. Founder checklist: pending.
