@@ -7,9 +7,10 @@ import { render, screen, fireEvent, act } from '@testing-library/react';
 
 const path = vi.hoisted(() => ({ current: '/dashboard' }));
 const rpc = vi.hoisted(() => ({ rows: [] as unknown[] | null, calls: 0 }));
+const pushed = vi.hoisted(() => [] as string[]);
 vi.mock('next/navigation', () => ({
   usePathname: () => path.current,
-  useRouter: () => ({ push: () => undefined, refresh: () => undefined }),
+  useRouter: () => ({ push: (h: string) => pushed.push(h), refresh: () => undefined }),
 }));
 vi.mock('next/link', () => ({
   default: ({ href, children, ...rest }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) => (
@@ -20,6 +21,7 @@ vi.mock('next/link', () => ({
 }));
 vi.mock('@/lib/supabase/client', () => ({
   createClient: () => ({
+    auth: { signOut: async () => ({ error: null }) },
     rpc: async () => {
       rpc.calls++;
       return rpc.rows ? { data: rpc.rows, error: null } : { data: null, error: { message: 'function does not exist' } };
@@ -29,6 +31,8 @@ vi.mock('@/lib/supabase/client', () => ({
 
 import { BottomNav } from '@/components/layout/BottomNav';
 import { SessionRunner } from '@/app/(app)/train/session/SessionRunner';
+import { ProfileSettings } from '@/app/(app)/profile/ProfileSettings';
+import { signOutOfThisPhone } from '@/lib/signOut';
 import { SESSION_DRAFT_KEY, WORKOUT_DRAFT_KEY } from '@/lib/liveSession';
 import type { RunnerDrill } from '@/lib/sessionRunner';
 
@@ -59,6 +63,7 @@ beforeEach(() => {
   path.current = '/dashboard';
   rpc.rows = [];
   rpc.calls = 0;
+  pushed.length = 0;
   localStorage.clear();
   document.documentElement.style.removeProperty('--live-bar-h');
 });
@@ -184,6 +189,8 @@ describe('LiveSessionBar', () => {
     render(<BottomNav />);
     await act(async () => undefined);
     expect(barLink()!.textContent).toContain('2 in');
+    expect(barLink()!.getAttribute('aria-label')).toContain('2 in, training together.');
+    expect(screen.getByRole('status').textContent).toBe('');
     expect(barLink()!.textContent).not.toContain('joined');
     expect(barLink()!.textContent).not.toContain('Rory');
 
@@ -193,6 +200,9 @@ describe('LiveSessionBar', () => {
     });
     expect(barLink()!.textContent).toContain('3 in');
     expect(barLink()!.textContent).toContain('Aoife joined');
+    // Said once to a screen reader, outside the link
+    expect(screen.getByRole('status').textContent).toBe('Aoife joined');
+    expect(barLink()!.contains(screen.getByRole('status'))).toBe(false);
     await act(async () => {
       vi.advanceTimersByTime(5_000);
     });
@@ -252,5 +262,47 @@ describe('the runner keeps what the bar needs', () => {
     expect(screen.getByRole('button', { name: /Pause/ })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Pause/ }));
     expect(JSON.parse(localStorage.getItem(SESSION_DRAFT_KEY)!).timer).toBeUndefined();
+  });
+});
+
+describe('safety fixes', () => {
+  it('lets the player discard a drill session at any time, after a confirm with Keep session first', () => {
+    window.scrollTo = (() => undefined) as typeof window.scrollTo;
+    render(<SessionRunner title="Handles" warmUp={null} drills={[drill('mid', true, '5 spots x 5 shots')]} coachOn={false} />);
+    expect(localStorage.getItem(SESSION_DRAFT_KEY)).not.toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Discard session' }));
+    expect(screen.getByText('Discard this session?')).toBeTruthy();
+    expect(document.activeElement?.textContent).toBe('Keep session');
+    fireEvent.click(screen.getByRole('button', { name: 'Keep session' }));
+    expect(localStorage.getItem(SESSION_DRAFT_KEY)).not.toBeNull();
+    expect(pushed).toEqual([]);
+    fireEvent.click(screen.getByRole('button', { name: 'Discard session' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Discard' }));
+    expect(localStorage.getItem(SESSION_DRAFT_KEY)).toBeNull();
+    expect(pushed).toEqual(['/dashboard']);
+  });
+
+  it('removes both session drafts on sign-out, so the next person on the phone never sees them', async () => {
+    vi.useRealTimers();
+    localStorage.setItem(SESSION_DRAFT_KEY, runnerDraft());
+    localStorage.setItem(WORKOUT_DRAFT_KEY, '{}');
+    await signOutOfThisPhone();
+    expect(localStorage.getItem(SESSION_DRAFT_KEY)).toBeNull();
+    expect(localStorage.getItem(WORKOUT_DRAFT_KEY)).toBeNull();
+  });
+
+  it('removes both session drafts when the account is deleted', async () => {
+    vi.useRealTimers();
+    localStorage.setItem(SESSION_DRAFT_KEY, runnerDraft());
+    localStorage.setItem(WORKOUT_DRAFT_KEY, '{}');
+    const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    render(<ProfileSettings initialIsPublic={false} />);
+    fireEvent.change(screen.getByLabelText('Type DELETE to confirm'), { target: { value: 'DELETE' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Delete my account' }));
+    await vi.waitFor(() => expect(pushed).toContain('/'));
+    expect(localStorage.getItem(SESSION_DRAFT_KEY)).toBeNull();
+    expect(localStorage.getItem(WORKOUT_DRAFT_KEY)).toBeNull();
+    vi.unstubAllGlobals();
   });
 });

@@ -10,6 +10,8 @@ import { WORKOUT_TYPES } from '@/lib/exercises';
 
 export { SESSION_DRAFT_KEY };
 export const WORKOUT_DRAFT_KEY = 'hoopiq-workout-draft-v1';
+/** Both session drafts: removed on sign-out and account deletion, so the next person on a shared phone never sees them */
+export const LIVE_DRAFT_KEYS = [SESSION_DRAFT_KEY, WORKOUT_DRAFT_KEY] as const;
 /** Fired on this tab when a draft changes (the storage event only reaches other tabs) */
 export const LIVE_SESSION_EVENT = 'deadeye-live-session';
 /** "Still training?" after this long without a change in the session (founder, 2026-12-07) */

@@ -18,6 +18,7 @@ import { planFor } from '@/lib/drillTimer';
 import { FREE_CHAT_PER_DAY } from '@/lib/ai/chat';
 import { DrillTimer } from '@/components/DrillTimer';
 import { DrillCourt } from '@/components/drills/DrillCourt';
+import { DiscardConfirm } from '@/components/layout/DiscardConfirm';
 import { TogetherButton } from '@/components/today/TogetherButton';
 import { SavedOfflineCard } from '@/components/SavedOfflineCard';
 import { FinishSheet, type FinishValues } from '@/components/basketball/FinishSheet';
@@ -104,6 +105,7 @@ export function SessionRunner({
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [savedOffline, setSavedOffline] = useState(false);
+  const [discarding, setDiscarding] = useState(false);
 
   // Come back to the same drill and counts after leaving mid-session (kept on this phone only)
   useEffect(() => {
@@ -186,6 +188,11 @@ export function SessionRunner({
     } catch {
       // ignore
     }
+  }
+
+  function discard() {
+    clearDraft();
+    router.push('/dashboard');
   }
 
   async function save() {
@@ -374,6 +381,15 @@ export function SessionRunner({
             <p role="alert" className="mt-4 rounded-xl border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-300">
               {error}
             </p>
+          )}
+
+          {/* A way out at any time, as the gym logger has: Finish needs a drill done first */}
+          {discarding ? (
+            <DiscardConfirm className="mt-6" onKeep={() => setDiscarding(false)} onDiscard={discard} />
+          ) : (
+            <button type="button" onClick={() => setDiscarding(true)} className="mt-6 min-h-11 w-full text-center text-sm text-zinc-400 hover:text-red-400">
+              Discard session
+            </button>
           )}
         </div>
       </div>

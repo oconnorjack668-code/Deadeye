@@ -17,6 +17,7 @@ import { createClient } from '@/lib/supabase/client';
 import { clock } from '@/lib/drillTimer';
 import { FLASH_MS, LIVE_SESSION_EVENT, draftKeyFor, elapsedClock, openFor, together, type LiveSession } from '@/lib/liveSession';
 import { HIDDEN_ON } from './QuickLog';
+import { DiscardConfirm } from './DiscardConfirm';
 import { useLiveSession } from './useLiveSession';
 
 const OUTLINE =
@@ -140,10 +141,6 @@ function LineTwo({ s, joined }: { s: LiveSession; joined: string | null }) {
 
 function StillTraining({ s, now }: { s: LiveSession; now: number }) {
   const [confirming, setConfirming] = useState(false);
-  const keepRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (confirming) keepRef.current?.focus();
-  }, [confirming]);
 
   function discard() {
     try {
@@ -164,20 +161,7 @@ function StillTraining({ s, now }: { s: LiveSession; now: number }) {
           <Timer ms={now - s.startedAt} />
         </Link>
         {confirming ? (
-          <div role="group" aria-labelledby="live-discard-q">
-            <p id="live-discard-q" className="text-base font-bold text-white">
-              Discard this session?
-            </p>
-            <p className="text-sm text-zinc-300">Nothing will be saved.</p>
-            <div className="mt-3 grid grid-cols-2 gap-2">
-              <button ref={keepRef} type="button" onClick={() => setConfirming(false)} className={OUTLINE}>
-                Keep session
-              </button>
-              <button type="button" onClick={discard} className={OUTLINE}>
-                Discard
-              </button>
-            </div>
-          </div>
+          <DiscardConfirm onKeep={() => setConfirming(false)} onDiscard={discard} />
         ) : (
           <>
             <h2 className="text-base font-bold text-white">Still training?</h2>
@@ -205,9 +189,15 @@ function LiveCard({ s, now, team }: { s: LiveSession; now: number; team: ReturnT
   // Read once a minute by a screen reader, not every second: no running countdown in it
   const minutes = Math.floor(Math.max(0, now - s.startedAt) / 60000);
   const line = s.countdown ? 'timer running' : [s.line.label, s.line.text, s.line.count].filter(Boolean).join(' ');
-  const label = `Back to your session: ${s.title}. ${s.position}. ${line}. ${minutes} min in.`;
+  const together = team?.count ? ` ${team.count} in, training together.` : '';
+  const label = `Back to your session: ${s.title}.${together} ${s.position}. ${line}. ${minutes} min in.`;
   return (
-    <Link href={s.href} aria-label={label} className={`${CARD} min-h-[68px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500`}>
+    <>
+      {/* Said once when someone joins: a change to the link's own label is not read out */}
+      <span role="status" className="sr-only">
+        {team?.joined ? `${team.joined} joined` : ''}
+      </span>
+      <Link href={s.href} aria-label={label} className={`${CARD} min-h-[68px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500`}>
       <Rail steps={s.steps} />
       {flash && <span aria-hidden="true" className="live-flash pointer-events-none absolute inset-0 rounded-2xl ring-2 ring-inset ring-orange-500" />}
       <span className="flex items-center gap-2 px-3 pb-2.5 pt-[17px]">
@@ -229,7 +219,8 @@ function LiveCard({ s, now, team }: { s: LiveSession; now: number; team: ReturnT
         <Timer ms={now - s.startedAt} />
         <ChevronRight className="h-4 w-4 flex-shrink-0 text-zinc-400" aria-hidden="true" />
       </span>
-    </Link>
+      </Link>
+    </>
   );
 }
 
