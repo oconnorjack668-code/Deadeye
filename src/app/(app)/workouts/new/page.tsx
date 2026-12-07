@@ -2,6 +2,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { LIVE_SESSION_EVENT, WORKOUT_DRAFT_KEY } from '@/lib/liveSession';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
@@ -80,9 +81,13 @@ interface Draft {
   workoutDate: string;
   workoutType: string;
   exercises: LoggedExercise[];
+  /** Written with the draft for the live session bar (D13): when a rest ends, so it survives leaving the page */
+  restEndsAt?: number | null;
+  restSeconds?: number;
+  updatedAt?: number;
 }
 
-const DRAFT_KEY = 'hoopiq-workout-draft-v1';
+const DRAFT_KEY = WORKOUT_DRAFT_KEY;
 const REST_KEY = 'hoopiq-rest-seconds';
 const LIBRARY_CACHE_KEY = 'hoopiq-exercise-cache-v1';
 
@@ -328,6 +333,17 @@ export default function NewWorkoutPage() {
       }
       if (saved && saved.exercises.length > 0) {
         setDraft(saved);
+        // A rest that was running when the player left carries on
+        if (typeof saved.restEndsAt === 'number' && saved.restEndsAt > Date.now()) {
+          setRestEndsAt(saved.restEndsAt);
+          setNow(Date.now());
+        }
+        // "Finish" on the live session bar's "Still training?" (D13)
+        if (params.get('finish') === '1' && saved.exercises.some((e) => e.sets.some((s) => s.done))) {
+          setDurationMinutes(Math.min(240, Math.max(5, Math.round((Date.now() - saved.startedAt) / 60000))));
+          setFinishOpen(true);
+          window.history.replaceState(null, '', '/workouts/new');
+        }
         // The unfinished workout used to win without a word, so opening a
         // program day showed yesterday's exercises instead of today's
         if (requested && requested.length > 0) setWaiting(requested);
@@ -343,12 +359,13 @@ export default function NewWorkoutPage() {
   useEffect(() => {
     if (!ready) return;
     try {
-      if (draft.exercises.length > 0) localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+      if (draft.exercises.length > 0) localStorage.setItem(DRAFT_KEY, JSON.stringify({ ...draft, restEndsAt, restSeconds, updatedAt: Date.now() }));
       else localStorage.removeItem(DRAFT_KEY);
+      window.dispatchEvent(new Event(LIVE_SESSION_EVENT));
     } catch {
       // storage unavailable: logging still works, just without autosave
     }
-  }, [draft, ready]);
+  }, [draft, ready, restEndsAt, restSeconds]);
 
   // Keep the screen awake while logging
   useEffect(() => {

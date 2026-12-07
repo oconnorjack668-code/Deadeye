@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation';
 import { LayoutDashboard, Target, Dumbbell, Sparkles, BookOpen, Trophy, CalendarCheck, Shield, ClipboardList, ListChecks, NotebookPen } from 'lucide-react';
 import type { AppMode } from '@/lib/supabase/types';
 import { shownMode } from '@/lib/coachSide';
+import { LiveSessionBar } from './LiveSessionBar';
 
 // Pages that live under the IQ hub (Lessons, Film, Plays) light up the IQ tab.
 // /film-questions is listed on its own: it does not start with /film/.
@@ -68,6 +69,8 @@ export function BottomNav({ mode: savedMode = 'playing' }: { mode?: AppMode }) {
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-zinc-800/90 bg-zinc-950/95 backdrop-blur-lg md:hidden">
+      {/* A drill session or gym workout still going on this phone (D13); it hides itself where it would be in the way */}
+      {mode === 'playing' && <LiveSessionBar />}
       <div className="grid grid-cols-5 px-1 pt-1.5 safe-bottom">
         {items.map((item) => {
           const Icon = item.icon;

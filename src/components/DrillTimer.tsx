@@ -55,13 +55,33 @@ function Stepper({ label, value, onChange, step, min, max, format }: {
  * Work and rest rounds with a beep for the last 3 seconds of each and a double
  * beep when it changes, so a player can do the drill without watching the
  * phone. It keeps the screen awake while it runs.
+ *
+ * In the session runner (D13) it reports when it starts and stops, so the
+ * live session bar can count it down on other pages, and picks a running
+ * timer back up from its start time when the player returns.
  */
-export function DrillTimer({ initial }: { initial: TimerPlan }) {
-  const [plan, setPlan] = useState<TimerPlan>(initial);
-  const [status, setStatus] = useState<Status>('idle');
+export function DrillTimer({
+  initial,
+  resume,
+  onRunChange,
+}: {
+  initial: TimerPlan;
+  /** A run started earlier on this drill: carries on from its start time if it has not ended */
+  resume?: TimerPlan & { startedAt: number };
+  /** The run's start time and plan while it runs, null when paused, reset or done */
+  onRunChange?: (run: (TimerPlan & { startedAt: number }) | null) => void;
+}) {
+  const [resumed] = useState(() => (resume && phaseAt(resume, (Date.now() - resume.startedAt) / 1000).phase !== 'done' ? resume : null));
+  const [plan, setPlan] = useState<TimerPlan>(() => (resumed ? { work: resumed.work, rest: resumed.rest, rounds: resumed.rounds } : initial));
+  const [status, setStatus] = useState<Status>(resumed ? 'running' : 'idle');
   const [elapsed, setElapsed] = useState(0);
-  const startedAt = useRef(0);
+  const startedAt = useRef(resumed?.startedAt ?? 0);
   const lastCue = useRef('');
+  // The latest callback, so a new function from the parent each render does not restart the clock
+  const onRun = useRef(onRunChange);
+  useEffect(() => {
+    onRun.current = onRunChange;
+  });
 
   useEffect(() => {
     if (status !== 'running') return;
@@ -81,6 +101,7 @@ export function DrillTimer({ initial }: { initial: TimerPlan }) {
         beep(880, 600);
         navigator.vibrate?.([300, 100, 300]);
         setStatus('done');
+        onRun.current?.(null);
       } else if (before && !before.startsWith(`${now.phase}-${now.round}-`)) {
         beep(now.phase === 'work' ? 880 : 520, 250);
         setTimeout(() => beep(now.phase === 'work' ? 880 : 520, 250), 300);
@@ -104,9 +125,16 @@ export function DrillTimer({ initial }: { initial: TimerPlan }) {
       setElapsed(0);
     }
     setStatus('running');
+    onRun.current?.({ ...plan, startedAt: startedAt.current });
+  }
+
+  function pause() {
+    setStatus('paused');
+    onRun.current?.(null);
   }
 
   function reset() {
+    if (status === 'running') onRun.current?.(null);
     setStatus('idle');
     setElapsed(0);
     lastCue.current = '';
@@ -143,7 +171,7 @@ export function DrillTimer({ initial }: { initial: TimerPlan }) {
 
       <div className="flex justify-center gap-2">
         {status === 'running' ? (
-          <button type="button" onClick={() => setStatus('paused')} className="flex items-center gap-2 rounded-xl bg-zinc-800 px-6 py-3 font-bold text-white">
+          <button type="button" onClick={pause} className="flex items-center gap-2 rounded-xl bg-zinc-800 px-6 py-3 font-bold text-white">
             <Pause className="h-4 w-4" /> Pause
           </button>
         ) : (

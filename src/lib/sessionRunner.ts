@@ -6,6 +6,7 @@
 // not know the spot; the per-spot logger stays for the shot chart).
 import { sessionCategoryForSkill } from '@/lib/drills';
 import type { BasketballSavePayload } from '@/lib/offline';
+import type { RunnerTimer } from '@/lib/liveSession';
 
 /** Drills a session link may name, after the warm-up. */
 export const MAX_SESSION_DRILLS = 6;
@@ -83,6 +84,8 @@ export interface SessionDraft {
   startedAt: number;
   index: number;
   counts: Record<string, StepCount>;
+  /** A drill timer running on the current drill (D13), so it carries on after the player leaves */
+  timer?: RunnerTimer;
 }
 
 /** A stored draft, if it is for this plan and well formed. */
@@ -95,7 +98,12 @@ export function readDraft(raw: string | null, plan: string): SessionDraft | null
       const shots = Math.max(0, Math.min(MAX_SHOTS, Math.floor(Number(c?.shots) || 0)));
       counts[slug] = { shots, makes: Math.max(0, Math.min(shots, Math.floor(Number(c?.makes) || 0))), done: c?.done === true };
     }
-    return { plan, startedAt: d.startedAt, index: Math.max(0, Math.floor(d.index)), counts };
+    const t = d.timer;
+    const timer =
+      t && typeof t.slug === 'string' && [t.startedAt, t.work, t.rest, t.rounds].every((n) => typeof n === 'number' && Number.isFinite(n))
+        ? { slug: t.slug, startedAt: t.startedAt, work: t.work, rest: t.rest, rounds: t.rounds }
+        : undefined;
+    return { plan, startedAt: d.startedAt, index: Math.max(0, Math.floor(d.index)), counts, ...(timer ? { timer } : {}) };
   } catch {
     return null;
   }
