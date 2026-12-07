@@ -15,3 +15,5 @@ Every contact is the founder's.
 | Waterford Vikings | Waterford | Underage U11 to U18 per history page; U14, U16 A, U16 B boys and Senior Men 2 in current KKSE fixtures; academy U10 (club website) | target | Club website contact page (waterfordvikingsbc.clubzap.com/contact) | New 1 Dec: draft in `2026-12-01-monthly.md` (one U16 team). Send week of 12 Jan, after Enniscorthy and Kilkenny have had their week; founder decides and sends | Founder | 2027-01-12 |
 
 Note 2026-11-18: a competition outreach pack is drafted in `2026-11-18-competition-outreach.md`. No stage changes; nothing sent. It waits on the legal check in `founding-competition-rules.md`.
+
+Note 2026-12-07: no stage changes. Enniscorthy draft (due 4 Dec) not known to be sent; Kilkenny moves to about 14 Dec; Waterford stays week of 12 Jan. No targets added (three drafts unsent; no new club confirmable from public pages). Plan: `2026-12-07-clubs.md`.
