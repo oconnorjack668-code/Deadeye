@@ -1,8 +1,8 @@
-Skills: all 5 loaded (2026-11-18 review of worktree-pricing-yearly-clubs, founding competition)
+Skills: all 5 loaded (2026-12-07 review of exp/D13-live-session-bar)
 
 # Safety reviewer knowledge
 
-Last researched: 2026-11-18 (competitions and prizes for children, Play review rule, Art 14 notices)
+Last researched: 2026-12-07 (DSA Art 28 guidelines on persuasive design, for persistent surfaces; before that 2026-11-18, competitions and prizes, Play review rule, Art 14 notices)
 
 Read `README.md` in this folder for how this file works. This is research,
 not legal advice: lines marked **(legal advice)** need a solicitor before the
@@ -139,6 +139,15 @@ file). Newest first, each with the date, what happened, and the rule.
       inviter only. A function never returns other users' ids to the group
       (an id is enough for a friend request). Read the view's WHERE clause in
       the SQL, not the screen (D12, 2026-12-07, B1).
+- [ ] **A surface that stays on screen has a way out now.** A bar, banner or card that
+      follows the player across pages, or replaces a screen such as Today's picker, must
+      let them end or discard the thing behind it at once, with a confirm. Not only after a
+      timeout, and not only by saving, which pushes false records. Check the claim "you can
+      discard it in the session" against each session type's code (D13, 2026-12-07, B1:
+      the drill runner had no Discard; the gym logger did).
+- [ ] **Sign-out and delete clear what the phone keeps.** Every localStorage key a branch
+      adds or widens is removed in `src/lib/signOut.ts` and the account-deletion step in
+      `ProfileSettings.tsx`, so the next person on a shared phone does not see it (D13, F1).
 - [ ] **Merge is launch.** Main deploys to production. A feature whose own
       notes list checks "before launch" (solicitor, promoter named, DPIA,
       billing) has a switch that is off by default, or the merge waits. Look

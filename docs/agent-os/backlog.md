@@ -462,5 +462,65 @@ The polish round replaced the first review mockups for D2 to D7 and D1: build fr
 - Founder (2026-12-07): direction B approved for build; "Still training?" after 3 h; keep the "3 in" chip and "Cian joined"; Continue session on Today; desktop skipped for now; the proposed `docs/design.md` text approved.
 - Signal: second session started within 7 days of the first (a returning player finds the way back). Under about 30 players this is a hint.
 - Built: 2026-12-07, branch `exp/D13-live-session-bar`, not pushed by builder. `src/lib/liveSession.ts` (pure: both drafts to one live session, every line, idle, `together()` for the chip), `src/components/layout/LiveSessionBar.tsx` + `useLiveSession.ts` inside `BottomNav`'s nav (playing mode), `--live-bar-h` on `main` and `QuickLog` (its `HIDDEN_ON` exported and reused, plus hidden while a text field has focus), `live-pulse`/`live-flash` in `globals.css` (still under reduced motion). Runner draft gains `title`, `steps`, `sharedId`, `updatedAt`, `timer` (`DrillTimer` reports runs and resumes them); gym draft gains `restEndsAt`, `restSeconds`, `updatedAt` (the rest now survives leaving the page). "Finish" opens each session's finish sheet via `?finish=1`. Today shows "Continue session" while live. `docs/design.md` Motion text added. No migration, no new event marker, no new personal data (device only). Tests: `__tests__/live-session.test.ts` (17), `__tests__/live-session-bar.test.tsx` (12), one in `today-session.test.tsx`. Checked at 390 and 360 px on localhost in a same-origin iframe (signed-out temp page, deleted), dark and light; not checked signed in or on a phone.
-- Safety: not reviewed yet. Ask safety-reviewer about the "3 in" chip and "Cian joined" line (joined count read from `shared_session_view`, only after 00070 runs) and the idle "Discard" with its confirm. The bar shows no accuracy, XP, streak or friend progress by design.
+- Safety: **BLOCK** (2026-12-07, safety-reviewer, branch at fd06e9b). Skills: all 5 loaded. One block, in the drill runner, and a
+  small fix. Everything the brief asked about passes: the chip and joined line, nothing leaving the phone, the drafts, Discard's
+  confirm, no pressure items on the bar, and the check page is gone. Not checked: no migration, so the Supabase advisors were
+  not run (nothing to check); no signed-in screen, phone or screen reader (code read only); tests not run by me (builder
+  reports 2050 passed). The security review was done inline (no sub-agent tool) and found nothing at high confidence.
+  - **B1 (block)** `src/app/(app)/train/session/SessionRunner.tsx:173-176` and `:381` (no exit), shown by
+    `src/components/layout/LiveSessionBar.tsx:7-8` and `src/components/today/TodaySession.tsx:164-177`. A drill session can't be
+    ended for 3 hours. Finish needs a drill done, the runner has no Discard (the gym logger does: `workouts/new/page.tsx:911`),
+    and the bar's Discard appears only after 3 h. So a 13-year-old who opens a session to look, then taps away, gets a pulsing
+    bar on every page. Today's picker is also replaced by "Continue session" for 3 hours. The only way out sooner is to tick
+    "I did this drill" falsely and save made-up training. The bar's comment (`LiveSessionBar.tsx:7-8`) and the approved
+    `docs/design.md` text say "finish or discard happen inside the session"; for drills that is not true. Standard: agent rule
+    "messages to people (in-app nudges) free of dark patterns" (this one is obstruction); ICO Children's Code standard 13
+    (nudge techniques); DPC Fundamentals s.7.3 (no nudge layouts); EU DSA Art 28 guidelines 2025 (persuasive design aimed at
+    engagement, benchmark); GDPR Art 5(1)(d) (it pushes false records). Fix: add a plain "Discard session" text button to the
+    runner, under the drill card or beside the sticky bar at `:381`, styled like `workouts/new/page.tsx:911`. Use the same
+    confirm as the bar (`LiveSessionBar.tsx:166-180`: "Discard this session? Nothing will be saved." with Keep session focused
+    first, then Discard). On Discard, call `clearDraft()` (`:182`, already sends `LIVE_SESSION_EVENT`) and
+    `router.push('/dashboard')`. Add a test in `__tests__/live-session-bar.test.tsx`: Discard needs the confirm, and the bar
+    is gone afterwards.
+  - **F1 (fix soon)** `src/lib/signOut.ts:39-43` and `src/app/(app)/profile/ProfileSettings.tsx:57-61`. Signing out and
+    deleting the account don't clear the two drafts (`deadeye-today-session-draft-v1`, `hoopiq-workout-draft-v1`). The drafts
+    were on main before, but D13 shows them on every page and on Today, and the runner draft now holds the train-together
+    session id. On a shared family phone, the next person to sign in sees the last player's session and progress, and can
+    save it into their own account. The privacy page (`src/app/privacy/page.tsx:193`) says deleting the account deletes
+    everything straight away. Not a block: nothing leaves the phone, and `shared_session_view` returns nothing to a
+    non-member (`00070:352-355`). Standard: GDPR Art 5(1)(f), Art 25; checklist precedent (saved rims cleared at sign-out).
+    Fix: in both places add `localStorage.removeItem(SESSION_DRAFT_KEY)` and `localStorage.removeItem(WORKOUT_DRAFT_KEY)`
+    (import from `@/lib/liveSession`). The basketball and games drafts could be cleared in the same step.
+  - **F2 (fix soon, accessibility)** `src/components/layout/LiveSessionBar.tsx:208`. The link's `aria-label` replaces the
+    card's text, so screen reader users never hear "3 in" or "Cian joined". Standard: WCAG 2.1 2.5.3 Label in Name and
+    4.1.3 Status Messages. Fix: add `${team?.count ? ` ${team.count} in.` : ''}` to the label. Read the joined line in a
+    `sr-only` `role="status"` span outside the link, so it is announced once.
+  - **N1 (note)** Discarding a train-together session (from the bar now, and from the runner after B1) does not tell the
+    server, so the others keep seeing the player as "in" until the session expires. They joined, so this is not a privacy
+    issue. Leaving the session properly could come later.
+  - **Checked and passing.** Chip and joined line: only status `in` is counted or named (`src/lib/liveSession.ts:273-277`).
+    The server also returns rows only to a member who joined (`00070:348-355`, the D12 view, coach and under-18 rule kept).
+    Nobody is named on the first read; the line shows for 5 s. A failed or rejected call shows nothing
+    (`LiveSessionBar.tsx:54`, `:63-65`). It only reads while the bar is shown, not idle, the page visible and the phone
+    online. A draft edited by hand can't widen this: the id must be a UUID (`liveSession.ts:22`) and the server checks
+    membership; the plan is re-checked with `parseSlugs` (`:96`); names are shown as React text. Nothing new leaves the
+    phone: no event, log or AI call. The only call is the existing RPC with the session id, and the URL adds only
+    `finish=1` (drill slugs and `shared=` were already in D12's URLs). `finish` is only compared to `'1'`
+    (`train/session/page.tsx:44`), and Finish opens the sheet; it never saves on its own. Drafts are stored on the phone only,
+    and the privacy page already names "unsent drafts" kept on the device (`privacy/page.tsx:340`), so no new line is
+    needed. They count as strictly necessary under ePrivacy Reg. 5(3) (a feature the player asked for). Discard confirms with
+    Keep session focused and says "Nothing will be saved" (`LiveSessionBar.tsx:142-180`). No %, XP, streak or friends'
+    progress anywhere on the bar. The timers are the drill's own; the pulse and flash are still under reduced motion.
+    "Still training?" informs and doesn't nag. Parent gate: no new feature; train-together stays behind D12's
+    `session_parent_ok`. Access: no new route, table or migration; `requireUser()` is kept. Mockups use a made-up name
+    ("Cian") and no photos. `src/app/parents/zz-live-bar-check` is gone from the tree and the index. DPIA: no new data
+    type, recipient or processing, so no update is needed.
+  - **Data map.** Runner draft, new fields `title`, `steps` (drill names and planned shots from the public library),
+    `sharedId`, `updatedAt`, `timer`. Gym draft, new fields `restEndsAt`, `restSeconds`, `updatedAt`. About: the player
+    (their training in progress). Why: to show the session and get back to it. Basis: Contract (the feature asked for);
+    ePrivacy strictly necessary. Stored: `localStorage` on the phone only, no table. Read by: the app on that phone. Sent: none
+    (`sharedId` already goes as the RPC parameter since D12). Export: not applicable (Deadeye does not hold it). Deletion:
+    cleared on Finish or Discard; not on sign-out or account deletion (F1). Kept: until Finish or Discard. The
+    `shared_session_view` rows (`display_name`, `status`, `is_me`) are held in memory only, never stored, and gone when the
+    bar closes.
 - Founder checklist: <from release-checker>
