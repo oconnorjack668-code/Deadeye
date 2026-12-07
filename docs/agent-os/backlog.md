@@ -620,7 +620,7 @@ Report: [2026-11-23](reports/2026-11-23-activation.md)
 Safety question first, not scored (2026-11-23): one email to players who set up and saved nothing, pointing back to
 Home. It messages under-18s; safety-reviewer before it is ranked.
 
-## E14 · Honeypot field on sign-up · NEXT (2026-12-07)
+## E14 · Honeypot field on sign-up · review (exp/E14-signup-honeypot)
 
 Report: [2026-12-07](reports/2026-12-07-activation.md) (first proposed [2026-11-30](reports/2026-11-30-activation.md))
 
@@ -649,6 +649,13 @@ Report: [2026-12-07](reports/2026-12-07-activation.md) (first proposed [2026-11-
   party, no new data. Does not stop a script calling the Supabase API directly; CAPTCHA (S58 step 2) does.
 - Signal: Joined in 7 days against confirmed and finished setup. Success: of the next 15 accounts, at least 8 finish setup
   (27 of 35 did before 23 Nov). Guardrail: the founder's test sign-up and a screen-reader sign-up still work. Read 14 days live.
+- Built (2026-12-07, builder): `exp/E14-signup-honeypot` head 909190a, base 790949e (origin/main). `(auth)/signup/page.tsx`: one
+  off-screen input `favourite_team` (absolute -left-[9999px] in an `aria-hidden` box, `tabIndex={-1}`, `autoComplete="off"`,
+  `data-lpignore`, `data-1p-ignore`, `data-bwignore`, `data-form-type="other"`; the name matches no autofill type). Read from the
+  form at submit (a value set without events counts); after the usual validation, a value skips `auth.signUp` and pushes the
+  same `/verify-email?email=` as a real sign-up. 3 new tests in `__tests__/auth-forms.test.tsx`, all fail on main. Checks: tsc,
+  eslint, `npm test` 1965 pass. Not checked: phone width and a password-manager sign-up (cloud run, no Chrome): the founder's
+  guardrail sign-up covers it. Other entry points: none create accounts (`verify-email` only resends to an existing address).
 - ICE 3/2/5 (11-30; 3/3/5 on 12-07). Safety: <safety-reviewer verdict> · Founder checklist: <from release-checker> · Result:
 
 ## E15 · "Check your email" says where to look, and offers a code · idea
