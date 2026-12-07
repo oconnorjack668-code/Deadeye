@@ -17,6 +17,7 @@ import { skillLabel } from '@/lib/drills';
 import { planFor } from '@/lib/drillTimer';
 import { FREE_CHAT_PER_DAY } from '@/lib/ai/chat';
 import { DrillTimer } from '@/components/DrillTimer';
+import { DrillCourt } from '@/components/drills/DrillCourt';
 import { SavedOfflineCard } from '@/components/SavedOfflineCard';
 import { FinishSheet, type FinishValues } from '@/components/basketball/FinishSheet';
 import { enqueue, getUserIdForSave, isOffline, newId, NOT_KEPT_MESSAGE, saveBasketballSession, type BasketballSavePayload } from '@/lib/offline';
@@ -264,6 +265,9 @@ export function SessionRunner({
           <p className="mt-1 text-sm text-zinc-400">
             {skillLabel(step.skill)} · <span className="capitalize">{step.level}</span> · {step.reps}
           </p>
+
+          {/* Keyed so each drill's diagram plays once when its card arrives */}
+          <DrillCourt key={step.slug} slug={step.slug} name={step.name} />
 
 
           {step.coaching_cues.length > 0 && (
