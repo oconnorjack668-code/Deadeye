@@ -4,7 +4,7 @@
 import React, { useEffect, useState, useSyncExternalStore } from 'react';
 import { useRouter } from 'next/navigation';
 import { Copy, RefreshCw, Share2 } from 'lucide-react';
-import { createClient } from '@/lib/supabase/client';
+import { signOutOfThisPhone } from '@/lib/signOut';
 import { Button } from '@/components/ui/Button';
 import { Alert } from '@/components/ui/Alert';
 
@@ -52,7 +52,8 @@ export function WaitingForParent({ token, emailedTo }: { token: string; emailedT
 
   async function signOut() {
     setBusy(true);
-    await createClient().auth.signOut().catch(() => undefined);
+    // Also clears what this phone kept for the player (drafts, saved rims)
+    await signOutOfThisPhone().catch(() => undefined);
     router.replace('/login');
   }
 
@@ -66,7 +67,8 @@ export function WaitingForParent({ token, emailedTo }: { token: string; emailedT
       setBusy(false);
       return;
     }
-    await createClient().auth.signOut().catch(() => undefined);
+    // Also clears what this phone kept for the player (drafts, saved rims)
+    await signOutOfThisPhone().catch(() => undefined);
     router.replace('/');
   }
 
