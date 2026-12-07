@@ -4,8 +4,8 @@
 // hint read with the field, no "Operating System" tagline, the logo on each,
 // and "Aim is earned" kept red (the brand).
 import React from 'react';
-import { describe, it, expect, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { beforeEach, describe, it, expect, vi } from 'vitest';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { PASSWORD_HINT } from '@/lib/validation';
 
 vi.mock('next/link', () => ({
@@ -15,11 +15,15 @@ vi.mock('next/link', () => ({
     </a>
   ),
 }));
+const { router, signUp } = vi.hoisted(() => ({
+  router: { push: vi.fn(), refresh: vi.fn() },
+  signUp: vi.fn(),
+}));
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+  useRouter: () => router,
   useSearchParams: () => new URLSearchParams(''),
 }));
-vi.mock('@/lib/supabase/client', () => ({ createClient: () => ({ auth: {} }) }));
+vi.mock('@/lib/supabase/client', () => ({ createClient: () => ({ auth: { signUp } }) }));
 
 import SignUpPage from '@/app/(auth)/signup/page';
 import LoginPage from '@/app/(auth)/login/page';
@@ -63,6 +67,61 @@ describe('sign-up form', () => {
     render(<SignUpPage />);
     expect(screen.getByRole('button', { name: 'Create account' })).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/intentional habits/);
+  });
+});
+
+// Backlog E14: a hidden field only a form-filling script fills.
+describe('sign-up hidden field', () => {
+  beforeEach(() => {
+    router.push.mockReset();
+    signUp.mockReset();
+    signUp.mockResolvedValue({ data: { user: { id: 'u1' }, session: null }, error: null });
+  });
+
+  function fillAndSubmit(trap: string) {
+    const { container } = render(<SignUpPage />);
+    fireEvent.change(screen.getByLabelText('Your name or a nickname'), { target: { value: 'Sam' } });
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'sam@example.ie' } });
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'Password1' } });
+    fireEvent.click(screen.getByLabelText(/16 or older/));
+    fireEvent.click(screen.getByRole('checkbox'));
+    // Set straight on the element, as a script would.
+    (container.querySelector('input[name="favourite_team"]') as HTMLInputElement).value = trap;
+    fireEvent.click(screen.getByRole('button', { name: 'Create account' }));
+  }
+
+  it('is out of reach: off screen, not tabbable, hidden from screen readers and autofill', () => {
+    const { container } = render(<SignUpPage />);
+    const field = container.querySelector('input[name="favourite_team"]') as HTMLInputElement;
+    expect(field.tabIndex).toBe(-1);
+    expect(field.getAttribute('autocomplete')).toBe('off');
+    const box = field.parentElement!;
+    expect(box.getAttribute('aria-hidden')).toBe('true');
+    // Off screen, not display:none (which scripts skip).
+    expect(box.className).toContain('-left-[9999px]');
+    expect(box.className.split(' ')).not.toContain('hidden');
+    expect(field.hasAttribute('data-lpignore')).toBe(true);
+    expect(field.hasAttribute('data-1p-ignore')).toBe(true);
+    expect(field.hasAttribute('data-bwignore')).toBe(true);
+    // Not a visible field to a screen reader.
+    expect(screen.queryByRole('textbox', { name: 'Favourite team' })).toBeNull();
+  });
+
+  it('filled: creates no account and shows the usual Check your email screen', async () => {
+    fillAndSubmit('Lakers');
+    await waitFor(() =>
+      expect(router.push).toHaveBeenCalledWith('/verify-email?email=sam%40example.ie')
+    );
+    expect(signUp).not.toHaveBeenCalled();
+  });
+
+  it('empty: signs up as before', async () => {
+    fillAndSubmit('');
+    await waitFor(() => expect(signUp).toHaveBeenCalledTimes(1));
+    expect(signUp.mock.calls[0][0].email).toBe('sam@example.ie');
+    await waitFor(() =>
+      expect(router.push).toHaveBeenCalledWith('/verify-email?email=sam%40example.ie')
+    );
   });
 });
 

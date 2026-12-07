@@ -16,6 +16,12 @@ import { AgeChoice, type AgeAnswer } from '@/components/AgeChoice';
 import { Select } from '@/components/ui/Select';
 import { HEARD_FROM, normaliseHeardFrom } from '@/lib/heardFrom';
 
+// A field people never see or reach (backlog E14). Form-filling scripts fill
+// every input; a filled one skips the account and shows the usual screen, so
+// the script learns nothing. The name matches no browser autofill type
+// (name, email, address, company, url, phone): autofill must not reach it.
+const TRAP_FIELD = 'favourite_team';
+
 export default function SignUpPage() {
   const router = useRouter();
   const [displayName, setDisplayName] = useState('');
@@ -28,8 +34,10 @@ export default function SignUpPage() {
   const [serverError, setServerError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
-  async function handleSignUp(e: React.FormEvent) {
+  async function handleSignUp(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    // Read from the page, not React state: a script may set the value directly.
+    const trapFilled = Boolean(new FormData(e.currentTarget).get(TRAP_FIELD));
     setServerError(null);
     setErrors({});
 
@@ -53,6 +61,11 @@ export default function SignUpPage() {
     }
 
     setIsLoading(true);
+
+    if (trapFilled) {
+      router.push(`/verify-email?email=${encodeURIComponent(email)}`);
+      return;
+    }
 
     try {
       const supabase = createClient();
@@ -152,6 +165,23 @@ export default function SignUpPage() {
                 required
                 autoComplete="new-password"
               />
+
+              {/* Off screen rather than display:none, which scripts skip. */}
+              <div aria-hidden="true" className="absolute -left-[9999px] top-0 h-px w-px overflow-hidden">
+                <label htmlFor={TRAP_FIELD}>Favourite team</label>
+                <input
+                  id={TRAP_FIELD}
+                  name={TRAP_FIELD}
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  data-lpignore="true"
+                  data-1p-ignore=""
+                  data-bwignore=""
+                  data-form-type="other"
+                />
+              </div>
 
               <AgeChoice value={age} onChange={setAge} error={errors.age} />
 
