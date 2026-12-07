@@ -761,6 +761,7 @@ Report: [qa 2026-12-07](qa/2026-12-07-run.md) B11 · for support-triage to check
   `/login`.
 - Signal: the journey passes on the next run (qa 1e: each server error is in view after the tap at 360x740). Success:
   fewer sign-ups that stop at the sign-up call, read from Supabase auth logs over 14 days.
+- Support-triage check (2026-12-07): real, P2 right (a scroll up gets round it; no data lost). `(auth)/signup/page.tsx:112` renders `serverError` first in the form; the catch at :61-65 only sets it, with no scroll or focus. Not known before (S41 is another bug). It cannot explain the 35 sign-ups not reaching setup: a failed `signUp` makes no account, so those never count as Joined; at most it hides failures of real players who never appear in the counts (Supabase auth logs would show how many). Fix as written; add a test that the alert is focused on error.
 - Safety: <safety-reviewer verdict> (copy and scroll only) · Founder checklist: <from release-checker> · Result:
 
 ## Screen review items (designer, 2026-11-20)
