@@ -462,7 +462,24 @@ The polish round replaced the first review mockups for D2 to D7 and D1: build fr
 - Founder (2026-12-07): direction B approved for build; "Still training?" after 3 h; keep the "3 in" chip and "Cian joined"; Continue session on Today; desktop skipped for now; the proposed `docs/design.md` text approved.
 - Signal: second session started within 7 days of the first (a returning player finds the way back). Under about 30 players this is a hint.
 - Built: 2026-12-07, branch `exp/D13-live-session-bar`, not pushed by builder. `src/lib/liveSession.ts` (pure: both drafts to one live session, every line, idle, `together()` for the chip), `src/components/layout/LiveSessionBar.tsx` + `useLiveSession.ts` inside `BottomNav`'s nav (playing mode), `--live-bar-h` on `main` and `QuickLog` (its `HIDDEN_ON` exported and reused, plus hidden while a text field has focus), `live-pulse`/`live-flash` in `globals.css` (still under reduced motion). Runner draft gains `title`, `steps`, `sharedId`, `updatedAt`, `timer` (`DrillTimer` reports runs and resumes them); gym draft gains `restEndsAt`, `restSeconds`, `updatedAt` (the rest now survives leaving the page). "Finish" opens each session's finish sheet via `?finish=1`. Today shows "Continue session" while live. `docs/design.md` Motion text added. No migration, no new event marker, no new personal data (device only). Tests: `__tests__/live-session.test.ts` (17), `__tests__/live-session-bar.test.tsx` (12), one in `today-session.test.tsx`. Checked at 390 and 360 px on localhost in a same-origin iframe (signed-out temp page, deleted), dark and light; not checked signed in or on a phone.
-- Safety: **BLOCK** (2026-12-07, safety-reviewer, branch at fd06e9b). Skills: all 5 loaded. One block, in the drill runner, and a
+- Safety: **PASS** (2026-12-07 re-review, safety-reviewer, branch at 1e6e9d6). Skills: all 5 loaded. Every finding below is fixed in
+  1e6e9d6 ("D13: safety fixes"), checked in the code:
+  - B1: `SessionRunner.tsx:386-393` adds "Discard session" on every step, at any time, above the sticky bar (`pb-28`, `:282`).
+    It uses the shared `src/components/layout/DiscardConfirm.tsx` ("Discard this session? Nothing will be saved.", Keep session
+    focused first). Discard runs `clearDraft()`, which removes the draft and tells the bar, then goes to the dashboard. The
+    bar's "Still training?" uses the same confirm.
+  - F1: `LIVE_DRAFT_KEYS` (`src/lib/liveSession.ts:14`) is cleared in `src/lib/signOut.ts:42-43` (Settings sign-out) and on
+    account deletion (`ProfileSettings.tsx:62`). The tester reset already clears every `hoopiq-` and `deadeye-` key.
+  - F2: the link label now includes "N in, training together" (`LiveSessionBar.tsx:192-193`). "X joined" is read once through
+    a `role="status"` `sr-only` span outside the link (`:197-199`).
+  - Nothing new broke: no new data, URL, call or route. The confirm wording is calm, and Keep is the default.
+  - N1 stands (discard does not leave the train-together session on the server).
+  - N2 (note, from before D13): `src/app/parent-approval/WaitingForParent.tsx:55` and `:69` sign out and delete without
+    `signOutOfThisPhone()`, so a player locked after a parent withdraws keeps their drafts and saved rims on the phone. Fix
+    later: use `signOutOfThisPhone()` there, and clear `LIVE_DRAFT_KEYS` and `SAVED_RIMS_KEY` after delete.
+  - Not checked: tests not run by me (builder reports 2053 passed); no signed-in screen or screen reader.
+  Earlier verdict, kept for the record:
+- Safety (first pass): **BLOCK** (2026-12-07, safety-reviewer, branch at fd06e9b). Skills: all 5 loaded. One block, in the drill runner, and a
   small fix. Everything the brief asked about passes: the chip and joined line, nothing leaving the phone, the drafts, Discard's
   confirm, no pressure items on the bar, and the check page is gone. Not checked: no migration, so the Supabase advisors were
   not run (nothing to check); no signed-in screen, phone or screen reader (code read only); tests not run by me (builder
