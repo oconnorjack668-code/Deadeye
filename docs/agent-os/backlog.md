@@ -689,7 +689,62 @@ Report: [2026-12-07](reports/2026-12-07-activation.md) (first proposed [2026-11-
   DPIA: no new processing. A honeypot is the more private first step: a CAPTCHA would show under-18s to a third party.
   Not checked: no phone or browser run (cloud, no Chrome), so the autofill risk is from research and code only; tests not re-run
   (builder reports 1965 pass); no Supabase advisors (no migration).
-  · Founder checklist: <from release-checker> · Result:
+  Re-review, head e17e92b (diff 909190a..e17e92b, 2026-12-07): PASS WITH NOTES, no BLOCK. Fixes (a) and (b) are in. The
+  guardrail sign-ups on three phones before merge still stand. Files across the branch (790949e..e17e92b):
+  `src/app/(auth)/signup/page.tsx` (data, message): line 178 `autoComplete="dd-trap"`, fix (a); nothing else changed since
+  909190a; the lines above still apply. `src/app/(auth)/verify-email/page.tsx` (message): lines 110-116 add "Still nothing after
+  10 minutes? Contact us" linking to `/privacy`, shown with or without an address. Parent gate, new personal data, AI provider,
+  public surfaces, access: none (a plain link; nothing collected or sent). Messages: plain, calm, no urgency or blame, fine for a
+  13-year-old; the link uses `LINK` (`min-h-11`, 44px tap target). NOTE: `privacy/page.tsx:40` shows the address only if
+  `SUPPORT_EMAIL` or `OWNER_EMAIL` is set. Release-checker: confirm one is set in Vercel production, or the link leads nowhere.
+  `__tests__/auth-forms.test.tsx` (none): line 97 now expects `dd-trap`; test only, fake data. `__tests__/verify-email.test.tsx`
+  (none): checks the Contact us link goes to `/privacy`, with and without an address; test only, no personal data. Data map:
+  still no new personal data. Not checked: tests not re-run by me; no browser run.
+  · Result:
+- Release check (2026-12-07, release-checker; Skills: all 3 loaded): `exp/E14-signup-honeypot` head e17e92b on base 790949e
+  (= current origin/main, so the branch is up to date). Gates: `npx tsc --noEmit` PASS; `npx eslint` on the 4 changed files PASS;
+  `npm test` PASS (176 files, 1965 passed, 2 skipped). New tests exist and run: auth-forms + verify-email files 20 on main, 23 on
+  the branch (+3: "is out of reach" incl. `autocomplete` = `dd-trap` at `auth-forms.test.tsx:97`, "filled: creates no account",
+  "empty: signs up as before"); the verify-email test now also checks the "Contact us" link goes to `/privacy`. (1965 is the
+  total after the 3 new tests, so main alone would be 1962.) GitHub `checks` workflow: NOT run yet, no pull request exists for
+  this branch (branch is pushed); it needs one before the founder can merge. Outside the code: migrations none, `.env.example`
+  unchanged, `vercel.json` and `package.json` unchanged, no new route, no new `process.env` use, no `check-migrations.sql` change.
+  Safety fixes in: (a) `autoComplete="dd-trap"` PASS (`signup/page.tsx`); (b) "Still nothing after 10 minutes? Contact us" linking to
+  `/privacy` on verify-email PASS (`verify-email/page.tsx`). GAP: safety's verdict (reviewed head 909190a) has lines for 2 of the 4
+  changed files (`signup/page.tsx`, `auth-forms.test.tsx`); `verify-email/page.tsx` and `verify-email.test.tsx` have none because
+  they came after it. The change is one link to an existing page with no data, so it is low risk, but safety should add the lines.
+  Preview check: skipped (cloud run, no Chrome, no PR so no preview); the founder's phone sign-ups below replace it.
+  Top risk: a real player's phone autofills the hidden `favourite_team` field, so the sign-up is silently dropped (no account, no
+  email) and the player is told "We sent a link". You would notice it on the phones below: no email arrives. In production it shows
+  as a low "Joined in 7 days" with no errors anywhere (nothing is logged for a trapped submit). Migrations: none, nothing to undo
+  in Supabase, and Instant Rollback is safe with the old code.
+- Founder checklist (no migration, no new env var; follow in order):
+  1. Supabase SQL editor: nothing to run for this branch.
+  2. Vercel -> Settings -> Environment Variables (names only; never copy a value): none to set for the code. Confirm `SUPPORT_EMAIL`
+     or `OWNER_EMAIL` is listed under Production (either one is enough; `SUPPORT_EMAIL` wins). That is what makes the new "Contact us"
+     link useful: the privacy page shows the contact address only when one of them is set (`privacy/page.tsx:15`). Neither listed =
+     set `SUPPORT_EMAIL` (Config, Production), then merge, which builds with it; do not press "Redeploy" on an old deployment. These are
+     read when the page is served, so no rebuild is needed beyond the merge.
+  3. Guardrail sign-ups BEFORE merge (safety's condition), on the preview of the pull request (previews use the live database: use
+     fresh plus-address emails you can open, and delete each test account afterwards in Settings -> Delete account). Ask for the pull
+     request to be opened first if there is no preview link. Each must reach "Check your email" AND the email must arrive within 2
+     minutes (check spam):
+     a. Android Chrome with Google autofill on (saved name and address).
+     b. An Android autofill app, if one is to hand (Samsung Pass or Bitwarden).
+     c. iPhone Safari with Passwords on.
+     d. A screen-reader sign-up (VoiceOver or TalkBack): the hidden field is not announced and sign-up works.
+     If any one reaches the screen but no email arrives, the trap caught a real person: the merge waits, tell the builder which phone.
+     Also on one phone, open "Check your email": "Still nothing after 10 minutes? Contact us" is there and opens the privacy page with
+     the contact address shown (if the address is missing, step 2).
+  4. Merge: when the pull request's `checks` are green, reply `merge <PR number>`. The agent merges through the pull request
+     (`main` is protected: never push to it).
+  5. Live check at deadeyeapp.vercel.app, tester account, after the deploy shows Ready: (a) sign in as the tester: still works;
+     (b) open /signup at phone width: no extra field or gap shows, the page does not scroll sideways; (c) one more real sign-up with a
+     plus address reaches Check your email and the email arrives; (d) /verify-email shows the Contact us line.
+  6. If broken: Vercel -> project -> Deployments -> the previous Production deployment -> Instant Rollback (never "Redeploy" an old
+     deployment: that rebuilds the old commit). Then "Undo Rollback" once fixed, or new merges will not go live. No migration to undo.
+  7. Reading it later: do not read "Joined in 7 days" as "a script" until steps 3a-3c pass (safety note 3).
+  · Result:
 
 ## E15 · "Check your email" says where to look, and offers a code · idea
 
