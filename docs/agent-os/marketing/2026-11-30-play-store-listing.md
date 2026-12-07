@@ -46,7 +46,7 @@ AI COACH
 STAY WITH IT
 - Streaks, goals, badges and ranks from Rookie to GOAT
 - Friends and a leaderboard. There is no chat or messaging between players
-- Log sessions without signal and they save to your phone, then upload later
+- Log sessions without signal and they save to your phone, then sync later
 
 Deadeye is free to start. For players aged 13+; players under 16 need a parent or guardian to approve their account. Deadeye Pro adds AI coaching with no monthly allowance (a daily fair-use limit applies), every training programme and Basketball IQ section, your all-time shot chart and how your form changes over time, and coaching for up to 10 teams. Under 18? Talk to a parent or guardian before buying Pro.
 ```

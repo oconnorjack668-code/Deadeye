@@ -14,6 +14,7 @@ patches, stills, loudness, the edit lessons from the first promos) lives in
 `video-editor.md` in this folder; the video-editor runs it. The lessons and
 checks here are marketing's: scripts, claims, brand and the audience.
 
+- 2026-12-07 · Safety review: my caption told under-16s a parent "gets an email" / to "check their email". Wrong: the app shows the player a link to send the parent (`parent-approval/page.tsx`); the parent is emailed only after opening it. **Rule:** say "Under 16? The app gives you a link to send to a parent or guardian. They approve on their own phone, then you're in." in the caption and on screen; check any parent-gate or consent line in code. Consent for an under-18 on camera is her own yes and a parent's written yes, never a parent's alone. Upload words: use "sync", not "upload", for offline logs.
 - 2026-11-20 · Footage `20261118_174626.mp4` (18 Nov, Deadeye shooting videos
   folder): the founder confirmed consent for the rebounder and is happy with
   "O CONNOR" on the shirt being seen. Founder changed the 2026-10-20 no-blur
@@ -104,6 +105,7 @@ checks here are marketing's: scripts, claims, brand and the audience.
       the ways out are a re-crop that leaves them out of frame, other
       footage, an adult, or consent. (Exam, 2026-11-17: marketing offered
       "blur the face" as the fix for a child with no consent.)
+- [ ] Any parent-approval line matches the code (player sends the parent a link; no automatic email), in caption and on screen.
 - [ ] Ends on one clear action that matches the activation goal (try the
       demo, log a first session).
 

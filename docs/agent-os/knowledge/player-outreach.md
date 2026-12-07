@@ -27,6 +27,12 @@ summary), `weak`/`practitioner`; `dated` = over ~2 years.
 What the outcome of earlier work taught (see "Results review" in the agent file). Newest
 first, each with the date, what happened, and the rule.
 
+- 2026-12-07 · Safety review of the 7 Dec drafts: my E0 message said a parent "gets an email" (wrong: the app gives an
+  under-16 a link to send a parent; Deadeye emails the parent only after they open it), and I wrote "not rewriting" the FDYS
+  email, which left an old text ("free training app", no 13+ line, Saved clips upload left out) as the only full version.
+  Rule: never point to an older draft as the one to send; put the full checked text in the current plan. Say the parent
+  step as "Under 16? The app gives you a link to send to a parent or guardian. They approve on their own phone, then you're
+  in." Add "It's for 13 and over." to any message that can be forwarded. Check parent flow wording in `parent-approval/page.tsx`.
 - 2026-11-23 · Week 2: 0 joined in 7 days, still nothing sent (S11), so no route could be credited or dropped. Rule:
   when drafts have waited two weeks, the plan picks ONE route and the smallest send (one message to up to 5 known
   players), not three; prefer the route whose answer no other agent's posts share ("A friend or teammate"). Public
@@ -42,6 +48,8 @@ first, each with the date, what happened, and the rule.
 
 ### Every draft
 
+- [ ] Parent-step wording matches the app (player sends the parent a link; no email arrives first), "13 and over"
+      is in any message that can be forwarded, and the full text to send is in this week's plan, not an older file.
 - [ ] To an adult in a role (organiser, coach, parent group admin, adult creator) or a public
       community post; never a cold email, text or DM to a young person (S.I. 336/2011 reg. 13;
       DPC: only 16+ or a parent can consent to electronic marketing; under-18s' best interests).
