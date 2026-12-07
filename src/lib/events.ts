@@ -12,7 +12,7 @@ export const EVENT_NAMES = [
   'welcome_later',
   'sample_played',
   'sample_finished',
-  /** Today card, no session yet: tapped "Log shots" */
+  /** Today card: tapped "Log shots" (D6), now the quiet "Log shots by hand" link (D12) */
   'today_log_tapped',
   /** Today card, no session yet: tapped "track with the camera" */
   'today_track_tapped',
@@ -55,6 +55,8 @@ export const EVENT_NAMES = [
   'first_result_go_again',
   /** Opened setup as a new account, before any answer (D4: read against "finished setup") */
   'setup_started',
+  /** Today card (D12): tapped Start session under the where and who-with picker */
+  'today_session_start_tapped',
 ] as const;
 
 export type EventName = (typeof EVENT_NAMES)[number];

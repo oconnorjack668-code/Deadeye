@@ -295,3 +295,162 @@ The polish round replaced the first review mockups for D2 to D7 and D1: build fr
 - Built 2026-11-23 with the landing polish: openings, slogans (`src/lib/slogans.ts`), page loader. Not in this branch: the tracker decode screen (its file, `ShotTracker.tsx`, belongs to another builder; `DecodeProgress` still to build).
 - Change: openings A, B2 and C rotating per cold open (0.8 s minimum, tap to skip, never on page changes, reduced-motion still); a new slogan each visit from the founder's picks (`marketing/2026-11-22-slogans.md`); page loader pill after 400 ms; tracker decode screen with tips rotating three times then holding. Spec: `design/2026-11-22-loading.md`.
 - Build: the tracker decode screen is built with D1 on `exp/D1-watch-it-back` (both live in `ShotTracker.tsx`); status review. Openings, slogans and the page loader are separate.
+
+## D12 · Today: where, who with, start, and animated drill cards · NEXT
+- Hypothesis: a new player has to find the Workout Builder, answer eight chips, then open drills on separate pages and log shots in a third screen; a rival's reel does it in two questions and one Start (`knowledge/competitors.md`).
+- Change: Today asks "Where are you training?" (At a hoop / No hoop / Weights room) and "Who is training with you?" (Just me / With a friend / With my team), shows the session with one Start; a session runner shows each drill as a card (animated court diagram, cues, makes and shots boxes, "Ask the coach about this drill"); friends and teammates already connected can be invited (in-app, no text, each player logs their own shots). Spec and open questions: `design/2026-12-07-today-session.md`. Mockups: `design/mockups/2026-12-07-today-session-*.html` and `.png`, `diagram.mp4`.
+- Build note: ship in four parts. (1) `src/lib/generator.ts` `group` option, picker and preview on `dashboard/page.tsx`, Start to `basketball/new`. (2) `train/session` runner, shared effort sheet from `basketball/new`, `saveBasketballSession` with zone `all-around`. (3) `src/components/drills/DrillCourt.tsx` + `src/lib/drillRoutes.ts` (reuses `CourtMarkings`, `plays/animation.ts` maths; no database change). (4) invites: new tables and functions, a migration, a privacy-page and DPIA line.
+- Signal: finished setup to first session saved (compare `today_log_tapped` with a new `today_session_start_tapped`), then second session within 7 days. Under about 30 players this is a hint.
+- Safety: **PASS** (2026-12-07 re-review, safety-reviewer, branch at e4c0a03). Skills: all 5 loaded. Every finding below
+  is fixed in bb0d0be ("D12: safety fixes") and e4c0a03 ("D12: team invites same side of 18"), checked in the SQL and the UI:
+  B1 `00070:332-357` (others who joined only; user ids for the host and yourself only; cancelled never shown) and
+  `TogetherButton.tsx` keyed by position; F1 card line (`InviteCard.tsx`) and Settings hint; F2 cancel now sets
+  `cancelled` (still counted in the 30 a day; cap counts invited/joined only) and a 24-hour pause per host after Not now or
+  Cancel (`00070:123-130`); F3 `session_parent_ok()` in `can_invite_to_session` for host and invitee and in
+  `respond_session_invite`, service_role only; F4 clean-up failures logged and returned (`sharedCleanupError`, 42P01
+  quiet); F5 privacy wording; F6 parents page bullet; F7 DPIA basis Contract (solicitor to confirm), R15 rewritten. The
+  team-path fix the founder chose is in (`00070:143-145`, `is_minor` of host and invitee must match; the friend path is
+  unchanged, and the list runs the same rule). Nothing new broke: 9 functions with 18 `$$` (each `AS $$` closed by `$$;`),
+  no apostrophes in the SQL comments; `npx tsc --noEmit` clean; shared-sessions, rls-rules and today-session tests pass
+  (45). Notes N1 to N4 stand, all non-blocking. One founder decision still stands as recorded: invites on by default for
+  under-18s. After B1 its risk is low. Not checked: 00070 is still not run (SQL read only); no signed-in screens.
+  Earlier verdict, kept for the record:
+- Safety (first pass): **BLOCK** (2026-12-07, safety-reviewer, branch at 04367a8). Skills: all 5 loaded. One block, in the migration. Fix it
+  before 00070 is run: once it has run, a fix needs a new migration. Parts 1 to 3 (picker, runner, diagrams) would pass alone.
+  Not checked: 00070 is not run, so RLS and the functions were read from the SQL only; the Supabase security advisors (live
+  project) show nothing from this branch for that reason; no signed-in screen seen; accessibility read from code only.
+  - **B1 (block)** `supabase/migrations/00070_shared_sessions.sql:301-312` (and `:291`), shown by
+    `src/components/today/TogetherButton.tsx:67-81`. Every member who joined sees every other member, including people
+    who were only invited or said Not now, with name, status and user id. In a friend session those people are often not
+    friends with each other (a friend of the host, who can be an adult, as there is no same-side-of-18 rule). So a
+    13-year-old who did nothing, with invites on by default, has their name and "Not joined" shown to people outside their
+    own network. The spec (line 90) and the part 4 commit say only the host sees Not joined. Standard: GDPR Art 25(2) and
+    Art 5(1)(c); DPC Fundamentals s.7.3 (small audience by default, no contacts outside the child's network). Fix: in
+    `shared_session_view` add `AND (m.status = 'joined' OR m.user_id = auth.uid() OR s.host_id = auth.uid())`, and return
+    `CASE WHEN m.user_id = auth.uid() OR s.host_id = auth.uid() THEN m.user_id END` as `user_id`. The host needs the ids
+    for Cancel; nobody else does, and an id is all `send_friend_request_to` needs. Make `Member.user_id` `string | null`
+    (`src/lib/sharedSessions.ts:40`), key the TogetherButton list by position (`:68`), and add a test in
+    `__tests__/shared-sessions.test.tsx` that reads the SQL for the new filter.
+  - **F1 (fix soon, before 00070 runs)** `src/components/today/InviteCard.tsx:85-91` and
+    `src/app/(app)/settings/SettingsClient.tsx:392-393`. Neither says what joining shares. Add to the card: "If you join,
+    the others who join see your name and how many drills you have done. Never your makes." Put the same in the Settings
+    hint. Standard: GDPR Art 12-13; DPC Fundamentals (tell children where it happens).
+  - **F2 (fix soon)** `00070:195-198` and `:240-243`. Cancel deletes the row, so cancelling resets the 30-a-day count.
+    And a player who said Not now can be invited again straight away in a new session, which is pressure on a child who
+    already said no. Fix: keep a cancelled invite as status `cancelled` (counted in the day's 30, hidden from the invitee
+    and from the view). In `can_invite_to_session`, skip anyone who said Not now to this host, or whose invite this host
+    cancelled, in the last 24 hours. Standard: ICO standard 13; EU DSA Art 28 guidelines 2025 (easy mute, benchmark).
+  - **F3 (fix soon)** `00070:85-96`, `:223`. The parent gate is only the `(app)` layout; the functions do not check it.
+    An under-16 whose parent has not approved, or withdrew approval (account locked), is still listed by name in friends'
+    invite lists, can still be invited, and can call the functions directly. Fix: in `can_invite_to_session`, for both
+    `p_host` and `p_user`, require `NOT EXISTS (SELECT 1 FROM public.age_checks a WHERE a.user_id = <id> AND NOT
+    a.is_16_plus AND a.consent_status <> 'approved')`, and add the same check for `auth.uid()` in
+    `respond_session_invite`. Standard: DPA 2018 s31, GDPR Art 7(3) and Art 8. The friends functions have the same gap
+    already; that is outside this branch.
+  - **F4 (fix soon)** `src/app/api/cron/reminders/route.ts:64-73`. The 7-day delete swallows its errors, and supabase-js
+    returns errors instead of throwing, so if the delete fails nobody finds out and "Kept 7 days" quietly stops being true.
+    Fix: `const { error } = await admin.from('shared_sessions').delete()...;` then, if `error && error.code !== '42P01'`,
+    `console.error('Shared session clean-up failed', error.message)`, and add it to the run result. Standard: GDPR
+    Art 5(1)(e); knowledge checklist ("Retention jobs report their failures").
+  - **F5 (fix soon)** `src/app/privacy/page.tsx:259-268`. (a) "never coaches of a player under 18" is not the rule.
+    Write: "If you are under 18, an adult who coaches can never invite you or be shown to you in a session." (b) After B1,
+    write: "People who join see the names of the others who joined (a friend's friend may be one of them) and how many
+    drills each has done, never makes. The person who started it also sees who was invited and who did not join."
+    Standard: GDPR Art 12-13.
+  - **F6 (fix soon)** `src/app/parents/WhatParentsAgreeTo.tsx:30-45` (not in this diff). "Who else can see it" says
+    nothing about training together. An under-16's consent covers only what the parent was told, and this is on by default.
+    Add: "Training together: friends and teammates can invite {child} to the same session (a card in the app, no
+    messages). If {child} joins, the others who join see their display name and drills done. {child} can turn invites off
+    in Settings." Standard: GDPR Art 8, DPA s31.
+  - **F7 (fix soon)** `docs/legal/dpia.md:44` and `:100`. Lawful basis "Legitimate interest (to confirm...)": use Contract,
+    as the friends and teams row does (`:34`), and mark it **(legal advice)** because the DPC calls contract for under-18s
+    "complex". R15: the residual risk is Low only after B1, F2 and the team-path fix below; until then it is Low-medium.
+    Write in the two founder decisions as below.
+  - **N1** `InviteCard.tsx:73-77`: Join is filled orange and Not now is outlined. They are the same size, as the spec
+    asks, which is acceptable; equal weight (both outlined) is better (ICO standard 13).
+  - **N2** `src/app/api/account/export/route.ts:114`: the host's export has the session but not who they invited; an
+    invitee's has session ids but not the host's name or plan. Fine for Art 20; answer an Art 15 request by hand.
+  - **N3** `search_path = public` with fully qualified names is safe and matches the other migrations. All seven player
+    functions are granted to `authenticated` only; `can_invite_to_session` is service_role only. RLS is on both tables,
+    with a SELECT policy for own rows and no write grants or policies. Players cannot read others' rows or invite anyone
+    who is not an accepted friend or teammate.
+  - **N4** AI coach `?q=` (`src/lib/sessionRunner.ts:124-127`, `src/app/(app)/ai-coach/chat/page.tsx`): built from the
+    drill name and reps only; it fills the box but is never sent for the player; hidden when the coach is off; no change
+    to `src/lib/ai/`. `?shared=` is a session id and `?name=` is a session name (`train/session/done/page.tsx:26` lets
+    through letters only). No personal data in URLs.
+  - **Founder decisions** (not counted as blocks, as asked; recorded at line 305 and in the spec at lines 85-91 and
+    119-121). (1) Invites on by default for under-18s: by my own rules this is a block (the default must be the most
+    private for a 13-year-old; DPC s.7.3, ICO standard 7). I have not counted it because the founder chose it knowingly.
+    After B1 the risk is low: being invitable shows nothing new until the child taps Join. What is left is cards from
+    people the child would rather not hear from, which F2 limits. Smallest fix if the founder changes his mind: off by
+    default for under-16s, or one question the first time Today shows ("Let friends and teammates invite you?", Yes and
+    No the same size). (2) No same-side-of-18 rule: fine on the friend path, where crossing 18 needs a friend code swapped
+    in person. The team path is looser than the friends rules, though. Anyone with a team code joins as a player with no
+    coach approval (`join_team`, `00022:213-231`), so an adult with a youth team's code could send invite cards to 15
+    under-18s a day without being friends with any of them. I think this is a real risk (Children First Act and Basketball
+    Ireland: no adult-to-child channel; the card shows the adult's own display name). Smallest fix that keeps "follow the
+    friends rules": on the team path only, add `AND public.is_minor(p_host) = public.is_minor(p_user)` at `00070:104-108`.
+    That is the same rule as a friend request from a profile (`send_friend_request_to`, 00068, which returns `use_code`).
+    A teammate across 18 who is a real friend can still be invited through With a friend. (3) Up to 9 friends or 15
+    teammates: no risk.
+  - **Data map.** (a) `shared_sessions` (host_id, place, who, plan of drill slugs, expires_at, created_at): about the
+    host, 13+; needed to run the shared session; basis Contract (F7); readable by the host (RLS), by invitees as host name,
+    place and plan (`my_session_invites`), and by joined members through the view; no processor beyond Supabase; in the
+    export (`export/route.ts:114`); deleted with the host (cascade) and after 7 days (daily job, F4). (b)
+    `shared_session_members` (user_id, status, drills_done, invited_at, responded_at): about each invitee, 13+; needed for
+    who is in; basis Contract; readable by the player (RLS), and through `shared_session_view` by the host and by members
+    who joined (too wide until B1); in the export (`USER_TABLES`); deleted with the player, with the session, and after
+    7 days. (c) `profiles.allow_session_invites` (boolean, default true): about the player; readable by the player; in the
+    export (profile row); kept for the account's life. (d) `app_events` `today_session_start_tapped`: no free text; in the
+    privacy page (`:149`) and the export; deleted after 90 days. (e) Where / who with and the runner draft: on the phone
+    only, never sent. (f) No makes, attempts, notes or free text are shared: `set_session_progress` takes a count only, and
+    the finish sheet's notes go to the player's own `training_sessions`, as before.
+  - **Per file.** `00070_shared_sessions.sql` (access, data, surface): access good (N3); new data in privacy, export and
+    deletion; B1, F2, F3, team path. `src/lib/sharedSessions.ts` (data): B1 type change; messages neutral. `InviteCard.tsx`
+    (surface, message): display name only; no urgency ("closes at midnight", no countdown); silent Not now; F1, N1.
+    `InviteSheet.tsx`, `TodayInvites.tsx` (surface, message): names only, no ages or reasons, no search, "Optional"; copy
+    fine for 13. `TogetherButton.tsx` (surface): B1; no makes. `BottomSheet.tsx` (none; named dialog, Escape, focus
+    returns). `TodaySession.tsx`, `src/lib/todaySession.ts`, `src/lib/generator.ts`, `train/generate/page.tsx` (data
+    read only): where/who stay on the phone; one event; nothing sent. `dashboard/page.tsx` (surface): invite card sits
+    behind the `(app)` age gate. `settings/SettingsClient.tsx`, `settings/page.tsx` (data, message): switch shown only
+    after 00070 runs; F1. `api/account/export/route.ts` (access, data): `requireUser`-style check kept, both tables in;
+    N2. `api/cron/reminders/route.ts` (access, data): CRON_SECRET kept; F4. `privacy/page.tsx` (policy): new paragraph and
+    event; F5. `docs/legal/dpia.md`: F7. `events.ts`, `funnel.ts`, `docs/funnel-counts.sql` (data): fixed names, no
+    user value, so the under-5 rule is unaffected. `ai-coach/chat/CoachChat.tsx`, `ai-coach/chat/page.tsx`,
+    `src/lib/sessionRunner.ts`, `train/session/SessionRunner.tsx`, `train/session/page.tsx` (data, AI): N4;
+    `requireUser` on the page; shared id checked as a UUID, and membership decided by the database.
+    `train/session/done/page.tsx`, `SessionDoneActions.tsx` (surface): "Trained with" on the player's own screen only;
+    the share card (`/api/share/session`) carries no names; Done for today and Go again the same weight.
+    `basketball/new/page.tsx`, `components/basketball/FinishSheet.tsx`, `FirstSessionResult.tsx`, `LevelProgress.tsx`
+    (refactor): same data saved as before. `drills/[slug]/page.tsx`, `components/drills/DrillCourt.tsx`,
+    `src/lib/drillRoutes.ts` (none; motion plays once, Pause and Replay, reduced motion steps). `src/lib/supabase/types.ts`,
+    `StarterSteps.tsx`, `TodayFirstStep.tsx` (deleted), `BottomNav.tsx`, `QuickLog.tsx` (none). Tests (none):
+    `drill-court`, `generator`, `rls-rules`, `session-runner`, `settingsHeardFrom`, `shared-sessions`, `today-first-step`
+    (deleted), `today-session`. Docs (none): `backlog.md`, the design spec, 23 mockup files
+    (`docs/agent-os/design/mockups/2026-12-07-today-session-*`: made-up names, no photos of people),
+    `knowledge/builder.md`, `knowledge/competitors.md`, `trends/visual.md`, `docs/check-migrations.sql`.
+- Founder (2026-12-07): mockups approved for build. Picker replaces the D6 first-run card; invites on by default for under-18s (Settings switch to turn off); no same-side-of-18 rule on the friend path, follow friends rules; team invites same side of 18 (decided after safety review, 2026-12-07); up to 9 friends per session; rank names kept.
+- Built: 2026-12-07 on `exp/D12-today-session` (not pushed), four commits. (1) generator `group`, `TodaySession` picker on Today replacing `TodayFirstStep`, marker `today_session_start_tapped` (events, /admin/funnel, funnel-counts.sql, privacy). (2) `/train/session` runner + `/train/session/done`, `FinishSheet` and `LevelProgress` extracted, Ask the coach prefill (`?q=`). (3) `DrillCourt` + `src/lib/drillRoutes.ts`, 12 routes, also on `drills/[slug]`. (4) invites: `supabase/migrations/00070_shared_sessions.sql` (**not run**; founder runs it), sheet, invitee card, host statuses, Training together, Settings switch, export, 7-day clean-up, privacy page, DPIA data row + R15. Invite screens and the switch stay hidden until 00070 runs. Not checked: signed-in screens in Chrome (local cannot reach Supabase; screenshots timed out), light theme and reduced motion by eye.
+- Release check: **PASS with one named risk** (2026-12-07, release-checker, branch `exp/D12-today-session` at 3b846a3, 0 commits behind `origin/main` 790949e, checked in the `d12` worktree; no pull request yet, so no GitHub checks and no Vercel preview exist). Skills: all 3 loaded.
+  - Gates: `npx next typegen` then `npx tsc --noEmit` **pass** (no output). `npx eslint` on the 44 changed .ts/.tsx files **pass**. `npm test` **pass** (179 files passed, 2 skipped; 2020 tests passed, 2 skipped). `npx next build` **pass** (`/train/session` and `/train/session/done` in the route list). GitHub `checks` workflow: **not run yet** (needs the pull request; founder step 3 waits for it).
+  - Old names: `TodayFirstStep` and its test `__tests__/today-first-step.test.tsx` are deleted; the only remaining mention in `src` or `__tests__` is a comment in `TodaySession.tsx:4`. `withPartner` appears nowhere in `src` or `__tests__`. Nothing imports either. **Pass.**
+  - Outside the code: one new migration (below). No new variable in `.env.example`, no `process.env.` read added in `src`, no change to `package.json`, `package-lock.json` or `vercel.json`, no new cron entry (the existing daily reminders job gains a 7-day clean-up). New routes: `/train/session`, `/train/session/done`. `docs/funnel-counts.sql` gains the marker `today_session_start_tapped` (plain text file, no setup).
+  - **Migration `00070_shared_sessions.sql`** (numbering: `origin/main` ends at 00069, so 00070 is next, no clash). Additive only: one column `profiles.allow_session_invites boolean NOT NULL DEFAULT true` (a constant default, no table rewrite), two new tables, three indexes, nine new functions. No drop, rename or type change, so it is not a "contract" step. Re-runnable: `ADD COLUMN IF NOT EXISTS`, `CREATE TABLE/INDEX IF NOT EXISTS`, policies dropped then recreated, `CREATE OR REPLACE FUNCTION`, `REVOKE`/`GRANT` repeat harmlessly; needs 00013, 00021, 00022, 00036, 00047 (all on main). RLS is on both new tables, own-rows SELECT only, no INSERT/UPDATE/DELETE grants. House style held: 18 `$$` (9 functions, each closed), no apostrophes in comments. `docs/check-migrations.sql` **matches**: rebuilt (324 to 339 things, "00001 to 00070, 70 files"), 15 new `00070` lines = 1 column + 2 tables + 3 indexes + 9 functions, the same 15 objects the file creates. **Safe with old code:** yes. Old code never reads the new column or tables, and the column defaults to true, so running 00070 before the merge changes nothing for live players. Down step (only if ever needed; a code rollback does not need it): `DROP FUNCTION IF EXISTS public.shared_session_view(uuid), public.my_session_invites(), public.set_session_progress(uuid, integer), public.cancel_session_invite(uuid, uuid), public.respond_session_invite(uuid, boolean), public.invite_to_session(uuid, text, text, jsonb, timestamptz, uuid[]), public.session_invite_candidates(text), public.can_invite_to_session(uuid, uuid, text), public.session_parent_ok(uuid); DROP TABLE IF EXISTS public.shared_session_members, public.shared_sessions; ALTER TABLE public.profiles DROP COLUMN IF EXISTS allow_session_invites;` (it drops any invites sent; run it only after the code that reads them is rolled back).
+  - **Types vs SQL:** `src/lib/supabase/types.ts` matches the tables, the column and all seven player functions (args, returns, `user_id` nullable in `shared_session_view`). One small mismatch, **not blocking**: `shared_session_members.Row.status` is typed `'invited' | 'joined' | 'declined'` but the table also allows `'cancelled'`. No code reads that table's status directly (reads go through the functions), so nothing breaks; fix in a later change.
+  - **App with 00070 not yet run (read from the code, not seen live):** the app still works and the invite UI stays hidden. `TodayInvites.tsx` returns nothing when its `shared_sessions` read errors; the dashboard invite card is null when `my_session_invites` errors; the Settings switch only shows when `allow_session_invites` is a boolean (the column is missing); the data export marks the two tables `unavailable` instead of failing; the daily clean-up ignores only error 42P01 (table missing). The Today picker, session runner, drill diagrams and finish screen need no database change.
+  - Not checked, and why: **no preview screenshots** (nothing is pushed, so no Vercel preview; the builder also could not reach Supabase locally). **The SQL has never been executed**: no Postgres on this machine; the safety reviewer and I read it only. **No signed-in screen has been seen in a browser by anyone**; the light theme and reduced motion were not checked by eye. The invite flow has never run between two real accounts.
+  - **Top risk:** the 00070 SQL running for the first time on the live database. If a statement fails, the SQL editor shows a red error and the friend and team invite flow will not work, while the rest of the release still works (the invite UI stays hidden). Second: untested signed-in screens on the live site, mainly the session runner and drill diagram on a real phone. You would notice either at once: a red error in step 1, or a blank or broken Today at step 5. Nothing here sends a message or push, so a bad invite cannot reach a player outside the app.
+- Founder checklist (in order; one action per line; do not skip the first):
+  1. **Run 00070 in Supabase BEFORE the merge.** Supabase dashboard, SQL editor, new query. Open `supabase/migrations/00070_shared_sessions.sql` from the repo (on GitHub: branch `exp/D12-today-session`, or ask the agent to paste it), copy all of it, paste, Run. You should see "Success. No rows returned". It is safe to run twice. If you see a red error, stop, copy the message to the agent, do not merge.
+  2. **Confirm it ran.** New query, paste all of `docs/check-migrations.sql`, Run. It must list nothing missing. Specifically none of the `00070` rows may appear as missing: column `allow_session_invites`, tables `shared_sessions` and `shared_session_members`, three indexes, nine functions. If any is listed, stop and tell the agent.
+  3. **Wait for the pull request.** The agent opens it from `exp/D12-today-session` (this check does not push). Its GitHub `checks` must be green. No environment variable to set, nothing to do in Vercel before the merge.
+  4. **Merge.** Reply `merge <PR number>` once the checks are green. The agent merges through the pull request (main is protected) and Vercel builds production by itself. Wait for the deployment to show Ready in Vercel (a few minutes).
+  5. **Check it live: deadeye.ie, tester account, phone size (390 px wide, or a real phone).** The tester must have no programme on the go, or Today shows the programme and not the picker. In this order, with what working looks like:
+     a. **Today picker:** Today shows "Where are you training?" (At a hoop / No hoop / Weights room), "Who is training with you?" (Just me / With a friend / With my team), the session below and a "Start session" button. The old first-run card is gone. No console error.
+     b. **Start a session:** pick At a hoop and Just me, tap Start session. A drill card opens; each drill shows its steps, makes and shots boxes (or "I did this drill") and "Ask the coach about this drill".
+     c. **Drill diagram:** the animated court diagram plays once and stops; Pause and Replay work. Also open one drill from the library (`/drills/<name>`): the same diagram shows.
+     d. **Finish screen:** finish the drills, the effort sheet opens, save. The finish screen shows the level card, Share, and two equal buttons "Done for today" and "Go again". The session appears in the history.
+     e. **Invite a friend, only if a second test account exists** that is an accepted friend of the tester: on Today pick With a friend; the sheet "Invite a friend" lists that friend by name only; tick them, "Send invite". On the second account's Today an invite card appears with Join and Not now (the same size). Tap Join there; on the tester's Today the friend shows "In". Do not use real players' accounts. If there is no second account, skip this and say so: the invite flow has then never run live.
+     f. **Settings switch:** Settings shows "Let friends and teammates invite me", on by default, with the hint about names and drills done. Switch it off and refresh: it stays off. Switch it back on.
+  6. **If something is broken:** Vercel, Deadeye project, Deployments, find the deployment that was live before the merge, menu, "Instant Rollback" (never "Redeploy" an old deployment: it rebuilds the old commit). Once fixed, "Undo Rollback" or new merges will not go live. A rollback does not undo 00070, and it does not need to: the old code works with 00070 in place (down step above only if ever wanted). Never test with `/api/cron/reminders`: it sends reminders.
+  7. **After the deploy,** ask the agent to run `get_runtime_errors` for production (Hobby keeps logs about an hour, so soon). The daily clean-up's first run at `/admin/cron-runs` should show Worked, with no "Shared session clean-up failed" in its result.

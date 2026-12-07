@@ -23,6 +23,7 @@ import {
   type BasketballSavePayload,
 } from '@/lib/offline';
 import { SavedOfflineCard } from '@/components/SavedOfflineCard';
+import { FinishSheet, type FinishValues } from '@/components/basketball/FinishSheet';
 import { FirstLogGuide, logGuideStep } from '@/components/basketball/FirstLogGuide';
 import { LOG_GUIDE_HIDDEN_KEY, readFlag, writeFlag } from '@/lib/starter';
 import { track } from '@/lib/events';
@@ -85,16 +86,6 @@ const OTHER_CATEGORIES = [
   { value: 'passing', label: 'Passing' },
   { value: 'conditioning', label: 'Conditioning' },
   { value: 'other', label: 'Other' },
-];
-const SESSION_TYPES = [
-  { value: 'shooting', label: 'Shooting' },
-  { value: 'skills', label: 'Skills' },
-  { value: 'ball-handling', label: 'Ball handling' },
-  { value: 'footwork', label: 'Footwork' },
-  { value: 'scrimmage', label: 'Scrimmage' },
-  { value: 'pickup', label: 'Pickup' },
-  { value: 'game', label: 'Game' },
-  { value: 'mixed', label: 'Mixed' },
 ];
 const CHALLENGE_MINUTES = [1, 3, 5, 10];
 
@@ -607,6 +598,16 @@ export default function NewBasketballSessionPage() {
     router.refresh();
   }
 
+  function changeFinish(next: Partial<FinishValues>) {
+    if (next.sessionDate !== undefined || next.sessionType !== undefined) {
+      setDraft((d) => ({ ...d, sessionDate: next.sessionDate ?? d.sessionDate, sessionType: next.sessionType ?? d.sessionType }));
+    }
+    if (next.durationMinutes !== undefined) setDurationMinutes(next.durationMinutes);
+    if (next.intensityRpe !== undefined) setIntensityRpe(next.intensityRpe);
+    if (next.quality !== undefined) setQuality(next.quality);
+    if (next.notes !== undefined) setNotes(next.notes);
+  }
+
   function startAnother() {
     setDraft(freshDraft());
     setNotes('');
@@ -965,47 +966,15 @@ export default function NewBasketballSessionPage() {
 
       {/* Finish panel */}
       {finishOpen && (
-        <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/60">
-          <div className="w-full max-w-md rounded-t-2xl md:rounded-2xl border border-zinc-800 bg-zinc-950 p-5 space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-black text-white">Finish session</h2>
-              <button type="button" onClick={() => setFinishOpen(false)} aria-label="Close" className="text-zinc-400">
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            {error && <Alert variant="error" title="Check this">{error}</Alert>}
-            <p className="text-sm text-zinc-300">
-              {totalMakes}/{allShots.length} shots ({pct(totalMakes, allShots.length)}) across {draft.drills.length} drill
-              {draft.drills.length === 1 ? '' : 's'}
-            </p>
-            <div className="grid grid-cols-2 gap-2">
-              <input type="date" value={draft.sessionDate} onChange={(e) => setDraft((d) => ({ ...d, sessionDate: e.target.value }))} aria-label="Session date" className="rounded-xl bg-zinc-900 border border-zinc-800 px-3 py-2 text-sm text-white" />
-              <select value={draft.sessionType} onChange={(e) => setDraft((d) => ({ ...d, sessionType: e.target.value }))} aria-label="Session type" className="rounded-xl bg-zinc-900 border border-zinc-800 px-3 py-2 text-sm text-white">
-                {SESSION_TYPES.map((t) => (
-                  <option key={t.value} value={t.value}>
-                    {t.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <label className="block">
-              <span className="text-xs font-semibold uppercase text-zinc-400">Duration (minutes)</span>
-              <input inputMode="numeric" value={durationMinutes} onChange={(e) => setDurationMinutes(Number(e.target.value) || 0)} className="mt-1 w-full rounded-xl bg-zinc-900 border border-zinc-800 px-3 py-2 text-white" />
-            </label>
-            <label className="block">
-              <span className="text-xs font-semibold uppercase text-zinc-400">Intensity RPE {intensityRpe}/10</span>
-              <input type="range" min={1} max={10} value={intensityRpe} onChange={(e) => setIntensityRpe(Number(e.target.value))} className="mt-2 w-full accent-orange-500" />
-            </label>
-            <label className="block">
-              <span className="text-xs font-semibold uppercase text-zinc-400">How good was the session? {quality}/5</span>
-              <input type="range" min={1} max={5} value={quality} onChange={(e) => setQuality(Number(e.target.value))} className="mt-2 w-full accent-orange-500" />
-            </label>
-            <textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Notes (optional)" className="w-full h-16 rounded-xl bg-zinc-900 border border-zinc-800 px-3 py-2 text-sm text-white" />
-            <Button variant="primary" size="lg" className="w-full" isLoading={saving} onClick={save}>
-              Save session
-            </Button>
-          </div>
-        </div>
+        <FinishSheet
+          summary={`${totalMakes}/${allShots.length} shots (${pct(totalMakes, allShots.length)}) across ${draft.drills.length} drill${draft.drills.length === 1 ? '' : 's'}`}
+          values={{ sessionDate: draft.sessionDate, sessionType: draft.sessionType, durationMinutes, intensityRpe, quality, notes }}
+          onChange={changeFinish}
+          error={error}
+          saving={saving}
+          onSave={save}
+          onClose={() => setFinishOpen(false)}
+        />
       )}
     </div>
   );

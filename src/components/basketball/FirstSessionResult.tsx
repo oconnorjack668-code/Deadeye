@@ -17,6 +17,7 @@ import { ResultActions } from './ResultActions';
 import { FirstSessionCelebration } from './FirstSessionCelebration';
 import { ShareCardButton } from '@/components/ShareCardButton';
 import { CountUp } from '@/components/CountUp';
+import { LevelProgress } from './LevelProgress';
 
 const FIRST_BADGE = BADGES.find((b) => b.id === 'first-session');
 
@@ -92,26 +93,7 @@ export function FirstSessionResultView({ sessionId, date, zones, badge, level }:
             <p className="font-bold text-amber-300 tabular-nums">+{badge.xp} XP</p>
           </div>
         )}
-        <div className="flex items-baseline justify-between gap-3 text-sm">
-          <p className="text-white">
-            <span className="font-black">Level {level.level}</span> {level.tier}
-          </p>
-          {level.toNext > 0 && (
-            <p className="text-zinc-400 tabular-nums">
-              {level.toNext} XP to Level {level.level + 1}
-            </p>
-          )}
-        </div>
-        <div
-          className="mt-2 h-2 overflow-hidden rounded-full bg-zinc-800"
-          role="progressbar"
-          aria-label={`Level ${level.level} progress`}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={Math.round(level.progress * 100)}
-        >
-          <div className="h-full rounded-full bg-orange-500" style={{ width: `${Math.max(4, Math.round(level.progress * 100))}%` }} />
-        </div>
+        <LevelProgress {...level} />
       </section>
 
       <ResultActions />

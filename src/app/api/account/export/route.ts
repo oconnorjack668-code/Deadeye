@@ -74,6 +74,8 @@ const USER_TABLES = [
   'saved_rims',
   // Founding competition entries, with the feedback written for them (00067)
   'competition_entries',
+  // Sessions this account was invited to or joined, with drills done (00070)
+  'shared_session_members',
 ] as const;
 
 // Browser push keys are secrets, not personal data worth handing out
@@ -90,7 +92,7 @@ export async function GET() {
   if (!user) return Response.json({ error: 'Please log in again.' }, { status: 401 });
 
   const admin = createAdminClient();
-  const [authUser, friendships, filmQuestions, follows, founderPosts, clubNotices, ownPlays, playbookAdds, ownPacks, profile, ...tables] = await Promise.all([
+  const [authUser, friendships, filmQuestions, follows, founderPosts, clubNotices, ownPlays, playbookAdds, ownPacks, hostedSessions, profile, ...tables] = await Promise.all([
     admin.auth.admin.getUserById(user.id),
     admin.from('friendships').select('*').or(`requester_id.eq.${user.id},addressee_id.eq.${user.id}`),
     // Keyed by player_id rather than user_id
@@ -108,6 +110,8 @@ export async function GET() {
     admin.from('team_playbook').select('*').eq('added_by', user.id),
     // Film packs this account built as a coach (00062), keyed by owner_id, with their clips
     admin.from('film_packs').select('*, film_pack_clips(clip_id, position)').eq('owner_id', user.id),
+    // Train-together sessions this account started (00070), keyed by host_id
+    admin.from('shared_sessions').select('*').eq('host_id', user.id),
     admin.from('profiles').select('*').eq('id', user.id).maybeSingle(),
     ...USER_TABLES.map((table) => admin.from(table).select('*').eq('user_id', user.id)),
   ]);
@@ -136,6 +140,7 @@ export async function GET() {
   data.plays = ownPlays.error ? { error: 'unavailable' } : ownPlays.data || [];
   data.team_playbook = playbookAdds.error ? { error: 'unavailable' } : playbookAdds.data || [];
   data.film_packs = ownPacks.error ? { error: 'unavailable' } : ownPacks.data || [];
+  data.shared_sessions = hostedSessions.error ? { error: 'unavailable' } : hostedSessions.data || [];
 
   const body = {
     exported_at: new Date().toISOString(),

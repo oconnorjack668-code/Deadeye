@@ -3,11 +3,31 @@
 Kept by the designer; read by marketing, the video-editor and the builder.
 See `README.md`. Sources and strength in `../knowledge/findings/designer.md`.
 
-Last refreshed: 2026-11-20 (visual-direction research for the founder's "make it look cool" brief)
+Last refreshed: 2026-12-07 (task D12, the daily session flow; the 2026-11-20 lines below are still current)
 
 Founder's brief, 2026-11-20: professional, futuristic, vibrant, high quality icons, a nice text font,
 "wow, this app looks cool". The lines below are what to take; none is to be copied (no logos, marks,
 artwork or recognisable layouts).
+
+## New this refresh (2026-12-07, for D12 Today / session flow)
+
+- 2022-11-01, release notes undated · Duolingo: the home screen is one path to "the next lesson", and its lesson-end
+  screens and streak milestones got new animation. [Duolingo blog](https://blog.duolingo.com/new-duolingo-home-screen-design),
+  [release notes](https://blog.duolingo.com/product-highlights/). Take: one clear next step, then a finish screen that
+  is the reward moment (one big number). Never its hearts or loss framing. Strength: moderate (official blog).
+- 2025-10-15 · WHOOP Home: three dials, shortcuts, weekly plans; one reviewer says it can overwhelm new players.
+  [the5krunner](https://the5krunner.com/2025/10/15/whoop-homescreen-gets-a-revamp/), [WHOOP](https://www.whoop.com/us/en/thelocker/the-all-new-whoop-home-screen/).
+  Take: before the first session Today asks one thing; extras wait. Strength: moderate.
+- 2026-05-21 · Strava adds strength logging (sets, reps, weight, muscle maps); its home shows friends' activity and
+  your own stats sit on a separate tab. [9to5Mac](https://9to5mac.com/2026/05/21/strava-adds-dedicated-strength-training-support-for-sets-reps-weight-and-muscle-groups/),
+  [Cycling Weekly](https://cyclingweekly.com/news/product-news/a-new-look-for-strava-app-with-updates-to-the-navigation-bar-498270).
+  Take: big counted boxes per exercise are normal now; friends' presence is a line, your own work stays first.
+- 2026-08 · HomeCourt (store listing): AR drills with points and badges, 100+ drills. Not found, so not claimed: any
+  animated drill diagram in a major basketball app, or a 2026 Nike Training Club redesign. [App Store](https://apps.apple.com/us/app/homecourt-basketball-training/id1258520424).
+  Take: an animated court diagram per drill is open ground for Deadeye.
+- 2026-12-07 · Baseline (unreleased rival, reel scenes in `../knowledge/competitors.md`): asks where and who with, shows
+  the session, animates each drill. Take the idea only; its green court-line look and layout stay theirs.
+
 
 ## New this refresh (2026-11-20)
 
@@ -37,23 +57,6 @@ artwork or recognisable layouts).
   "+" button bigger and central. [WHOOP](https://www.whoop.com/us/en/thelocker/2026-whats-new/),
   [the5krunner](https://the5krunner.com/2025/10/15/whoop-homescreen-gets-a-revamp/). Take: a share
   graphic per activity is standard now; the main action should be the heaviest thing on screen. Strength: moderate.
-- Undated (patch 5.08 era) · Riot's Valorant interface preview: raised contrast, "pushed" colour values,
-  simpler shape language, motion design "to boost game flow and expression".
-  [Riot](https://playvalorant.com/en-gb/news/game-updates/preview-the-future-of-valorant-s-interface/).
-  Take: game menus got more vivid and more consistent in shape, not plainer. Third-party analysis
-  (practitioner, weak) says Valorant pairs a condensed all-caps display face with a plain sans body: a
-  scoreboard-style pairing (Direction A). Strength: strong for Riot's own words, weak for the fonts.
-- 2025-09 · EA Sports FC 26 rebuilt its menus around a personal "For You" hub; reviewers split, calling the
-  touchscreen-style UI clunky for some modes. [RealSport101](https://realsport101.com/article/fc-26s-new-ui-a-deep-dive-into-the-redesigned-ultimate-team-menu),
-  [PC Gamer](https://www.pcgamer.com/games/sports/ea-sports-fc-26-review). Take: a personal Today hub is
-  fine; keep one tap to the thing the player came for. Strength: moderate.
-- 2025-09 · NBA 2K26 reviews praise cleaner menus, while one says it "could use more color".
-  [Vice](https://www.vice.com/en/article/nba-2k26-is-a-great-game-when-it-focuses-on-the-basketball-review),
-  [Gaming Trend](https://gamingtrend.com/reviews/nba-2k26-review-nothing-but-net/). Take: clean alone is
-  not enough; colour and polish are what players notice (the founder's own note). Strength: practitioner.
-- Not found, so not claimed: a 2026 Nike Training Club or Hudl redesign, a Strava font or dark-mode
-  change, any teen study of gradients and glow. The 2026 "Gen Z UI" roundups (muz.li, moburst, lyssna)
-  say restraint and usability, and one cites an unverified "73% prefer dark mode": weak, not used.
 
 ## Kept from 2026-11-11 (still current)
 
