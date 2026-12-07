@@ -649,13 +649,15 @@ Report: [2026-12-07](reports/2026-12-07-activation.md) (first proposed [2026-11-
   party, no new data. Does not stop a script calling the Supabase API directly; CAPTCHA (S58 step 2) does.
 - Signal: Joined in 7 days against confirmed and finished setup. Success: of the next 15 accounts, at least 8 finish setup
   (27 of 35 did before 23 Nov). Guardrail: the founder's test sign-up and a screen-reader sign-up still work. Read 14 days live.
-- Built (2026-12-07, builder): `exp/E14-signup-honeypot` head 909190a, base 790949e (origin/main). `(auth)/signup/page.tsx`: one
-  off-screen input `favourite_team` (absolute -left-[9999px] in an `aria-hidden` box, `tabIndex={-1}`, `autoComplete="off"`,
+- Built (2026-12-07, builder): `exp/E14-signup-honeypot` head e17e92b (safety fixes on 909190a), base 790949e (origin/main). `(auth)/signup/page.tsx`: one
+  off-screen input `favourite_team` (absolute -left-[9999px] in an `aria-hidden` box, `tabIndex={-1}`, `autoComplete="dd-trap"`,
   `data-lpignore`, `data-1p-ignore`, `data-bwignore`, `data-form-type="other"`; the name matches no autofill type). Read from the
   form at submit (a value set without events counts); after the usual validation, a value skips `auth.signUp` and pushes the
   same `/verify-email?email=` as a real sign-up. 3 new tests in `__tests__/auth-forms.test.tsx`, all fail on main. Checks: tsc,
   eslint, `npm test` 1965 pass. Not checked: phone width and a password-manager sign-up (cloud run, no Chrome): the founder's
   guardrail sign-up covers it. Other entry points: none create accounts (`verify-email` only resends to an existing address).
+  Safety notes applied: `verify-email` adds "Still nothing after 10 minutes? Contact us" (link to `/privacy`, test added);
+  the address there shows only when `SUPPORT_EMAIL` or `OWNER_EMAIL` is set in Vercel. Checks again: tsc, eslint, 1965 pass.
 - ICE 3/2/5 (11-30; 3/3/5 on 12-07). Safety: `exp/E14-signup-honeypot` (head 909190a, base 790949e): PASS WITH NOTES
   (2026-12-07), no BLOCK. Skills: all 5 loaded.
   Files: `src/app/(auth)/signup/page.tsx` (data, message): parent gate: unchanged, the age question and validation run before
