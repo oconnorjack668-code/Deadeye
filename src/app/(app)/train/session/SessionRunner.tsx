@@ -18,9 +18,11 @@ import { planFor } from '@/lib/drillTimer';
 import { FREE_CHAT_PER_DAY } from '@/lib/ai/chat';
 import { DrillTimer } from '@/components/DrillTimer';
 import { DrillCourt } from '@/components/drills/DrillCourt';
+import { DiscardConfirm } from '@/components/layout/DiscardConfirm';
 import { TogetherButton } from '@/components/today/TogetherButton';
 import { SavedOfflineCard } from '@/components/SavedOfflineCard';
 import { FinishSheet, type FinishValues } from '@/components/basketball/FinishSheet';
+import { LIVE_SESSION_EVENT, type RunnerStepMeta } from '@/lib/liveSession';
 import { enqueue, getUserIdForSave, isOffline, newId, NOT_KEPT_MESSAGE, saveBasketballSession, type BasketballSavePayload } from '@/lib/offline';
 import {
   EMPTY_COUNT,
@@ -61,12 +63,18 @@ function Counter({ label, value, onMinus, onPlus }: { label: string; value: numb
   );
 }
 
+/** Minutes since the session started, as the finish sheet takes them (5 to 360). */
+function minutesSince(startedAt: number): number {
+  return Math.min(360, Math.max(5, Math.round((Date.now() - startedAt) / 60000)));
+}
+
 export function SessionRunner({
   title,
   warmUp,
   drills,
   coachOn,
   sharedId = null,
+  finishOnOpen = false,
 }: {
   /** The session's name, under "Drill 1 of 3" */
   title: string;
@@ -76,6 +84,8 @@ export function SessionRunner({
   coachOn: boolean;
   /** A train-together session (00070) this player joined or started */
   sharedId?: string | null;
+  /** "Finish" on the live session bar's "Still training?" (D13): open the finish sheet once the draft is back */
+  finishOnOpen?: boolean;
 }) {
   const router = useRouter();
   const steps = warmUp ? [warmUp, ...drills] : drills;
@@ -95,6 +105,7 @@ export function SessionRunner({
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [savedOffline, setSavedOffline] = useState(false);
+  const [discarding, setDiscarding] = useState(false);
 
   // Come back to the same drill and counts after leaving mid-session (kept on this phone only)
   useEffect(() => {
@@ -108,17 +119,38 @@ export function SessionRunner({
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (saved) setDraft({ ...saved, index: Math.min(saved.index, steps.length - 1) });
     setRestored(true);
+    if (finishOnOpen) {
+      // Once: a reload should not open it again
+      const q = new URLSearchParams(window.location.search);
+      q.delete('finish');
+      window.history.replaceState(null, '', `${window.location.pathname}?${q.toString()}`);
+      if (saved && drills.some((d) => isDone(d, saved.counts[d.slug]))) {
+        setFinish((f) => ({ ...f, durationMinutes: minutesSince(saved.startedAt) }));
+        setFinishOpen(true);
+      }
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [plan]);
 
   useEffect(() => {
     if (!restored) return;
+    // The live session bar (D13) reads this draft on other pages: the title, each step's name and planned
+    // shots (all from the public drill library), when it last changed, and the session to train with
+    const all = warmUp ? [warmUp, ...drills] : drills;
+    const steps: RunnerStepMeta[] = all.map((s, i) => ({
+      slug: s.slug,
+      name: s.name,
+      makes: s.tracks_makes,
+      planned: s.tracks_makes ? plannedShots(s.reps) : null,
+      ...(warmUp && i === 0 ? { warmUp: true } : {}),
+    }));
     try {
-      localStorage.setItem(SESSION_DRAFT_KEY, JSON.stringify(draft));
+      localStorage.setItem(SESSION_DRAFT_KEY, JSON.stringify({ ...draft, title, steps, sharedId, updatedAt: Date.now() }));
+      window.dispatchEvent(new Event(LIVE_SESSION_EVENT));
     } catch {
       // storage full or blocked: the session still runs, it just will not survive a reload
     }
-  }, [draft, restored]);
+  }, [draft, restored, title, warmUp, drills, sharedId]);
 
   const index = Math.min(draft.index, steps.length - 1);
   const step = steps[index];
@@ -134,7 +166,8 @@ export function SessionRunner({
 
   function go(to: number) {
     setError(null);
-    setDraft((d) => ({ ...d, index: Math.max(0, Math.min(steps.length - 1, to)) }));
+    // Moving on stops a drill timer, as leaving its card does
+    setDraft((d) => ({ ...d, timer: undefined, index: Math.max(0, Math.min(steps.length - 1, to)) }));
     window.scrollTo?.({ top: 0 });
   }
 
@@ -144,17 +177,22 @@ export function SessionRunner({
       return;
     }
     setError(null);
-    const elapsed = Math.round((Date.now() - draft.startedAt) / 60000);
-    setFinish((f) => ({ ...f, durationMinutes: Math.min(360, Math.max(5, elapsed)) }));
+    setFinish((f) => ({ ...f, durationMinutes: minutesSince(draft.startedAt) }));
     setFinishOpen(true);
   }
 
   function clearDraft() {
     try {
       localStorage.removeItem(SESSION_DRAFT_KEY);
+      window.dispatchEvent(new Event(LIVE_SESSION_EVENT));
     } catch {
       // ignore
     }
+  }
+
+  function discard() {
+    clearDraft();
+    router.push('/dashboard');
   }
 
   async function save() {
@@ -308,7 +346,15 @@ export function SessionRunner({
             </section>
           ) : (
             <section className="mt-5 space-y-3">
-              <DrillTimer key={step.slug} initial={planFor(step)} />
+              <DrillTimer
+                // Keyed on the restore too, so a timer running when the player left picks up again
+                key={`${step.slug}-${restored}`}
+                initial={planFor(step)}
+                resume={draft.timer?.slug === step.slug ? draft.timer : undefined}
+                onRunChange={(run) =>
+                  setDraft((d) => ({ ...d, timer: run ? { slug: step.slug, ...run } : undefined }))
+                }
+              />
               {!isWarmUp && (
                 <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl border border-zinc-700 px-4 text-base font-semibold text-white">
                   <input type="checkbox" checked={count.done} onChange={(e) => setCount({ ...count, done: e.target.checked })} className="h-6 w-6 accent-orange-600" />
@@ -335,6 +381,15 @@ export function SessionRunner({
             <p role="alert" className="mt-4 rounded-xl border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-300">
               {error}
             </p>
+          )}
+
+          {/* A way out at any time, as the gym logger has: Finish needs a drill done first */}
+          {discarding ? (
+            <DiscardConfirm className="mt-6" onKeep={() => setDiscarding(false)} onDiscard={discard} />
+          ) : (
+            <button type="button" onClick={() => setDiscarding(true)} className="mt-6 min-h-11 w-full text-center text-sm text-zinc-400 hover:text-red-400">
+              Discard session
+            </button>
           )}
         </div>
       </div>

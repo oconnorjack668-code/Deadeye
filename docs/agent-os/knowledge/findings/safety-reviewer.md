@@ -99,9 +99,15 @@ when a better source arrives, rather than adding beside it.
 - EU Commission DSA Art. 28 guidelines (July 2025): minors private by
   default; streaks, read receipts, autoplay and push off by default; easy
   block and mute; AI chatbots say they are not human and can be turned off.
+  The Commission's summary also asks that persuasive design features aimed mainly at
+  engagement be removed (checked 2026-12-07; the final section numbers are not yet
+  confirmed from the PDF, C/2025/5519).
   Micro and small enterprises are exempt, so not binding on Deadeye today.
   **For Deadeye:** the "streak ends tonight" push (`src/lib/reminders.ts`) is
-  what they want off by default for minors. [Commission](https://digital-strategy.ec.europa.eu/en/library/commission-publishes-guidelines-protection-minors), 2025, benchmark.
+  what they want off by default for minors. A surface that follows a child across
+  pages with no way out (D13's live bar for drills) is the kind of engagement design
+  they mean. [Commission](https://digital-strategy.ec.europa.eu/en/library/commission-publishes-guidelines-protection-minors), 2025, benchmark;
+  [OJ C/2025/5519](https://eur-lex.europa.eu/eli/C/2025/5519/oj/eng/pdf), 2025.
 - Coimisiún na Meán's Online Safety Code binds designated video-sharing
   platforms, not Deadeye. Its first investigation (X, Sept 2026) was about
   weak age checks and parental controls hard to find at sign-up.

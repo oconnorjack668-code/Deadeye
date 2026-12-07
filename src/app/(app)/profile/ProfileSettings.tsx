@@ -2,6 +2,7 @@
 'use client';
 
 import { SAVED_RIMS_KEY } from '@/lib/video/rimMemory';
+import { LIVE_DRAFT_KEYS } from '@/lib/liveSession';
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
@@ -58,6 +59,7 @@ export function ProfileSettings({ initialIsPublic, showLeaderboard = true }: { i
         localStorage.removeItem('hoopiq-offline-queue-v1');
         localStorage.removeItem('hoopiq-exercise-cache-v1');
         localStorage.removeItem(SAVED_RIMS_KEY);
+        for (const key of LIVE_DRAFT_KEYS) localStorage.removeItem(key);
       } catch {
         // storage unavailable
       }

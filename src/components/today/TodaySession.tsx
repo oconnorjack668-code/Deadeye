@@ -21,6 +21,8 @@ import {
   startHref,
   type TodayChoice,
 } from '@/lib/todaySession';
+import { startedAgo } from '@/lib/liveSession';
+import { useLiveSession } from '@/components/layout/useLiveSession';
 import { TodayInvites, type Hosted } from './TodayInvites';
 
 const WHERE: Array<{ id: Location; label: string; icon: ReactNode }> = [
@@ -136,6 +138,8 @@ export function TodaySession({ drills, exercises, focus, level, serverSeed }: To
   const [swaps, setSwaps] = useState(0);
   // A train-together session this player started today (part 4): Start runs its plan
   const [hosted, setHosted] = useState<Hosted | null>(null);
+  // A session still going on this phone (D13): Continue it, no picker and no second Start
+  const { session: live, now } = useLiveSession(true, 60_000);
 
   const built = useMemo(
     () => buildTodaySession({ drills, exercises, focus, level, choice, seed: day + swaps }),
@@ -155,6 +159,21 @@ export function TodaySession({ drills, exercises, focus, level, serverSeed }: To
     } catch {
       // Storage blocked: the choice still holds for this visit
     }
+  }
+
+  if (live) {
+    return (
+      <div className="mt-3">
+        <h2 className="text-xl font-black text-white">{live.title}</h2>
+        <p className="mt-2 flex items-center gap-2 text-sm text-zinc-300">
+          <Clock className="h-4 w-4 flex-shrink-0 text-zinc-400" aria-hidden="true" />
+          {live.position} · {startedAgo(now - live.startedAt)}
+        </p>
+        <Link href={live.href} className={`${START} mt-4`}>
+          <Play className="h-5 w-5 fill-current" aria-hidden="true" /> Continue session
+        </Link>
+      </div>
+    );
   }
 
   const count =

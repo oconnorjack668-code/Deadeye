@@ -106,6 +106,13 @@ appears, and `<CountUp>` counts the % up once when a session is saved. Both stan
 and levels, and piling on more is how reward features get muted.
 
 
+**Live session bar.** While a session is on this phone, a bar above the tabs shows it: a rail (one segment per
+drill or exercise), a live dot, the title, the next thing to do and the elapsed time. Orange is only the dot, the current
+segment and a running countdown. It never shows accuracy, XP or streaks, has no close button (finish or discard happen
+inside the session) and is hidden on the session screens, forms and the camera. Rule stretched: one orange per screen
+(the page's own button plus the bar's dot, segment and ring); the bar's orange is small and is "the way back to your
+session" (founder, 2026-12-07; D13, `LiveSessionBar`).
+
 Short and for a reason: a shot call (`.deadeye-flash`), a level-up (`.deadeye-pop`), press
 feedback (`active:scale-[0.98]`). 150-300ms for interface transitions. No entrance animations on
 content, no combined hover transforms. Respect `prefers-reduced-motion`.

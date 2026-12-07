@@ -46,8 +46,9 @@ const ACTIONS = [
 // Screens where a floating "log something" button would be redundant or in the
 // way: the logging forms themselves, the camera tracker, the coach chat (it sat
 // on top of the send button), and the welcome screens a new player is guided
-// through. Also the coach pages, where it covered the quick actions.
-const HIDDEN_ON = [
+// through. Also the coach pages, where it covered the quick actions. The live
+// session bar (D13) hides on the same screens.
+export const HIDDEN_ON = [
   '/coach',
   '/basketball/new',
   '/train/session',
@@ -100,7 +101,8 @@ export function QuickLog() {
           <div
             role="menu"
             aria-label="Log training"
-            className="fixed bottom-36 left-4 right-4 z-50 space-y-2"
+            // Above the tabs and the live session bar (D13)
+            className="fixed bottom-[calc(9rem+var(--live-bar-h,0px))] left-4 right-4 z-50 space-y-2"
           >
             {ACTIONS.map((a) => {
               const Icon = a.icon;
@@ -133,7 +135,7 @@ export function QuickLog() {
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label={open ? 'Close log menu' : 'Log training'}
-        className={`fixed bottom-[5.5rem] right-4 z-50 flex h-14 w-14 items-center justify-center rounded-full shadow-2xl ring-1 ring-black/20 transition-transform active:scale-95 ${
+        className={`fixed bottom-[calc(5.5rem+var(--live-bar-h,0px))] right-4 z-50 flex h-14 w-14 items-center justify-center rounded-full shadow-2xl ring-1 ring-black/20 transition-transform active:scale-95 ${
           // Orange, the action colour: logging is an action. Red stays the
           // brand, on the logo and the active tab (D6)
           open ? 'bg-zinc-700 text-white' : 'bg-orange-600 text-white'

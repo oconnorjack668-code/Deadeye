@@ -296,7 +296,7 @@ The polish round replaced the first review mockups for D2 to D7 and D1: build fr
 - Change: openings A, B2 and C rotating per cold open (0.8 s minimum, tap to skip, never on page changes, reduced-motion still); a new slogan each visit from the founder's picks (`marketing/2026-11-22-slogans.md`); page loader pill after 400 ms; tracker decode screen with tips rotating three times then holding. Spec: `design/2026-11-22-loading.md`.
 - Build: the tracker decode screen is built with D1 on `exp/D1-watch-it-back` (both live in `ShotTracker.tsx`); status review. Openings, slogans and the page loader are separate.
 
-## D12 · Today: where, who with, start, and animated drill cards · NEXT
+## D12 · Today: where, who with, start, and animated drill cards · shipped 2026-12-07
 - Hypothesis: a new player has to find the Workout Builder, answer eight chips, then open drills on separate pages and log shots in a third screen; a rival's reel does it in two questions and one Start (`knowledge/competitors.md`).
 - Change: Today asks "Where are you training?" (At a hoop / No hoop / Weights room) and "Who is training with you?" (Just me / With a friend / With my team), shows the session with one Start; a session runner shows each drill as a card (animated court diagram, cues, makes and shots boxes, "Ask the coach about this drill"); friends and teammates already connected can be invited (in-app, no text, each player logs their own shots). Spec and open questions: `design/2026-12-07-today-session.md`. Mockups: `design/mockups/2026-12-07-today-session-*.html` and `.png`, `diagram.mp4`.
 - Build note: ship in four parts. (1) `src/lib/generator.ts` `group` option, picker and preview on `dashboard/page.tsx`, Start to `basketball/new`. (2) `train/session` runner, shared effort sheet from `basketball/new`, `saveBasketballSession` with zone `all-around`. (3) `src/components/drills/DrillCourt.tsx` + `src/lib/drillRoutes.ts` (reuses `CourtMarkings`, `plays/animation.ts` maths; no database change). (4) invites: new tables and functions, a migration, a privacy-page and DPIA line.
@@ -454,3 +454,114 @@ The polish round replaced the first review mockups for D2 to D7 and D1: build fr
      f. **Settings switch:** Settings shows "Let friends and teammates invite me", on by default, with the hint about names and drills done. Switch it off and refresh: it stays off. Switch it back on.
   6. **If something is broken:** Vercel, Deadeye project, Deployments, find the deployment that was live before the merge, menu, "Instant Rollback" (never "Redeploy" an old deployment: it rebuilds the old commit). Once fixed, "Undo Rollback" or new merges will not go live. A rollback does not undo 00070, and it does not need to: the old code works with 00070 in place (down step above only if ever wanted). Never test with `/api/cron/reminders`: it sends reminders.
   7. **After the deploy,** ask the agent to run `get_runtime_errors` for production (Hobby keeps logs about an hour, so soon). The daily clean-up's first run at `/admin/cron-runs` should show Worked, with no "Shared session clean-up failed" in its result.
+
+## D13 · Live session bar · review (exp/D13-live-session-bar)
+- Hypothesis: a player who leaves a running session for another tab has no sign it is still going, so they start again or lose their place; a bar that stays on screen with the title, a timer and the next thing to do brings them back to the exact drill or set (founder, 2026-12-07).
+- Change: a slim bar above the bottom tabs on every app page while a drill session (`train/session`) or a gym workout (`workouts/new`) is live on the phone: drill rail, live dot, title, "Now"/"Next" line, the timer; an orange countdown ring for rest and timed drills; a "3 in" chip when training together; "Still training? Keep going / Finish / Discard" after 3 h. No close button; hidden on the session screens, forms, `/video` (camera tracker), `/ai-coach/chat`. Spec, ideas kept and cut, and checks: `design/2026-12-07-live-session-bar.md`. Mockups: `design/mockups/2026-12-07-live-session-bar-*.html` and `.png` (directions, pages, gym, states, light, 360).
+- Build note: new `src/components/layout/LiveSessionBar.tsx` rendered inside the `nav` in `BottomNav.tsx` (above the tab grid) and `src/lib/liveSession.ts` (pure, tested: the two drafts to one live session). It reads the drafts already on the phone (`deadeye-today-session-draft-v1`, `hoopiq-workout-draft-v1`); add to them `title`, step names, planned shots, `updatedAt` and the countdown end (`DrillTimer`, gym `restEndsAt`, which must now survive leaving the page). No database change, no new personal data. The bar sets `--live-bar-h` on `<html>`; `(app)/layout.tsx` `main` `pb-20` becomes `pb-[calc(5rem+var(--live-bar-h,0px))]`, and `QuickLog`'s button and menu offsets add the same variable. Export `QuickLog`'s `HIDDEN_ON` and reuse it; also hide while an input has focus. Reuse the D12 runner's rail classes. Today shows "Continue session" while live. Needs the `docs/design.md` text proposed in the doc (Motion, "Live session bar") once the founder approves.
+- Founder (2026-12-07): direction B approved for build; "Still training?" after 3 h; keep the "3 in" chip and "Cian joined"; Continue session on Today; desktop skipped for now; the proposed `docs/design.md` text approved.
+- Signal: second session started within 7 days of the first (a returning player finds the way back). Under about 30 players this is a hint.
+- Built: 2026-12-07, branch `exp/D13-live-session-bar`, not pushed by builder. `src/lib/liveSession.ts` (pure: both drafts to one live session, every line, idle, `together()` for the chip), `src/components/layout/LiveSessionBar.tsx` + `useLiveSession.ts` inside `BottomNav`'s nav (playing mode), `--live-bar-h` on `main` and `QuickLog` (its `HIDDEN_ON` exported and reused, plus hidden while a text field has focus), `live-pulse`/`live-flash` in `globals.css` (still under reduced motion). Runner draft gains `title`, `steps`, `sharedId`, `updatedAt`, `timer` (`DrillTimer` reports runs and resumes them); gym draft gains `restEndsAt`, `restSeconds`, `updatedAt` (the rest now survives leaving the page). "Finish" opens each session's finish sheet via `?finish=1`. Today shows "Continue session" while live. `docs/design.md` Motion text added. No migration, no new event marker, no new personal data (device only). Tests: `__tests__/live-session.test.ts` (17), `__tests__/live-session-bar.test.tsx` (12), one in `today-session.test.tsx`. Checked at 390 and 360 px on localhost in a same-origin iframe (signed-out temp page, deleted), dark and light; not checked signed in or on a phone.
+- Safety: **PASS** (2026-12-07 re-review, safety-reviewer, branch at 1e6e9d6). Skills: all 5 loaded. Every finding below is fixed in
+  1e6e9d6 ("D13: safety fixes"), checked in the code:
+  - B1: `SessionRunner.tsx:386-393` adds "Discard session" on every step, at any time, above the sticky bar (`pb-28`, `:282`).
+    It uses the shared `src/components/layout/DiscardConfirm.tsx` ("Discard this session? Nothing will be saved.", Keep session
+    focused first). Discard runs `clearDraft()`, which removes the draft and tells the bar, then goes to the dashboard. The
+    bar's "Still training?" uses the same confirm.
+  - F1: `LIVE_DRAFT_KEYS` (`src/lib/liveSession.ts:14`) is cleared in `src/lib/signOut.ts:42-43` (Settings sign-out) and on
+    account deletion (`ProfileSettings.tsx:62`). The tester reset already clears every `hoopiq-` and `deadeye-` key.
+  - F2: the link label now includes "N in, training together" (`LiveSessionBar.tsx:192-193`). "X joined" is read once through
+    a `role="status"` `sr-only` span outside the link (`:197-199`).
+  - Nothing new broke: no new data, URL, call or route. The confirm wording is calm, and Keep is the default.
+  - N1 stands (discard does not leave the train-together session on the server).
+  - N2 (note, from before D13): `src/app/parent-approval/WaitingForParent.tsx:55` and `:69` sign out and delete without
+    `signOutOfThisPhone()`, so a player locked after a parent withdraws keeps their drafts and saved rims on the phone. Fix
+    later: use `signOutOfThisPhone()` there, and clear `LIVE_DRAFT_KEYS` and `SAVED_RIMS_KEY` after delete.
+  - Not checked: tests not run by me (builder reports 2053 passed); no signed-in screen or screen reader.
+  Earlier verdict, kept for the record:
+- Safety (first pass): **BLOCK** (2026-12-07, safety-reviewer, branch at fd06e9b). Skills: all 5 loaded. One block, in the drill runner, and a
+  small fix. Everything the brief asked about passes: the chip and joined line, nothing leaving the phone, the drafts, Discard's
+  confirm, no pressure items on the bar, and the check page is gone. Not checked: no migration, so the Supabase advisors were
+  not run (nothing to check); no signed-in screen, phone or screen reader (code read only); tests not run by me (builder
+  reports 2050 passed). The security review was done inline (no sub-agent tool) and found nothing at high confidence.
+  - **B1 (block)** `src/app/(app)/train/session/SessionRunner.tsx:173-176` and `:381` (no exit), shown by
+    `src/components/layout/LiveSessionBar.tsx:7-8` and `src/components/today/TodaySession.tsx:164-177`. A drill session can't be
+    ended for 3 hours. Finish needs a drill done, the runner has no Discard (the gym logger does: `workouts/new/page.tsx:911`),
+    and the bar's Discard appears only after 3 h. So a 13-year-old who opens a session to look, then taps away, gets a pulsing
+    bar on every page. Today's picker is also replaced by "Continue session" for 3 hours. The only way out sooner is to tick
+    "I did this drill" falsely and save made-up training. The bar's comment (`LiveSessionBar.tsx:7-8`) and the approved
+    `docs/design.md` text say "finish or discard happen inside the session"; for drills that is not true. Standard: agent rule
+    "messages to people (in-app nudges) free of dark patterns" (this one is obstruction); ICO Children's Code standard 13
+    (nudge techniques); DPC Fundamentals s.7.3 (no nudge layouts); EU DSA Art 28 guidelines 2025 (persuasive design aimed at
+    engagement, benchmark); GDPR Art 5(1)(d) (it pushes false records). Fix: add a plain "Discard session" text button to the
+    runner, under the drill card or beside the sticky bar at `:381`, styled like `workouts/new/page.tsx:911`. Use the same
+    confirm as the bar (`LiveSessionBar.tsx:166-180`: "Discard this session? Nothing will be saved." with Keep session focused
+    first, then Discard). On Discard, call `clearDraft()` (`:182`, already sends `LIVE_SESSION_EVENT`) and
+    `router.push('/dashboard')`. Add a test in `__tests__/live-session-bar.test.tsx`: Discard needs the confirm, and the bar
+    is gone afterwards.
+  - **F1 (fix soon)** `src/lib/signOut.ts:39-43` and `src/app/(app)/profile/ProfileSettings.tsx:57-61`. Signing out and
+    deleting the account don't clear the two drafts (`deadeye-today-session-draft-v1`, `hoopiq-workout-draft-v1`). The drafts
+    were on main before, but D13 shows them on every page and on Today, and the runner draft now holds the train-together
+    session id. On a shared family phone, the next person to sign in sees the last player's session and progress, and can
+    save it into their own account. The privacy page (`src/app/privacy/page.tsx:193`) says deleting the account deletes
+    everything straight away. Not a block: nothing leaves the phone, and `shared_session_view` returns nothing to a
+    non-member (`00070:352-355`). Standard: GDPR Art 5(1)(f), Art 25; checklist precedent (saved rims cleared at sign-out).
+    Fix: in both places add `localStorage.removeItem(SESSION_DRAFT_KEY)` and `localStorage.removeItem(WORKOUT_DRAFT_KEY)`
+    (import from `@/lib/liveSession`). The basketball and games drafts could be cleared in the same step.
+  - **F2 (fix soon, accessibility)** `src/components/layout/LiveSessionBar.tsx:208`. The link's `aria-label` replaces the
+    card's text, so screen reader users never hear "3 in" or "Cian joined". Standard: WCAG 2.1 2.5.3 Label in Name and
+    4.1.3 Status Messages. Fix: add `${team?.count ? ` ${team.count} in.` : ''}` to the label. Read the joined line in a
+    `sr-only` `role="status"` span outside the link, so it is announced once.
+  - **N1 (note)** Discarding a train-together session (from the bar now, and from the runner after B1) does not tell the
+    server, so the others keep seeing the player as "in" until the session expires. They joined, so this is not a privacy
+    issue. Leaving the session properly could come later.
+  - **Checked and passing.** Chip and joined line: only status `in` is counted or named (`src/lib/liveSession.ts:273-277`).
+    The server also returns rows only to a member who joined (`00070:348-355`, the D12 view, coach and under-18 rule kept).
+    Nobody is named on the first read; the line shows for 5 s. A failed or rejected call shows nothing
+    (`LiveSessionBar.tsx:54`, `:63-65`). It only reads while the bar is shown, not idle, the page visible and the phone
+    online. A draft edited by hand can't widen this: the id must be a UUID (`liveSession.ts:22`) and the server checks
+    membership; the plan is re-checked with `parseSlugs` (`:96`); names are shown as React text. Nothing new leaves the
+    phone: no event, log or AI call. The only call is the existing RPC with the session id, and the URL adds only
+    `finish=1` (drill slugs and `shared=` were already in D12's URLs). `finish` is only compared to `'1'`
+    (`train/session/page.tsx:44`), and Finish opens the sheet; it never saves on its own. Drafts are stored on the phone only,
+    and the privacy page already names "unsent drafts" kept on the device (`privacy/page.tsx:340`), so no new line is
+    needed. They count as strictly necessary under ePrivacy Reg. 5(3) (a feature the player asked for). Discard confirms with
+    Keep session focused and says "Nothing will be saved" (`LiveSessionBar.tsx:142-180`). No %, XP, streak or friends'
+    progress anywhere on the bar. The timers are the drill's own; the pulse and flash are still under reduced motion.
+    "Still training?" informs and doesn't nag. Parent gate: no new feature; train-together stays behind D12's
+    `session_parent_ok`. Access: no new route, table or migration; `requireUser()` is kept. Mockups use a made-up name
+    ("Cian") and no photos. `src/app/parents/zz-live-bar-check` is gone from the tree and the index. DPIA: no new data
+    type, recipient or processing, so no update is needed.
+  - **Data map.** Runner draft, new fields `title`, `steps` (drill names and planned shots from the public library),
+    `sharedId`, `updatedAt`, `timer`. Gym draft, new fields `restEndsAt`, `restSeconds`, `updatedAt`. About: the player
+    (their training in progress). Why: to show the session and get back to it. Basis: Contract (the feature asked for);
+    ePrivacy strictly necessary. Stored: `localStorage` on the phone only, no table. Read by: the app on that phone. Sent: none
+    (`sharedId` already goes as the RPC parameter since D12). Export: not applicable (Deadeye does not hold it). Deletion:
+    cleared on Finish or Discard; not on sign-out or account deletion (F1). Kept: until Finish or Discard. The
+    `shared_session_view` rows (`display_name`, `status`, `is_me`) are held in memory only, never stored, and gone when the
+    bar closes.
+- Release check: **PASS with one named risk** (2026-12-07, release-checker, branch `exp/D13-live-session-bar` at 00a998a, 0 commits behind `origin/main` 04cb232, checked in the `d13` worktree; no pull request yet, so no GitHub checks and no Vercel preview exist). Skills: all 3 loaded.
+  - Gates: `npx tsc --noEmit` **pass** (exit 0). `npx eslint` on the 16 changed `src` files and 3 changed tests **pass** (no output, exit 0). `npm test` **pass**: 181 files passed, 2 skipped; 2053 tests passed, 2 skipped. `npx next build` **pass** (exit 0, all routes listed). Not run: GitHub `checks` (no pull request yet).
+  - Outside the code: **no migration** (nothing under `supabase/migrations/`), **no new variable** (`.env.example` unchanged, no `process.env.` added in the diff), no new route, no `vercel.json` or cron change, no new dependency (`package.json` and lockfile unchanged). Nothing for the founder to run in Supabase or set in Vercel. A rollback is safe on every count: the new code only reads and writes phone storage.
+  - Temporary page: `src/app/parents/zz-live-bar-check` is not in git (`git ls-files` finds nothing) and not on disk (`src/app/parents/` lists only the real pages); nothing in `src` or `__tests__` refers to `zz-live`.
+  - Removed names: no file deleted. Lines removed from exports or constants are `TodaySessionPage` (same name, new `finish` search param), `DrillTimer` (same name, new props; its two importers `drills/[slug]/page.tsx` and `SessionRunner.tsx` still compile), `HIDDEN_ON` (now exported from `QuickLog.tsx`, used by `LiveSessionBar.tsx`) and the gym page's `DRAFT_KEY` literal (now `const DRAFT_KEY = WORKOUT_DRAFT_KEY` from `liveSession.ts`; the other `DRAFT_KEY`s belong to the basketball and games pages). `tsc` passing confirms nothing else imports a removed name.
+  - `--live-bar-h`: the padding is `pb-[calc(5rem+var(--live-bar-h,0px))]` on `main`, and the same variable is added to `QuickLog`'s button and menu offsets. The compiled CSS has the spaces, `calc(5rem + var(--live-bar-h,0px))`, so it is valid. With no live session the bar sets nothing (and removes the variable on cleanup), the fallback is `0px`, and the padding is the old 5rem. Desktop: `md:pb-0` still applies and the bar is inside the phone-only nav. Coach mode: the bar renders only for `mode === 'playing'`.
+  - Safety lines: the D13 "Safety:" verdict is PASS (re-review at 1e6e9d6). The one later commit, 00a998a, is the N2 fix: `WaitingForParent.tsx` signs out through `signOutOfThisPhone()` in both places (sign out, and after a delete request). It stops reminders, signs out, and clears saved rims and `LIVE_DRAFT_KEYS`; errors are still caught and the screen still goes to `/login` or `/`.
+  - After the D12 deploy: `get_runtime_errors` for production, last 24 h: one group, a Node `url.parse()` deprecation warning on `/api/cron/reminders` (count 1, first seen 2026-11-25). Not from D12 or D13; nothing on D12's routes.
+  - Not checked, and why: **no preview screenshots** (nothing is pushed, so no Vercel preview). **No signed-in screen has been seen on a real phone by anyone**; the builder looked at 390 and 360 px on localhost in a signed-out iframe. Behaviour across phone lock, a discarded browser tab and notifications is untested. Knowledge file last researched 2026-11-07 (30 days): no new research, because this release has no migration, env var or cron.
+  - **Top risk:** the bar and its padding on the signed-in app on a real phone, the one thing nobody has seen. It sits inside the fixed bottom nav on every app page, so a wrong measurement would cover the bottom of a page or the Log button, or the bar would stay on screen when no session is running. You would notice a bar that is still there after you finish or discard (a leftover draft), or content cut off above the tabs. Second, a small surprise: a player who already has an unfinished gym workout draft on their phone from before this release will see the bar (as "Still training?" if it is over 3 hours old); Discard works there, with its confirm. Old drill-session drafts are ignored.
+- Founder checklist (in order; one action per line):
+  1. **Nothing to run in Supabase and nothing to set in Vercel.** This release has no migration and no new variable.
+  2. **Wait for the pull request.** The agent opens it from `exp/D13-live-session-bar` (this check does not push). Its GitHub `checks` must be green. Vercel also makes a preview link on it; you may open it signed in as the tester only (previews use the live database; save nothing you would not want live), but the real test is step 4.
+  3. **Merge.** Reply `merge <PR number>` once the checks are green. The agent merges through the pull request (main is protected) and Vercel builds production by itself. Wait for the deployment to show Ready in Vercel (a few minutes).
+  4. **Check it live at deadeye.ie, signed in as the tester, on your phone or at phone size (390 px wide).** In order:
+     a. Open Today and start a drill session. On the session screen itself there is **no** bar (it hides there). "Working": the session opens as before.
+     b. Tap another tab (Dashboard, or Progress). A bar sits just above the tabs: live dot, the session title, a "Now" line and a running timer. Wait 10 seconds: the timer counts up. Nothing is cut off behind the bar and the round Log button sits above it. Open two or three more tabs: the bar stays on each.
+     c. Tap the bar. It returns you to the same drill you left, with your ticks and notes still there.
+     d. Open Today: it shows "Continue session" instead of a new picker.
+     e. Back in the session, tap "Discard session" (a plain text button on every drill). A confirm asks "Discard this session? Nothing will be saved." with "Keep session" highlighted first. Tap "Keep session": you stay in the session. Tap Discard session again, then Discard: you land on the dashboard and the bar is gone. Today shows the normal picker again. Nothing was saved to your history.
+     f. Gym workout: Workouts, new workout, add one exercise, log a set so the rest timer starts. Leave to another page: the bar shows the workout with an orange ring counting the rest down, and the edge flashes once when the rest ends. Tap it to return to the workout. Then tap "Discard workout" in the logger and confirm, so the tester is clean.
+     g. Sign out: start a drill session, leave to another tab (bar shows), then Settings, Sign out, and sign in as the tester again. "Working": no bar, and Today shows the normal picker.
+     h. Open a page with a text field and tap into the field: the bar hides while you type and comes back when you leave the field.
+  5. **If it is broken** (the bar will not go away, covers content, or a page errors): Vercel, Deadeye project, Deployments, find the deployment that was live before the merge, menu, "Instant Rollback" (never "Redeploy" an old deployment: it rebuilds the old commit). Once fixed, "Undo Rollback" or new merges will not go live. There is no migration to undo. A leftover draft on a phone after a rollback is harmless: the old code ignores it.
+  6. **After the deploy,** ask the agent to run `get_runtime_errors` for production (Hobby keeps logs about an hour, so soon). Never test with `/api/cron/reminders`: it sends reminders.

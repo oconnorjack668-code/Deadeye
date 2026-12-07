@@ -43,7 +43,8 @@ export default async function AppLayout({
     <div className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col">
       <Navbar profile={profile} photoUrl={photos.get(user.id) ?? null} isOwner={isOwner} mode={mode} canSwitch={profile?.account_role === 'both'} />
 
-      <main className="flex-1 flex flex-col overflow-hidden pb-20 md:pb-0">
+      {/* --live-bar-h: the live session bar above the tabs (D13), 0 when there is none */}
+      <main className="flex-1 flex flex-col overflow-hidden pb-[calc(5rem+var(--live-bar-h,0px))] md:pb-0">
         {children}
       </main>
 

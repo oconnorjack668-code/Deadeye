@@ -371,3 +371,53 @@ body {
     animation-name: deadeye-fade-out;
   }
 }
+
+/* The live session bar (D13): the dot's ring says the session is live; the
+   orange edge fades in and out once when a rest or timer ends. Transform and
+   opacity only. Reduced motion: a still dot, and a steady edge for 3 s (the
+   bar removes it). */
+@keyframes live-pulse {
+  from {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+
+.live-pulse::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: inherit;
+  animation: live-pulse 2.2s var(--ease-deadeye) infinite;
+}
+
+@keyframes live-flash {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+}
+
+.live-flash {
+  opacity: 0;
+  animation: live-flash 1.3s var(--ease-deadeye) 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-pulse::after {
+    content: none;
+    animation: none;
+  }
+  .live-flash {
+    opacity: 1;
+    animation: none;
+  }
+}

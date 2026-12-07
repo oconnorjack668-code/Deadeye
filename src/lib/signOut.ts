@@ -1,6 +1,7 @@
 // src/lib/signOut.ts
 // Signing out of this phone. Browser only: called from a tap.
 import { SAVED_RIMS_KEY } from '@/lib/video/rimMemory';
+import { LIVE_DRAFT_KEYS } from '@/lib/liveSession';
 
 /**
  * Stops this phone's training reminders: they belong to the player who is
@@ -38,6 +39,8 @@ export async function signOutOfThisPhone(): Promise<void> {
   // player lives, and the next person on a shared device should not see them
   try {
     localStorage.removeItem(SAVED_RIMS_KEY);
+    // And an unfinished drill session or workout (the live session bar, D13)
+    for (const key of LIVE_DRAFT_KEYS) localStorage.removeItem(key);
   } catch {
     // storage unavailable
   }

@@ -10,6 +10,8 @@ Read `README.md` in this folder for how this file works. Stack then: Next.js
 Newest first. Seeded 2026-11-07 from the Gotchas in `docs/handoffs/` (file
 in brackets).
 
+- 2026-12-07 · (D13, self-caught) `resize_window` to 390 left the page at 1707 px (desktop, so `md:hidden` chrome vanished) and a full screenshot timed out, but a 390 px same-origin iframe plus the `zoom` action with `save_to_disk` did give images. D12 counts a makes drill done after one shot, so a bar reading "done" from it said "Next" at 1 of 25. **Rule:** check phone widths in an iframe and capture with `zoom`; when reusing another screen's "done" rule, ask whether it means "saveable" or "finished" before showing it to the player.
+
 - 2026-12-07 · (D12, self-caught) `npx prettier --write` on one file rewrote
   all of it to double quotes: the repo has no Prettier config, so its defaults
   are not the house style. A render-function prop from a server page to a
@@ -85,6 +87,8 @@ in brackets).
 
 
 ## Lessons from results
+
+- 2026-12-07 · D13 BLOCKED by safety-reviewer (B1): a persistent bar over a session the runner gave no way to leave: Finish needed a drill done and the bar's Discard came only after 3 h. Also sign-out and account deletion left both session drafts on a shared phone (F1), and the bar's link label never said "3 in" nor announced who joined (F2). **Rule:** anything that keeps a session on screen needs a way out from the session itself at any time; every new `localStorage` key that holds a player's data is added to `src/lib/signOut.ts` and the account-deletion clean-up in the same branch; a changing count or name on a link is in its label, and a one-off change goes in a `role="status"` region outside it.
 
 What the outcome of earlier work taught (see "Results review" in the agent
 file). Newest first, each with the date, what happened, and the rule.
@@ -195,6 +199,8 @@ file). Newest first, each with the date, what happened, and the rule.
       `SHARE_CARD_FONTS=1`) and looked at, story and feed, with the name off.
 - [ ] A migration that changes stored values: ask what the code still live reads during the gap. If old code would misread new values, split it: one file allows them and teaches the DB rules (safe with old code), then deploy, then the backfill. Readers accept old and new values until the backfill has run (D4, 00068/00069).
 - [ ] A page test that mocks `useRouter` returns one object, as Next does; a new object each render re-runs effects that depend on it and wipes state (D4).
+- [ ] A new `localStorage` key with a player's data: removed in `src/lib/signOut.ts` and on account deletion (`ProfileSettings.tsx`), with a test (D13).
+- [ ] A screen that keeps a session going: the player can discard it from that screen at any time, after a confirm (D13).
 - [ ] Signed-in or worker behaviour checked live with the tester session, or
       listed as unchecked in the handoff. Own paths staged; handoff written.
 

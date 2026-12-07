@@ -165,3 +165,27 @@ describe('TodaySession card', () => {
     }
   });
 });
+
+describe('TodaySession while a session is live (D13)', () => {
+  it('says Continue session, with no picker and no second Start', () => {
+    localStorage.setItem(
+      'deadeye-today-session-draft-v1',
+      JSON.stringify({
+        plan: 'form-shooting',
+        startedAt: Date.now() - 13 * 60_000,
+        updatedAt: Date.now(),
+        index: 0,
+        counts: {},
+        title: 'Shooting and finishing',
+        steps: [{ slug: 'form-shooting', name: 'Form Shooting', makes: true, planned: 50 }],
+      })
+    );
+    renderCard();
+    const link = screen.getByRole('link', { name: /Continue session/ });
+    expect(link.getAttribute('href')).toBe('/train/session?drills=form-shooting');
+    expect(screen.getByText(/Drill 1 of 1 · started 13 min ago/)).toBeTruthy();
+    expect(screen.queryByRole('link', { name: /Start session/ })).toBeNull();
+    expect(screen.queryByRole('group', { name: 'Where are you training?' })).toBeNull();
+    localStorage.clear();
+  });
+});

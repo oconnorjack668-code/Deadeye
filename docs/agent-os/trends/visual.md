@@ -3,7 +3,7 @@
 Kept by the designer; read by marketing, the video-editor and the builder.
 See `README.md`. Sources and strength in `../knowledge/findings/designer.md`.
 
-Last refreshed: 2026-12-07 (task D12, the daily session flow; the 2026-11-20 lines below are still current)
+Last refreshed: 2026-12-07 (tasks D12 session flow and D13 live session bar; the 2026-11-20 lines below are still current)
 
 Founder's brief, 2026-11-20: professional, futuristic, vibrant, high quality icons, a nice text font,
 "wow, this app looks cool". The lines below are what to take; none is to be copied (no logos, marks,
@@ -29,6 +29,16 @@ artwork or recognisable layouts).
   the session, animates each drill. Take the idea only; its green court-line look and layout stay theirs.
 
 
+## New this refresh (2026-12-07, for D13 live session bar)
+
+- 2026 (HIG page, read 2026-12-07) · Apple Live Activities: compact, minimal and expanded forms; controls only where a
+  workout or timer needs them; "expand predictably". [Apple HIG](https://developer.apple.com/design/human-interface-guidelines/live-activities).
+  Take: one glanceable line, one number, expand only on a tap. Strength: strong (official guidance).
+- 2026 (help page, read 2026-12-07) · Strava Live Activity: elapsed time and stats on the lock screen, tap returns to the
+  recording. [Strava](https://support.strava.com/en-us/articles/15401559-strava-live-activities-on-ios). Take: timer plus a tap back.
+- 2026 (help page, read 2026-12-07) · Hevy Live Activity: current exercise, next set and the rest timer.
+  [Hevy](https://help.hevyapp.com/hc/en-us/articles/35649846517399). Take: "next set" plus a rest countdown is the gym norm.
+
 ## New this refresh (2026-11-20)
 
 - 2026-06-23 · Ypulse: brands in fashion, fintech and gaming now ask agencies for dark mode and "sleek,
@@ -45,11 +55,6 @@ artwork or recognisable layouts).
   [SVG](https://www.sportsvideo.org/2026/04/09/newstalgia-an-in-depth-look-at-how-the-return-of-the-inba-on-nbc-i-was-driven-by-a-bold-and-ownable-graphics-package/).
   Take: a scorebug plate and quick, rhythmic motion are the language of "this is a game" (Direction A).
   Strength: moderate (trade press, interview).
-- 2025-09 to 2026-06 · NBA on Prime: an LED, "video game-like" court, in-house graphics, viewer-built
-  multi-game layouts; won a Sports Emmy in its first season.
-  [SVG 2026-06-04](https://www.sportsvideo.org/2026/06/04/prime-video-caps-first-nba-season-with-sports-emmy-win-carries-in-house-production-into-wnba-campaign/),
-  [The Big Lead](https://www.thebiglead.com/?p=96371). Take: glowing court lines as a brand device,
-  like our own viewfinder brackets (Direction B). Strength: moderate.
 - 2025-12 · Strava Year in Sport (built with Rive): a motion system "fluid, energetic", a "premium feel"
   for subscribers, a vignette per athlete, 2.6M shares of the 2024 edition. [Rive](https://rive.app/blog/strava-year-in-sport-built-with-rive).
   Take: the result moment is the share moment; give it motion and one giant number. Strength: moderate.
@@ -64,14 +69,11 @@ artwork or recognisable layouts).
   before the make. Take: raw phone footage, hard contrast, moving type; show the miss, then the make.
 - 2026-11 · NBA 2025-26 City Edition: black bases, one strong accent. Take: black plus one accent is
   current; local identity comes from Irish places, never NBA city looks.
-- 2026-11 · Teens meet basketball through clips and individual players. Take: every result screen
-  should survive a screen recording.
 - 2026-11 · Sports media house style: heavy sans headline over a real photo. Take: a heavy headline over
   the player's own camera frame, never a cut-out pro.
 - 2026-11 · Overtime: named things players belong to. Take: name levels, drills and challenges (our badges
   already do: "Heating Up", "Week Warrior", "Locked In").
 - 2026-11 · 2K's player card; WHOOP's three dials; Strava recap. Take: a personal card, three headline
   stats on Today, a free season recap.
-- 2026-11 · Canva 2026 "Imperfect by Design" (grain, collage). Take: share cards and social only.
 - Avoid: emerald and shamrock (reads as Basketball Ireland), red-versus-green only for MAKE/MISS, a dying
   flame for a missed day, text straight on thin glass, a gradient on text that has to be read.
