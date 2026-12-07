@@ -1820,7 +1820,7 @@ export interface Database {
         Row: {
           session_id: string;
           user_id: string;
-          status: 'invited' | 'joined' | 'declined';
+          status: 'invited' | 'joined' | 'declined' | 'cancelled';
           drills_done: number;
           invited_at: string;
           responded_at: string | null;
