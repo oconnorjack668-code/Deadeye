@@ -174,7 +174,8 @@ export default function SignUpPage() {
                   name={TRAP_FIELD}
                   type="text"
                   tabIndex={-1}
-                  autoComplete="off"
+                  // Chrome on Android ignores "off"; an unknown token stops autofill.
+                  autoComplete="dd-trap"
                   aria-hidden="true"
                   data-lpignore="true"
                   data-1p-ignore=""

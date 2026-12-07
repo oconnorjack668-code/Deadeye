@@ -94,7 +94,7 @@ describe('sign-up hidden field', () => {
     const { container } = render(<SignUpPage />);
     const field = container.querySelector('input[name="favourite_team"]') as HTMLInputElement;
     expect(field.tabIndex).toBe(-1);
-    expect(field.getAttribute('autocomplete')).toBe('off');
+    expect(field.getAttribute('autocomplete')).toBe('dd-trap');
     const box = field.parentElement!;
     expect(box.getAttribute('aria-hidden')).toBe('true');
     // Off screen, not display:none (which scripts skip).
