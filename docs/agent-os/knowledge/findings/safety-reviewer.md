@@ -1,4 +1,4 @@
-Skills: all 5 loaded (2026-11-30 S58 step 1 review)
+Skills: all 5 loaded (2026-12-07 drafts review)
 
 # Safety reviewer findings
 
@@ -124,6 +124,11 @@ when a better source arrives, rather than adding beside it.
   physical activities to children" must assess risk and publish a Child
   Safeguarding Statement within 3 months. Clubs are covered; whether an app
   is a provider is unclear **(legal advice)**. [Children First Act](https://revisedacts.lawreform.ie/eli/2015/act/36/revised/en/html), 2015, law.
+- FDYS (Ferns Diocesan Youth Service, Co. Wexford) works with young people
+  of every age up to 26+; separate projects use narrower bands (an Enniscorthy
+  teen group is 13 to 17). Its own site gives no age range. **For Deadeye:**
+  any FDYS email or poster says the app is for 13 and over and goes only to
+  13+ projects. [SALTO partner listing](https://www.salto-youth.net/tools/otlas-partner-finding/organisation/fdys.12893), read 2026-12-07, practitioner (third-party listing).
 
 ### Marketing to children (ASAI)
 

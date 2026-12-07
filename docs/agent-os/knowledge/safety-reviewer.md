@@ -122,7 +122,8 @@ file). Newest first, each with the date, what happened, and the rule.
       (video stays on the phone, nothing collected, parent approval) is checked
       against the code and the privacy page before it passes, including fix
       wording I write myself; every upload path listed first (O1, PR #97;
-      Saved clips, 30 Nov).
+      Saved clips, 30 Nov). Parent approval wording follows the real steps:
+      the player sends a parent a link, then the parent gets an email (7 Dec).
 - [ ] **Every app step is named.** A branch that adds to `EVENT_NAMES`
       (`src/lib/events.ts`) names each new step in plain words in the privacy
       clause "A few steps you reach in the app", and the clause still matches
