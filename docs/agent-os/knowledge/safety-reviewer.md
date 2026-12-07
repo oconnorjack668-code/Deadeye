@@ -133,6 +133,12 @@ file). Newest first, each with the date, what happened, and the rule.
       all), don't store it; if it is stored, the policy's "what we collect"
       names it. Focus Finder stored the child's description for the life of
       the account with no reader (PR #103).
+- [ ] **Group views.** In anything a group sees together (session members,
+      squads, invites), people outside the inviter see a person only after
+      that person's own action (Join). Invited and declined are seen by the
+      inviter only. A function never returns other users' ids to the group
+      (an id is enough for a friend request). Read the view's WHERE clause in
+      the SQL, not the screen (D12, 2026-12-07, B1).
 - [ ] **Merge is launch.** Main deploys to production. A feature whose own
       notes list checks "before launch" (solicitor, promoter named, DPIA,
       billing) has a switch that is off by default, or the merge waits. Look

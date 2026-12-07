@@ -301,7 +301,21 @@ The polish round replaced the first review mockups for D2 to D7 and D1: build fr
 - Change: Today asks "Where are you training?" (At a hoop / No hoop / Weights room) and "Who is training with you?" (Just me / With a friend / With my team), shows the session with one Start; a session runner shows each drill as a card (animated court diagram, cues, makes and shots boxes, "Ask the coach about this drill"); friends and teammates already connected can be invited (in-app, no text, each player logs their own shots). Spec and open questions: `design/2026-12-07-today-session.md`. Mockups: `design/mockups/2026-12-07-today-session-*.html` and `.png`, `diagram.mp4`.
 - Build note: ship in four parts. (1) `src/lib/generator.ts` `group` option, picker and preview on `dashboard/page.tsx`, Start to `basketball/new`. (2) `train/session` runner, shared effort sheet from `basketball/new`, `saveBasketballSession` with zone `all-around`. (3) `src/components/drills/DrillCourt.tsx` + `src/lib/drillRoutes.ts` (reuses `CourtMarkings`, `plays/animation.ts` maths; no database change). (4) invites: new tables and functions, a migration, a privacy-page and DPIA line.
 - Signal: finished setup to first session saved (compare `today_log_tapped` with a new `today_session_start_tapped`), then second session within 7 days. Under about 30 players this is a hint.
-- Safety: **BLOCK** (2026-12-07, safety-reviewer, branch at 04367a8). Skills: all 5 loaded. One block, in the migration. Fix it
+- Safety: **PASS** (2026-12-07 re-review, safety-reviewer, branch at e4c0a03). Skills: all 5 loaded. Every finding below
+  is fixed in bb0d0be ("D12: safety fixes") and e4c0a03 ("D12: team invites same side of 18"), checked in the SQL and the UI:
+  B1 `00070:332-357` (others who joined only; user ids for the host and yourself only; cancelled never shown) and
+  `TogetherButton.tsx` keyed by position; F1 card line (`InviteCard.tsx`) and Settings hint; F2 cancel now sets
+  `cancelled` (still counted in the 30 a day; cap counts invited/joined only) and a 24-hour pause per host after Not now or
+  Cancel (`00070:123-130`); F3 `session_parent_ok()` in `can_invite_to_session` for host and invitee and in
+  `respond_session_invite`, service_role only; F4 clean-up failures logged and returned (`sharedCleanupError`, 42P01
+  quiet); F5 privacy wording; F6 parents page bullet; F7 DPIA basis Contract (solicitor to confirm), R15 rewritten. The
+  team-path fix the founder chose is in (`00070:143-145`, `is_minor` of host and invitee must match; the friend path is
+  unchanged, and the list runs the same rule). Nothing new broke: 9 functions with 18 `$$` (each `AS $$` closed by `$$;`),
+  no apostrophes in the SQL comments; `npx tsc --noEmit` clean; shared-sessions, rls-rules and today-session tests pass
+  (45). Notes N1 to N4 stand, all non-blocking. One founder decision still stands as recorded: invites on by default for
+  under-18s. After B1 its risk is low. Not checked: 00070 is still not run (SQL read only); no signed-in screens.
+  Earlier verdict, kept for the record:
+- Safety (first pass): **BLOCK** (2026-12-07, safety-reviewer, branch at 04367a8). Skills: all 5 loaded. One block, in the migration. Fix it
   before 00070 is run: once it has run, a fix needs a new migration. Parts 1 to 3 (picker, runner, diagrams) would pass alone.
   Not checked: 00070 is not run, so RLS and the functions were read from the SQL only; the Supabase security advisors (live
   project) show nothing from this branch for that reason; no signed-in screen seen; accessibility read from code only.
