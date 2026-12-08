@@ -107,6 +107,13 @@ function VerifyEmailContent() {
                 </p>
               </>
             )}
+            {/* A way out if the email never comes (the privacy page has the contact address). */}
+            <p className="text-sm text-zinc-400">
+              Still nothing after 10 minutes?{' '}
+              <Link href="/privacy" className={LINK}>
+                Contact us
+              </Link>
+            </p>
             <div className="flex w-full flex-wrap items-center justify-between gap-x-4">
               <Link href="/signup" className={LINK}>
                 Wrong email? Start again

@@ -103,10 +103,11 @@ describe('the Check your email page', () => {
     expect(document.body.textContent).not.toContain('email rate limit exceeded');
   });
 
-  it('offers a fresh start for a wrong address and a way to sign in', () => {
+  it('offers a fresh start for a wrong address, a way to sign in and a way to contact us', () => {
     render(<VerifyEmailPage />);
     expect(screen.getByRole('link', { name: 'Wrong email? Start again' }).getAttribute('href')).toBe('/signup');
     expect(screen.getByRole('link', { name: 'Sign in instead' }).getAttribute('href')).toBe('/login');
+    expect(screen.getByRole('link', { name: 'Contact us' }).getAttribute('href')).toBe('/privacy');
   });
 
   it('hides "Send it again" when there is no address to send to', () => {
@@ -114,5 +115,6 @@ describe('the Check your email page', () => {
     render(<VerifyEmailPage />);
     expect(screen.queryByRole('button', { name: /Send it again/ })).toBeNull();
     expect(screen.getByRole('link', { name: 'Wrong email? Start again' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Contact us' })).toBeTruthy();
   });
 });
