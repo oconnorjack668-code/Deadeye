@@ -223,6 +223,39 @@
   "calls": [
     {
       "agent": "release-checker",
+      "detail": "Safety PASS (1 tester-only advisory). Checks pass: typegen, tsc, eslint, tests 2053/2053. No migrations, no env vars. Top risk: bar height on a real phone.",
+      "group": "live",
+      "id": "pr-202",
+      "kind": "merge",
+      "link": "https://github.com/oconnorjack668-code/Deadeye/pull/202",
+      "onApprove": "The next Claude Code session merges PR #202 if its checks are green and it is up to date with main.",
+      "title": "Merge PR #202: D13: live session bar",
+      "words": "merge 202"
+    },
+    {
+      "agent": "release-checker",
+      "detail": "Opened 2026-12-07 from docs/status-2026-12-07-agent-os. Check its safety verdict and checks on GitHub before approving.",
+      "group": "live",
+      "id": "pr-200",
+      "kind": "merge",
+      "link": "https://github.com/oconnorjack668-code/Deadeye/pull/200",
+      "onApprove": "The next Claude Code session merges PR #200 if its checks are green and it is up to date with main.",
+      "title": "Merge PR #200: STATUS and handoff: weekly Agent OS run 2026-12-07",
+      "words": "merge 200"
+    },
+    {
+      "agent": "release-checker",
+      "detail": "Safety PASS (condition: your phone sign-up tests on the preview get their email first; confirm SUPPORT_EMAIL or OWNER_EMAIL is set in Vercel). Checks pass: typegen, tsc, eslint, tests 1965/1965. No migrations, no env vars.",
+      "group": "live",
+      "id": "pr-199",
+      "kind": "merge",
+      "link": "https://github.com/oconnorjack668-code/Deadeye/pull/199",
+      "onApprove": "The next Claude Code session merges PR #199 if its checks are green and it is up to date with main.",
+      "title": "Merge PR #199: E14: hidden field on sign-up to catch form-filling scripts",
+      "words": "merge 199"
+    },
+    {
+      "agent": "release-checker",
       "detail": "Opened 2026-11-30 from docs/handoff-2026-11-30-agent-os. Check its safety verdict and checks on GitHub before approving.",
       "group": "live",
       "id": "pr-178",
@@ -674,12 +707,12 @@
       "status": "ok"
     },
     {
-      "detail": "Live and up to date: the newest change on main (PR #198, 4 Dec) is running (checked 7 Dec).",
+      "detail": "Live and up to date: the newest change on main (PR #201, 7 Dec) is running (checked 8 Dec).",
       "name": "Live site",
       "status": "ok"
     },
     {
-      "detail": "2 crash reports open (was 4), no report text; 0 problem reports.",
+      "detail": "No real site errors in the last day (1 harmless warning from a library ignored). Crash reports: 2 open at the 7 Dec count, no report text.",
       "name": "Errors and crash reports",
       "status": "ok"
     },
@@ -689,7 +722,7 @@
       "status": "warn"
     },
     {
-      "detail": "3 open, all checks pass (checked 7 Dec): PR #177 (sign-up counts, S58) needs updating from main, PR #178 (status notes) has clashing changes, PR #95 (agent runs) ready.",
+      "detail": "6 open, all checks pass (checked 8 Dec): PR #202 (live session bar) ready; #199 (sign-up form check), #200 and #178 (status notes), #177 (sign-up counts), #95 (agent runs).",
       "name": "Code changes",
       "status": "ok"
     }
@@ -734,13 +767,33 @@
   ],
   "log": [
     {
-      "at": "2026-12-07T12:00:00Z",
-      "text": "Weekly run: E14 built (PR #199), safety and release passed; PR #177 still waits; drafts safety-fixed; STATUS PR #200.",
+      "at": "2026-12-08T08:09:03Z",
+      "text": "Morning check: site live on the newest change (PR #201), no real errors in the last day, 6 pull requests all passing checks. Nothing urgent.",
       "tone": "ok"
     },
     {
-      "at": "2026-12-07T09:02:12Z",
-      "text": "To-do list rebuilt from STATUS (main 790949e): 22 open (3 pull requests), 0 new, 0 gone since the last update.",
+      "at": "2026-12-07T19:42:39Z",
+      "text": "PR #202 (D13 live session bar) checked: safety PASS, all checks pass (tests 2053/2053); no migrations or env vars.",
+      "tone": "ok"
+    },
+    {
+      "at": "2026-12-07T19:01:31Z",
+      "text": "To-do list rebuilt from STATUS (main 04cb232): 24 open (5 pull requests), 1 new, 1 gone since the last update.",
+      "tone": "ok"
+    },
+    {
+      "at": "2026-12-07T14:11:57Z",
+      "text": "PR #201 (D12 Today session, training together) checked: safety PASS with 3 advisories, all checks pass; run migration 00070 before merge.",
+      "tone": "ok"
+    },
+    {
+      "at": "2026-12-07T09:29:07Z",
+      "text": "PR #199 (E14 sign-up hidden field) checked: safety PASS with one condition (phone sign-up tests before merge), all checks pass.",
+      "tone": "ok"
+    },
+    {
+      "at": "2026-12-07T12:00:00Z",
+      "text": "Weekly run: E14 built (PR #199), safety and release passed; PR #177 still waits; drafts safety-fixed; STATUS PR #200.",
       "tone": "ok"
     },
     {
@@ -812,26 +865,6 @@
       "at": "2026-12-02T23:47:21Z",
       "text": "PR #185 reopened: re-checked at 19dbf47 from a clean install. Safety PASS; typegen, tsc, eslint and 1950 tests pass; no migrations or env vars. Card unchanged.",
       "tone": "ok"
-    },
-    {
-      "at": "2026-12-02T23:58:00Z",
-      "text": "PR #185 (shot tracker, one call per shot) re-checked at 19dbf47: safety PASS, all checks pass, no migrations or env vars. Top risk: a quick put-back within 2.5 s counts as 1 attempt. Try it filmed from behind before merging.",
-      "tone": "ok"
-    },
-    {
-      "at": "2026-12-02T23:00:00Z",
-      "text": "PR #189 (recorded video length) checked: safety PASS, all checks pass, no migrations or env vars. Check a downloaded video on a phone before merging.",
-      "tone": "ok"
-    },
-    {
-      "at": "2026-12-02T08:10:12Z",
-      "text": "Morning check: no server errors in 24 hours; live site is on the newest change (PR #186); 3 pull requests open, all checks pass. Nothing needs you.",
-      "tone": "ok"
-    },
-    {
-      "at": "2026-12-01T11:12:21Z",
-      "text": "PR #185 (shot tracker early calls) checked: safety PASS, all checks pass, no migrations or env vars. Bench suite not run (clips not in repo).",
-      "tone": "ok"
     }
   ],
   "scoreboard": {
@@ -848,6 +881,6 @@
     "setup": 30,
     "third": 0
   },
-  "updatedAt": "2026-12-07T12:00:00Z",
-  "updatedBy": "Agent OS weekly run 2026-12-07"
+  "updatedAt": "2026-12-08T08:09:03Z",
+  "updatedBy": "Morning check"
 }
