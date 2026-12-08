@@ -10,6 +10,8 @@ import { planFor } from '@/lib/drillTimer';
 import { DrillTimer } from '@/components/DrillTimer';
 import { ArrowLeft, Clock, Play, PlayCircle, CheckCircle2, AlertTriangle, Wrench } from 'lucide-react';
 import { DemoVideo } from '@/components/DemoVideo';
+import { DrillCourt } from '@/components/drills/DrillCourt';
+import { routeFor } from '@/lib/drillRoutes';
 import { FavoriteDrillButton } from './FavoriteDrillButton';
 
 export const dynamic = 'force-dynamic';
@@ -61,6 +63,13 @@ export default async function DrillPage({ params }: { params: Promise<{ slug: st
             <div className="text-white font-semibold text-sm">{drill.reps}</div>
           </div>
         </div>
+
+        {/* The route, animated, for the drills that have one (src/lib/drillRoutes.ts) */}
+        {routeFor(drill.slug) && (
+          <div className="mb-5 -mt-4">
+            <DrillCourt slug={drill.slug} name={drill.name} />
+          </div>
+        )}
 
         <div className="mb-5">
           <DrillTimer initial={planFor(drill)} />

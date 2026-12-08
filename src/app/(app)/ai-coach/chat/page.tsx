@@ -12,8 +12,11 @@ import { hasPro } from '@/lib/entitlements';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Ask Coach - Deadeye' };
 
-export default async function CoachChatPage() {
+export default async function CoachChatPage({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
   const user = await requireUser();
+  const { q } = await searchParams;
+  // ?q= puts a question in the box (Ask the coach about this drill); it is never sent for the player
+  const prefill = typeof q === 'string' ? q.trim() : '';
   const supabase = await createClient();
   const [history, today, subscription] = await Promise.all([
     supabase.from('coach_messages').select('id, role, content, created_at').eq('user_id', user.id).order('created_at', { ascending: false }).limit(60),
@@ -49,6 +52,7 @@ export default async function CoachChatPage() {
         <CoachChat
           initial={((history.data || []) as ChatEntry[]).reverse()}
           remaining={unlimited ? null : Math.max(0, FREE_CHAT_PER_DAY - (today.count || 0))}
+          prefill={prefill}
         />
       )}
     </div>

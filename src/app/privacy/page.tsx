@@ -146,7 +146,7 @@ export default function PrivacyPage() {
             <li>
               A few steps you reach in the app, at most once a day each: opening setup before you finish it, seeing the welcome screen and which answer you
               gave there (at a court, or not right now), playing the sample clip, and, before your first session, which
-              link you tap on the Today card (log shots, track with the camera, or your program). Opening the Video AI
+              link you tap on the Today card (log shots, track with the camera, or your program), and tapping Start session on the Today card (not where you train or who with: those stay on your phone). Opening the Video AI
               page, opening the shot tracker, setting it up, starting and finishing it, pressing play on Watch it back, changing, removing or adding a call while watching it back, and saving its result. Opening the shot logger and
               pressing Finish in it. Seeing your result after your first session, tapping Go again there, and sharing or saving a share card (a session, workout, game or your level). Opening a play or a film clip on the IQ tab, finishing a play quiz or a film clip,
               and, if you coach, saving a play you drew. We also note when you turn training reminders on, or change your
@@ -255,6 +255,19 @@ export default function PrivacyPage() {
             (sessions, minutes, shots made), your streak, and your sessions, workouts and badges from the last 14 days
             as totals. They never see your notes, videos, profile details or AI reports. You can remove a friend at any
             time. Share cards are only created when you tap Share, and you choose where to post them.
+          </p>
+          <p>
+            Training together: when you pick &quot;With a friend&quot; or &quot;With my team&quot; on Today, you can invite
+            friends you have accepted (up to 9) or players on a team you are on (up to 15). Team invites stay on your side of
+            18: under-18s can invite under-18s on their team, adults can invite adults. If you are under 18, an adult who
+            coaches can never invite you or be shown to you in a session. We keep who started the session, the place
+            (at a hoop, no hoop or weights room), the drills, who was invited, whether they joined, and how many drills
+            each person has done. The invite is a card in the app only (no email, text or notification), there is no free
+            text and no messages, and saying &quot;Not now&quot; is silent (the same person cannot invite you again for 24
+            hours). People who join see the names of the others who joined (a friend&apos;s friend may be one of them) and
+            how many drills each has done, never makes. The person who started it also sees who was invited and who did
+            not join. Kept 7 days, and deleted straight away if you delete your account. Turn invites off in Settings →
+            Privacy (&quot;Let friends and teammates invite me&quot;).
           </p>
           <p>
             If you join a team, its members (including coaches) can see your display name, last 7 days of training

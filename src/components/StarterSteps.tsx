@@ -40,7 +40,7 @@ export function StarterSteps({
   iqDone: boolean;
   shotsDone: boolean;
   /**
-   * The Today card above already asks for the first shots (TodayFirstStep), so
+   * The Today card above already asks for the first shots (TodaySession, "Log shots by hand"), so
    * the same ask is not repeated here as a fourth row until it is done (D6).
    * It still counts towards the four.
    */

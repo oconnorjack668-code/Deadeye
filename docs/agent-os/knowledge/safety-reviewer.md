@@ -167,9 +167,21 @@ file). Newest first, each with the date, what happened, and the rule.
       teen actually has (Android Chrome, an Android autofill app, iPhone
       Passwords), and the screen after it offers a person to contact, so a
       child it wrongly catches is not stuck with a false "Sent" (E14).
-- [ ] **The support line never depends on the AI succeeding**: shown from
-      the player's text in the browser (`needsSupportLine`, `src/lib/ai/safety.ts`)
-      or on the error path too (Focus Finder, PR #103).
+- [ ] **The support line never depends on the AI succeeding.** Show it from
+      the player's own text in the browser (`needsSupportLine` in
+      `src/lib/ai/safety.ts` has no server imports), or return it on the error
+      path too. Focus Finder (PR #103, 13 Nov 2026) lost it when the model
+      followed COACH_SAFETY and the plan failed.
+- [ ] **Stored AI input.** If nothing reads a field back (free text above
+      all), don't store it; if it is stored, the policy's "what we collect"
+      names it. Focus Finder stored the child's description for the life of
+      the account with no reader (PR #103).
+- [ ] **Group views.** In anything a group sees together (session members,
+      squads, invites), people outside the inviter see a person only after
+      that person's own action (Join). Invited and declined are seen by the
+      inviter only. A function never returns other users' ids to the group
+      (an id is enough for a friend request). Read the view's WHERE clause in
+      the SQL, not the screen (D12, 2026-12-07, B1).
 - [ ] **Merge is launch.** Main deploys to production. A feature whose own
       notes list checks "before launch" (solicitor, promoter named, DPIA,
       billing) has a switch that is off by default, or the merge waits. Look

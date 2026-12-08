@@ -50,6 +50,7 @@ const ACTIONS = [
 const HIDDEN_ON = [
   '/coach',
   '/basketball/new',
+  '/train/session',
   '/workouts/new',
   '/workouts/tests/new',
   '/games/new',

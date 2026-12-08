@@ -61,10 +61,12 @@ const EVENT_STEPS: Array<{ title: string; steps: Array<{ name: EventName; label:
     ],
   },
   {
-    // Players with no session yet: which way in they took from Today
+    // Which way in they took from Today. Track and program are the D6 card's
+    // links, gone since the D12 picker replaced it; kept for the old counts.
     title: 'Today card',
     steps: [
-      { name: 'today_log_tapped', label: 'Tapped Log shots' },
+      { name: 'today_session_start_tapped', label: 'Tapped Start session (D12 picker)' },
+      { name: 'today_log_tapped', label: 'Tapped Log shots (by hand)' },
       { name: 'today_track_tapped', label: 'Tapped track with the camera' },
       { name: 'today_program_tapped', label: 'Tapped the program link' },
     ],

@@ -224,6 +224,8 @@ export interface Database {
           show_height: boolean;
           show_location: boolean;
           allow_friend_requests: boolean;
+          // The Settings switch for session invites (00070); missing before it runs
+          allow_session_invites?: boolean;
           share_with_coaches: boolean;
           ai_coaching_enabled: boolean;
           // Added by 00043_avatars_photos_levels.sql
@@ -257,6 +259,7 @@ export interface Database {
           show_height?: boolean;
           show_location?: boolean;
           allow_friend_requests?: boolean;
+          allow_session_invites?: boolean;
           share_with_coaches?: boolean;
           ai_coaching_enabled?: boolean;
           avatar_emoji?: string | null;
@@ -288,6 +291,7 @@ export interface Database {
           show_height?: boolean;
           show_location?: boolean;
           allow_friend_requests?: boolean;
+          allow_session_invites?: boolean;
           share_with_coaches?: boolean;
           ai_coaching_enabled?: boolean;
           avatar_emoji?: string | null;
@@ -1796,6 +1800,35 @@ export interface Database {
         Update: Record<string, never>;
         Relationships: [];
       };
+      // D12 train together (00070): written only by the functions below, read own rows
+      shared_sessions: {
+        Row: {
+          id: string;
+          host_id: string;
+          place: 'court_hoop' | 'court_no_hoop' | 'gym';
+          who: 'friend' | 'team';
+          /** Drill slugs, in order */
+          plan: Json;
+          expires_at: string;
+          created_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      shared_session_members: {
+        Row: {
+          session_id: string;
+          user_id: string;
+          status: 'invited' | 'joined' | 'declined' | 'cancelled';
+          drills_done: number;
+          invited_at: string;
+          responded_at: string | null;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       friendships: {
         Row: {
           id: string;
@@ -2247,6 +2280,34 @@ export interface Database {
     // SQL in supabase/migrations, since this project types its schema by hand
     // rather than running `supabase gen types`.
     Functions: {
+      // D12 train together (00070)
+      session_invite_candidates: {
+        Args: { p_who: 'friend' | 'team' };
+        Returns: { user_id: string; display_name: string; team_id: string | null; team_name: string | null }[];
+      };
+      invite_to_session: {
+        Args: {
+          p_session: string | null;
+          p_place: 'court_hoop' | 'court_no_hoop' | 'gym';
+          p_who: 'friend' | 'team';
+          p_plan: Json;
+          p_expires_at: string;
+          p_invitees: string[];
+        };
+        Returns: Json;
+      };
+      respond_session_invite: { Args: { p_session: string; p_join: boolean }; Returns: boolean };
+      cancel_session_invite: { Args: { p_session: string; p_user: string }; Returns: void };
+      set_session_progress: { Args: { p_session: string; p_drills_done: number }; Returns: void };
+      my_session_invites: {
+        Args: Record<string, never>;
+        Returns: { session_id: string; host_name: string; place: 'court_hoop' | 'court_no_hoop' | 'gym'; plan: Json; expires_at: string }[];
+      };
+      shared_session_view: {
+        Args: { p_session: string };
+        // user_id only for the caller's own row, or for the host
+        Returns: { user_id: string | null; display_name: string; status: 'in' | 'invited' | 'not_joined'; drills_done: number; is_me: boolean; is_host: boolean }[];
+      };
       send_friend_request: { Args: { p_code: string }; Returns: string };
       send_friend_request_to: { Args: { p_user: string }; Returns: string };
       respond_friend_request: { Args: { p_friendship_id: string; p_accept: boolean }; Returns: void };

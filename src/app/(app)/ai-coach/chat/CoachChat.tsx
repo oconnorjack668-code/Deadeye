@@ -72,9 +72,18 @@ function Formatted({ text }: { text: string }) {
   );
 }
 
-export function CoachChat({ initial, remaining: initialRemaining }: { initial: ChatEntry[]; remaining: number | null }) {
+export function CoachChat({
+  initial,
+  remaining: initialRemaining,
+  prefill = '',
+}: {
+  initial: ChatEntry[];
+  remaining: number | null;
+  /** A question put in the box for the player (D12 "Ask the coach about this drill"); only they send it */
+  prefill?: string;
+}) {
   const [messages, setMessages] = useState<ChatEntry[]>(initial);
-  const [input, setInput] = useState('');
+  const [input, setInput] = useState(prefill.slice(0, MAX_CHAT_MESSAGE));
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<{ text: string; limit?: boolean } | null>(null);
   const [remaining, setRemaining] = useState(initialRemaining);

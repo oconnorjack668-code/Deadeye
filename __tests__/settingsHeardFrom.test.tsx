@@ -75,3 +75,17 @@ describe('Settings: the sign-up answer', () => {
     expect(screen.queryByRole('button', { name: 'Clear my answer' })).toBeNull();
   });
 });
+
+describe('Settings: session invites (D12, 00070)', () => {
+  const props = { email: 'tester@example.com', plan: 'Free', avatar: null, notifications: null, dataControls: null, supportEmail: null, version: '1.0.0', heardFrom: null };
+
+  it('shows "Let friends and teammates invite me", on by default', () => {
+    render(<SettingsClient {...props} initial={{ ...initial, allow_session_invites: true }} />);
+    expect((screen.getByRole('switch', { name: /Let friends and teammates invite me/ }) as HTMLInputElement).checked).toBe(true);
+  });
+
+  it('hides the switch before 00070 has run', () => {
+    render(<SettingsClient {...props} initial={{ ...initial, allow_session_invites: null }} />);
+    expect(screen.queryByRole('switch', { name: /Let friends and teammates invite me/ })).toBeNull();
+  });
+});
