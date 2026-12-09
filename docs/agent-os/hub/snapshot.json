@@ -59,11 +59,11 @@
     {
       "ask": "Ask support triage to check last night's live errors in Vercel.",
       "id": "support-triage",
-      "lastRun": "2026-12-07T12:00:00Z",
+      "lastRun": "2026-12-09T08:08:47Z",
       "lessons": 10,
       "name": "Support triage",
       "num": 5,
-      "output": "Sign-up surge stays top priority (likely a script). New: accounts that never confirm are never deleted (S61).",
+      "output": "Morning check 9 Dec: 0 live errors, site live on newest main, 6 pull requests passing, no P1.",
       "researched": "2026-11-30",
       "role": "Reads problem and crash reports, finds the cause, ranks fixes.",
       "schedule": "Daily 08:00 (morning check)",
@@ -707,12 +707,12 @@
       "status": "ok"
     },
     {
-      "detail": "Live and up to date: the newest change on main (PR #201, 7 Dec) is running (checked 8 Dec).",
+      "detail": "Live and up to date: the newest change on main (PR #201, 7 Dec) is running (checked 9 Dec).",
       "name": "Live site",
       "status": "ok"
     },
     {
-      "detail": "No real site errors in the last day (1 harmless warning from a library ignored). Crash reports: 2 open at the 7 Dec count, no report text.",
+      "detail": "No site errors in the last day (checked 9 Dec). Crash reports: 2 open at the 7 Dec count, no report text.",
       "name": "Errors and crash reports",
       "status": "ok"
     },
@@ -722,7 +722,7 @@
       "status": "warn"
     },
     {
-      "detail": "6 open, all checks pass (checked 8 Dec): PR #202 (live session bar) ready; #199 (sign-up form check), #200 and #178 (status notes), #177 (sign-up counts), #95 (agent runs).",
+      "detail": "6 open, all checks pass (checked 9 Dec): PR #202 (live session bar) ready; #199 (sign-up form check), #200 and #178 (status notes), #177 (sign-up counts), #95 (agent runs).",
       "name": "Code changes",
       "status": "ok"
     }
@@ -767,6 +767,16 @@
   ],
   "log": [
     {
+      "at": "2026-12-09T08:08:47Z",
+      "text": "Morning check: site live on the newest change (PR #201), no site errors in the last day, 6 pull requests all passing checks. Nothing urgent.",
+      "tone": "ok"
+    },
+    {
+      "at": "2026-12-08T19:01:30Z",
+      "text": "To-do list rebuilt from STATUS (main 04cb232): 25 open (6 pull requests), 0 new, 0 gone since the last update.",
+      "tone": "ok"
+    },
+    {
       "at": "2026-12-08T08:09:03Z",
       "text": "Morning check: site live on the newest change (PR #201), no real errors in the last day, 6 pull requests all passing checks. Nothing urgent.",
       "tone": "ok"
@@ -774,11 +784,6 @@
     {
       "at": "2026-12-07T19:42:39Z",
       "text": "PR #202 (D13 live session bar) checked: safety PASS, all checks pass (tests 2053/2053); no migrations or env vars.",
-      "tone": "ok"
-    },
-    {
-      "at": "2026-12-07T19:01:31Z",
-      "text": "To-do list rebuilt from STATUS (main 04cb232): 24 open (5 pull requests), 1 new, 1 gone since the last update.",
       "tone": "ok"
     },
     {
@@ -860,11 +865,6 @@
       "at": "2026-12-02T23:58:41Z",
       "text": "PR #189 updated (main merged in, docs only): re-checked at 856df95. Safety PASS; typegen, tsc, eslint and 1950 tests pass; no migrations or env vars. PR comment edited.",
       "tone": "ok"
-    },
-    {
-      "at": "2026-12-02T23:47:21Z",
-      "text": "PR #185 reopened: re-checked at 19dbf47 from a clean install. Safety PASS; typegen, tsc, eslint and 1950 tests pass; no migrations or env vars. Card unchanged.",
-      "tone": "ok"
     }
   ],
   "scoreboard": {
@@ -881,6 +881,6 @@
     "setup": 30,
     "third": 0
   },
-  "updatedAt": "2026-12-08T08:09:03Z",
+  "updatedAt": "2026-12-09T08:08:47Z",
   "updatedBy": "Morning check"
 }
