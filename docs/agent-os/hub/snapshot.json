@@ -464,6 +464,17 @@
       "link": "https://github.com/oconnorjack668-code/Deadeye/blob/main/docs/STATUS.md",
       "onApprove": "Designer, then safety-reviewer picks this up in the next session and records the result in STATUS (S33).",
       "title": "Designer makes the FDYS poster, then the safety reviewer checks it"
+    },
+    {
+      "agent": "marketing",
+      "detail": "Fri 11: \"9 in 60. What's yours?\" carousel (no filming). Sat 12: optional Story poll \"Do you log your sessions?\". Sun 13: \"Can I beat 9?\" round 2 tracked live (court needed; no court, skip). Faceless, tester account, no competition line. Also tell marketing: did \"Joined? Three steps\" or Day 1 go up, the makes video's 48h numbers, and is the bio link live. Next week: \"No hoop? Still a session.\" (new Today card) and Series Day 3.",
+      "group": "agents",
+      "id": "mk-weekend-2026-12-11",
+      "kind": "approve",
+      "link": "https://github.com/oconnorjack668-code/Deadeye/blob/agent-os/docs/agent-os/marketing/2026-12-10-weekend.md",
+      "onApprove": "Marketing marks the weekend approved in ideas.md; the founder films and posts.",
+      "title": "Approve the weekend posts, 11 to 13 Dec",
+      "words": "approve weekend"
     }
   ],
   "clubs": {
@@ -576,18 +587,18 @@
   "film": {
     "days": [
       {
-        "day": "Fri 4",
-        "post": "\"Joined? Three steps, then log it\" screen recording (opening A). If it already went up: \"9 in 60. What's yours?\" carousel from the tracker's end card",
+        "day": "Fri 11",
+        "post": "\"9 in 60. What's yours?\" carousel from the tracker's end card (no filming). If \"Joined? Three steps\" never went up: record it fresh on the tester account",
         "where": "TikTok + Reels 17:30 to 19:00"
       },
       {
-        "day": "Sat 5",
-        "post": "Optional Story: poll \"How many can you make in 60 seconds?\" on a still with no person, then a link sticker",
+        "day": "Sat 12",
+        "post": "Optional Story: poll \"Do you log your sessions?\" on a tester-account still, then a link sticker. Totals only",
         "where": "IG Story, any time"
       },
       {
-        "day": "Sun 6",
-        "post": "Series Day 1: 50 threes (opening A) if you get to a court; no court: the carousel or nothing. No competition line until S50 is done",
+        "day": "Sun 13",
+        "post": "\"Can I beat 9?\" round 2, tracked live from behind (opening B); doubles as the S58 check. Post the tracked version only if every call matches. No court: skip",
         "where": "TikTok + Reels 17:30 to 19:00"
       }
     ],
@@ -767,13 +778,18 @@
   ],
   "log": [
     {
-      "at": "2026-12-10T08:08:42Z",
-      "text": "Morning check: site live on the newest change (PR #201), no real errors in the last day, 6 pull requests all passing checks. Nothing urgent.",
+      "at": "2026-12-10T10:02:33Z",
+      "text": "Marketing mid-week: weekend 11 to 13 Dec drafted (carousel, Story poll, \"Can I beat 9?\" round 2). No marketing decisions on the hub; no new numbers since 18 Nov. Waiting for your approval.",
       "tone": "ok"
     },
     {
-      "at": "2026-12-09T19:01:46Z",
+      "at": "2026-12-10T09:01:30Z",
       "text": "To-do list rebuilt from STATUS (main 04cb232): 25 open (6 pull requests), 0 new, 0 gone since the last update.",
+      "tone": "ok"
+    },
+    {
+      "at": "2026-12-10T08:08:42Z",
+      "text": "Morning check: site live on the newest change (PR #201), no real errors in the last day, 6 pull requests all passing checks. Nothing urgent.",
       "tone": "ok"
     },
     {
@@ -860,11 +876,6 @@
       "at": "2026-12-03T08:10:15Z",
       "text": "Morning check: live site up to date (PR #191), no real errors in 24 hours (1 harmless warning ignored), 3 pull requests open with checks passing. Nothing needs you.",
       "tone": "ok"
-    },
-    {
-      "at": "2026-12-03T00:02:38Z",
-      "text": "PR #185 updated (main merged in): re-checked at 6acec22 from a clean install. Safety PASS; typegen, tsc, eslint and 1956 tests pass; no migrations or env vars. PR comment edited.",
-      "tone": "ok"
     }
   ],
   "scoreboard": {
@@ -881,6 +892,6 @@
     "setup": 30,
     "third": 0
   },
-  "updatedAt": "2026-12-10T08:08:42Z",
-  "updatedBy": "Morning check"
+  "updatedAt": "2026-12-10T10:02:33Z",
+  "updatedBy": "Marketing mid-week"
 }
