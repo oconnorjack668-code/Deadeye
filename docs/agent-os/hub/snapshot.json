@@ -4,21 +4,21 @@
       "ask": "Ask the activation analyst why players who finish setup never log a session, using this week's funnel.",
       "id": "activation-analyst",
       "lastRun": "2026-12-07T12:00:00Z",
-      "lessons": 4,
+      "lessons": 5,
       "name": "Activation analyst",
       "num": 1,
       "output": "Biggest drop still joining to setup (73 of 103 lost). New accounts look like a script. E14 is NEXT.",
-      "researched": "2026-11-30",
+      "researched": "2026-12-07",
       "role": "Lead. Reads the funnel, picks the one experiment marked NEXT.",
       "schedule": "Mondays 09:00",
       "skills": "fixed",
-      "sources": 35
+      "sources": 39
     },
     {
       "ask": "Ask the builder to fix the three follow-up notes on E4 in a small PR.",
       "id": "builder",
       "lastRun": "2026-12-07T12:00:00Z",
-      "lessons": 18,
+      "lessons": 20,
       "name": "Builder",
       "num": 2,
       "output": "Built E14 (PR #199): hidden sign-up field, plus a Contact us line on Check your email. Tests pass.",
@@ -32,15 +32,15 @@
       "ask": "Ask the safety reviewer to check the C4 consent wording for parents of 16 and 17 year olds.",
       "id": "safety-reviewer",
       "lastRun": "2026-12-07T12:00:00Z",
-      "lessons": 8,
+      "lessons": 7,
       "name": "Safety reviewer",
       "num": 3,
       "output": "E14 passed with notes (phone sign-ups first). Drafts: FDYS email blocked and rewritten; parent wording fixed everywhere.",
-      "researched": "2026-11-30",
+      "researched": "2026-12-07",
       "role": "Checks every branch for under-18s, parents, personal data and messages.",
       "schedule": "On every agent PR",
       "skills": "fixed",
-      "sources": 42
+      "sources": 49
     },
     {
       "ask": "Ask the release checker for the after-deploy checklist for PR #74.",
@@ -60,7 +60,7 @@
       "ask": "Ask support triage to check last night's live errors in Vercel.",
       "id": "support-triage",
       "lastRun": "2026-12-09T08:08:47Z",
-      "lessons": 10,
+      "lessons": 11,
       "name": "Support triage",
       "num": 5,
       "output": "Morning check 9 Dec: 0 live errors, site live on newest main, 6 pull requests passing, no P1.",
@@ -74,7 +74,7 @@
       "ask": "Ask marketing to script the 5-spot challenge video shot by shot.",
       "id": "marketing",
       "lastRun": "2026-12-07T12:00:00Z",
-      "lessons": 11,
+      "lessons": 12,
       "name": "Marketing",
       "num": 6,
       "output": "Week plan: 4 faceless posts, lead is \"Joined? Three steps, then log it\". Play Store text ready after safety.",
@@ -130,7 +130,7 @@
       "ask": "Ask player outreach where to find the next ten players and draft the first posts for me.",
       "id": "player-outreach",
       "lastRun": "2026-12-07T12:00:00Z",
-      "lessons": 5,
+      "lessons": 6,
       "name": "Player outreach",
       "num": 10,
       "output": "E0 message to people you know is the one route; drafts fixed after safety review.",
@@ -464,6 +464,60 @@
       "link": "https://github.com/oconnorjack668-code/Deadeye/blob/main/docs/STATUS.md",
       "onApprove": "Designer, then safety-reviewer picks this up in the next session and records the result in STATUS (S33).",
       "title": "Designer makes the FDYS poster, then the safety reviewer checks it"
+    },
+    {
+      "agent": "club-growth",
+      "detail": "Club growth last researched on 2026-11-07, 34 days ago. The rule is a refresh every 30 days (docs/agent-os/knowledge/README.md). Raised by the learning digest on 2026-12-11.",
+      "group": "agents",
+      "id": "research-club-growth",
+      "kind": "approve",
+      "onApprove": "Club growth researches its field in its next session (5 to 10 good sources), adds them to docs/agent-os/knowledge/findings/club-growth.md and updates its Last researched date.",
+      "title": "Club growth: refresh its research (34 days old)"
+    },
+    {
+      "agent": "release-checker",
+      "detail": "Release checker last researched on 2026-11-07, 34 days ago. The rule is a refresh every 30 days (docs/agent-os/knowledge/README.md). Raised by the learning digest on 2026-12-11.",
+      "group": "agents",
+      "id": "research-release-checker",
+      "kind": "approve",
+      "onApprove": "Release checker researches its field in its next session (5 to 10 good sources), adds them to docs/agent-os/knowledge/findings/release-checker.md and updates its Last researched date.",
+      "title": "Release checker: refresh its research (34 days old)"
+    },
+    {
+      "agent": "marketing",
+      "detail": "Marketing last researched on 2026-11-09, 32 days ago. The rule is a refresh every 30 days (docs/agent-os/knowledge/README.md). Raised by the learning digest on 2026-12-11.",
+      "group": "agents",
+      "id": "research-marketing",
+      "kind": "approve",
+      "onApprove": "Marketing researches its field in its next session (5 to 10 good sources), adds them to docs/agent-os/knowledge/findings/marketing.md and updates its Last researched date.",
+      "title": "Marketing: refresh its research (32 days old)"
+    },
+    {
+      "agent": "player-outreach",
+      "detail": "Player outreach last researched on 2026-11-11, 30 days ago. The rule is a refresh every 30 days (docs/agent-os/knowledge/README.md). Raised by the learning digest on 2026-12-11.",
+      "group": "agents",
+      "id": "research-player-outreach",
+      "kind": "approve",
+      "onApprove": "Player outreach researches its field in its next session (5 to 10 good sources), adds them to docs/agent-os/knowledge/findings/player-outreach.md and updates its Last researched date.",
+      "title": "Player outreach: refresh its research (30 days old)"
+    },
+    {
+      "agent": "qa-tester",
+      "detail": "QA tester last researched on 2026-11-11, 30 days ago. The rule is a refresh every 30 days (docs/agent-os/knowledge/README.md). Raised by the learning digest on 2026-12-11.",
+      "group": "agents",
+      "id": "research-qa-tester",
+      "kind": "approve",
+      "onApprove": "QA tester researches its field in its next session (5 to 10 good sources), adds them to docs/agent-os/knowledge/findings/qa-tester.md and updates its Last researched date.",
+      "title": "QA tester: refresh its research (30 days old)"
+    },
+    {
+      "agent": "video-editor",
+      "detail": "Video editor last researched on 2026-11-11, 30 days ago. The rule is a refresh every 30 days (docs/agent-os/knowledge/README.md). Raised by the learning digest on 2026-12-11.",
+      "group": "agents",
+      "id": "research-video-editor",
+      "kind": "approve",
+      "onApprove": "Video editor researches its field in its next session (5 to 10 good sources), adds them to docs/agent-os/knowledge/findings/video-editor.md and updates its Last researched date.",
+      "title": "Video editor: refresh its research (30 days old)"
     }
   ],
   "clubs": {
@@ -729,51 +783,56 @@
   ],
   "learn": [
     {
+      "agent": "builder",
+      "date": "2026-12-07",
+      "latest": "A view of a group shows each viewer only what they would see without the feature; every definer function checks the parent gate itself; never pass SQL containing $ as a replace string.",
+      "lessons": 20
+    },
+    {
       "agent": "safety-reviewer",
       "date": "2026-12-07",
-      "latest": "A silent trap needs a way back: anyone it wrongly catches must be able to reach a person.",
-      "lessons": 8
+      "latest": "Any line on how parent approval works is read from the waiting screen and the consent route, step by step, before it passes.",
+      "lessons": 7
     },
     {
-      "agent": "activation-analyst",
-      "date": "2026-11-30",
-      "latest": "When Joined jumps, before reading it as players, check confirmed emails, the answer spread, and whether any of them reached one step; a step with no count is a blind spot.",
-      "lessons": 4
-    },
-    {
-      "agent": "support-triage",
-      "date": "2026-11-30",
-      "latest": "When no report arrives, read the funnel for a stall that reports cannot show: a jump in \"Joined\" with an empty 7-day column is either a blocked sign-up or non-human sign-ups.",
-      "lessons": 10
-    },
-    {
-      "agent": "club-growth",
-      "date": "2026-11-30",
-      "latest": "Apply a written pause date on the day, and do not hold new clubs behind a club that has not answered; one message per club, nothing queued behind another.",
-      "lessons": 3
-    },
-    {
-      "agent": "builder",
-      "date": "2026-11-23",
-      "latest": "A script that runs before hydration only changes attributes or fills the innerHTML of an empty element React rendered; read the production console on every variant before pushing.",
-      "lessons": 18
+      "agent": "marketing",
+      "date": "2026-12-07",
+      "latest": "Say \"Under 16? The app gives you a link to send to a parent or guardian. They approve on their own phone, then you're in.\" in the caption and on screen; check any parent-gate or consent line in code.",
+      "lessons": 12
     },
     {
       "agent": "player-outreach",
-      "date": "2026-11-23",
-      "latest": "When drafts have waited two weeks, the plan picks ONE route and the smallest send (one message to up to 5 known players), not three.",
+      "date": "2026-12-07",
+      "latest": "Never point to an older draft as the one to send; put the full checked text in the current plan. Add \"It's for 13 and over.\" to any message that can be forwarded.",
+      "lessons": 6
+    },
+    {
+      "agent": "activation-analyst",
+      "date": "2026-12-07",
+      "latest": "While the deciding item waits on the founder, NEXT is a change a builder can ship alone whose read comes from the public Monday file; the founder's job is named first in the report.",
       "lessons": 5
+    },
+    {
+      "agent": "support-triage",
+      "date": "2026-12-07",
+      "latest": "A later week that gets some accounts through the whole path proves the code is not blocking everyone; say so and drop \"setup is broken\" to last.",
+      "lessons": 11
     }
   ],
   "log": [
     {
-      "at": "2026-12-11T08:08:40Z",
-      "text": "Morning check: site live on the newest change (PR #201), no site errors in the last day, 6 pull requests all passing checks. Nothing urgent.",
+      "at": "2026-12-11T16:12:05Z",
+      "text": "Learning digest: 7 new lessons (builder 2, activation analyst, marketing, player outreach, safety reviewer, support triage 1 each). Research refresh due for 6 agents: club growth, release checker, marketing, player outreach, QA tester, video editor; each has an approve card.",
       "tone": "ok"
     },
     {
-      "at": "2026-12-10T19:01:29Z",
-      "text": "To-do list rebuilt from STATUS (main 04cb232): 25 open (6 pull requests), 0 new, 1 gone since the last update.",
+      "at": "2026-12-11T09:01:16Z",
+      "text": "To-do list rebuilt from STATUS (main 04cb232): 25 open (6 pull requests), 0 new, 0 gone since the last update.",
+      "tone": "ok"
+    },
+    {
+      "at": "2026-12-11T08:08:40Z",
+      "text": "Morning check: site live on the newest change (PR #201), no site errors in the last day, 6 pull requests all passing checks. Nothing urgent.",
       "tone": "ok"
     },
     {
@@ -860,11 +919,6 @@
       "at": "2026-12-03T13:43:45Z",
       "text": "PR #192 (tracker on slow phones) checked: safety PASS, all checks pass, no migrations or env vars. Ready for merge 192.",
       "tone": "ok"
-    },
-    {
-      "at": "2026-12-03T10:03:52Z",
-      "text": "Marketing mid-week: weekend posts for 4 to 6 Dec drafted (setup screen video Friday, optional poll Saturday, series Day 1 Sunday if there is a court). Waiting on your approval and the makes video's 48-hour numbers.",
-      "tone": "ok"
     }
   ],
   "scoreboard": {
@@ -881,6 +935,6 @@
     "setup": 30,
     "third": 0
   },
-  "updatedAt": "2026-12-11T08:08:40Z",
-  "updatedBy": "Morning check"
+  "updatedAt": "2026-12-11T16:12:05Z",
+  "updatedBy": "Learning digest"
 }
