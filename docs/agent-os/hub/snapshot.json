@@ -464,17 +464,6 @@
       "link": "https://github.com/oconnorjack668-code/Deadeye/blob/main/docs/STATUS.md",
       "onApprove": "Designer, then safety-reviewer picks this up in the next session and records the result in STATUS (S33).",
       "title": "Designer makes the FDYS poster, then the safety reviewer checks it"
-    },
-    {
-      "agent": "marketing",
-      "detail": "Fri 11: \"9 in 60. What's yours?\" carousel (no filming). Sat 12: optional Story poll \"Do you log your sessions?\". Sun 13: \"Can I beat 9?\" round 2 tracked live (court needed; no court, skip). Faceless, tester account, no competition line. Also tell marketing: did \"Joined? Three steps\" or Day 1 go up, the makes video's 48h numbers, and is the bio link live. Next week: \"No hoop? Still a session.\" (new Today card) and Series Day 3.",
-      "group": "agents",
-      "id": "mk-weekend-2026-12-11",
-      "kind": "approve",
-      "link": "https://github.com/oconnorjack668-code/Deadeye/blob/agent-os/docs/agent-os/marketing/2026-12-10-weekend.md",
-      "onApprove": "Marketing marks the weekend approved in ideas.md; the founder films and posts.",
-      "title": "Approve the weekend posts, 11 to 13 Dec",
-      "words": "approve weekend"
     }
   ],
   "clubs": {
@@ -718,12 +707,12 @@
       "status": "ok"
     },
     {
-      "detail": "Live and up to date: the newest change on main (PR #201, 7 Dec) is running (checked 10 Dec).",
+      "detail": "Live and up to date: the newest change on main (PR #201, 7 Dec) is running (checked 11 Dec).",
       "name": "Live site",
       "status": "ok"
     },
     {
-      "detail": "No site errors in the last day (checked 10 Dec; 1 harmless warning ignored). Crash reports: 2 open at the 7 Dec count, no report text.",
+      "detail": "No site errors in the last day (checked 11 Dec). Crash reports: 2 open at the 7 Dec count, no report text.",
       "name": "Errors and crash reports",
       "status": "ok"
     },
@@ -733,7 +722,7 @@
       "status": "warn"
     },
     {
-      "detail": "6 open, all checks pass (checked 10 Dec): PR #202 (live session bar) ready; #199 (sign-up form check), #200 and #178 (status notes), #177 (sign-up counts), #95 (agent runs).",
+      "detail": "6 open, all checks pass (checked 11 Dec): PR #202 (live session bar) ready; #199 (sign-up form check), #200 and #178 (status notes), #177 (sign-up counts), #95 (agent runs). #177 and #178 need updating from main first.",
       "name": "Code changes",
       "status": "ok"
     }
@@ -778,13 +767,18 @@
   ],
   "log": [
     {
-      "at": "2026-12-10T10:02:33Z",
-      "text": "Marketing mid-week: weekend 11 to 13 Dec drafted (carousel, Story poll, \"Can I beat 9?\" round 2). No marketing decisions on the hub; no new numbers since 18 Nov. Waiting for your approval.",
+      "at": "2026-12-11T08:08:40Z",
+      "text": "Morning check: site live on the newest change (PR #201), no site errors in the last day, 6 pull requests all passing checks. Nothing urgent.",
       "tone": "ok"
     },
     {
-      "at": "2026-12-10T09:01:30Z",
-      "text": "To-do list rebuilt from STATUS (main 04cb232): 25 open (6 pull requests), 0 new, 0 gone since the last update.",
+      "at": "2026-12-10T19:01:29Z",
+      "text": "To-do list rebuilt from STATUS (main 04cb232): 25 open (6 pull requests), 0 new, 1 gone since the last update.",
+      "tone": "ok"
+    },
+    {
+      "at": "2026-12-10T10:02:33Z",
+      "text": "Marketing mid-week: weekend 11 to 13 Dec drafted (carousel, Story poll, \"Can I beat 9?\" round 2). No marketing decisions on the hub; no new numbers since 18 Nov. Waiting for your approval.",
       "tone": "ok"
     },
     {
@@ -871,11 +865,6 @@
       "at": "2026-12-03T10:03:52Z",
       "text": "Marketing mid-week: weekend posts for 4 to 6 Dec drafted (setup screen video Friday, optional poll Saturday, series Day 1 Sunday if there is a court). Waiting on your approval and the makes video's 48-hour numbers.",
       "tone": "ok"
-    },
-    {
-      "at": "2026-12-03T08:10:15Z",
-      "text": "Morning check: live site up to date (PR #191), no real errors in 24 hours (1 harmless warning ignored), 3 pull requests open with checks passing. Nothing needs you.",
-      "tone": "ok"
     }
   ],
   "scoreboard": {
@@ -892,6 +881,6 @@
     "setup": 30,
     "third": 0
   },
-  "updatedAt": "2026-12-10T10:02:33Z",
-  "updatedBy": "Marketing mid-week"
+  "updatedAt": "2026-12-11T08:08:40Z",
+  "updatedBy": "Morning check"
 }
