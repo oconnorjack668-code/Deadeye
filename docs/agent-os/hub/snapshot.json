@@ -464,60 +464,6 @@
       "link": "https://github.com/oconnorjack668-code/Deadeye/blob/main/docs/STATUS.md",
       "onApprove": "Designer, then safety-reviewer picks this up in the next session and records the result in STATUS (S33).",
       "title": "Designer makes the FDYS poster, then the safety reviewer checks it"
-    },
-    {
-      "agent": "club-growth",
-      "detail": "Club growth last researched on 2026-11-07, 34 days ago. The rule is a refresh every 30 days (docs/agent-os/knowledge/README.md). Raised by the learning digest on 2026-12-11.",
-      "group": "agents",
-      "id": "research-club-growth",
-      "kind": "approve",
-      "onApprove": "Club growth researches its field in its next session (5 to 10 good sources), adds them to docs/agent-os/knowledge/findings/club-growth.md and updates its Last researched date.",
-      "title": "Club growth: refresh its research (34 days old)"
-    },
-    {
-      "agent": "release-checker",
-      "detail": "Release checker last researched on 2026-11-07, 34 days ago. The rule is a refresh every 30 days (docs/agent-os/knowledge/README.md). Raised by the learning digest on 2026-12-11.",
-      "group": "agents",
-      "id": "research-release-checker",
-      "kind": "approve",
-      "onApprove": "Release checker researches its field in its next session (5 to 10 good sources), adds them to docs/agent-os/knowledge/findings/release-checker.md and updates its Last researched date.",
-      "title": "Release checker: refresh its research (34 days old)"
-    },
-    {
-      "agent": "marketing",
-      "detail": "Marketing last researched on 2026-11-09, 32 days ago. The rule is a refresh every 30 days (docs/agent-os/knowledge/README.md). Raised by the learning digest on 2026-12-11.",
-      "group": "agents",
-      "id": "research-marketing",
-      "kind": "approve",
-      "onApprove": "Marketing researches its field in its next session (5 to 10 good sources), adds them to docs/agent-os/knowledge/findings/marketing.md and updates its Last researched date.",
-      "title": "Marketing: refresh its research (32 days old)"
-    },
-    {
-      "agent": "player-outreach",
-      "detail": "Player outreach last researched on 2026-11-11, 30 days ago. The rule is a refresh every 30 days (docs/agent-os/knowledge/README.md). Raised by the learning digest on 2026-12-11.",
-      "group": "agents",
-      "id": "research-player-outreach",
-      "kind": "approve",
-      "onApprove": "Player outreach researches its field in its next session (5 to 10 good sources), adds them to docs/agent-os/knowledge/findings/player-outreach.md and updates its Last researched date.",
-      "title": "Player outreach: refresh its research (30 days old)"
-    },
-    {
-      "agent": "qa-tester",
-      "detail": "QA tester last researched on 2026-11-11, 30 days ago. The rule is a refresh every 30 days (docs/agent-os/knowledge/README.md). Raised by the learning digest on 2026-12-11.",
-      "group": "agents",
-      "id": "research-qa-tester",
-      "kind": "approve",
-      "onApprove": "QA tester researches its field in its next session (5 to 10 good sources), adds them to docs/agent-os/knowledge/findings/qa-tester.md and updates its Last researched date.",
-      "title": "QA tester: refresh its research (30 days old)"
-    },
-    {
-      "agent": "video-editor",
-      "detail": "Video editor last researched on 2026-11-11, 30 days ago. The rule is a refresh every 30 days (docs/agent-os/knowledge/README.md). Raised by the learning digest on 2026-12-11.",
-      "group": "agents",
-      "id": "research-video-editor",
-      "kind": "approve",
-      "onApprove": "Video editor researches its field in its next session (5 to 10 good sources), adds them to docs/agent-os/knowledge/findings/video-editor.md and updates its Last researched date.",
-      "title": "Video editor: refresh its research (30 days old)"
     }
   ],
   "clubs": {
@@ -761,12 +707,12 @@
       "status": "ok"
     },
     {
-      "detail": "Live and up to date: the newest change on main (PR #201, 7 Dec) is running (checked 11 Dec).",
+      "detail": "Live and up to date: the newest change on main (PR #201, 7 Dec) is running (checked 12 Dec).",
       "name": "Live site",
       "status": "ok"
     },
     {
-      "detail": "No site errors in the last day (checked 11 Dec). Crash reports: 2 open at the 7 Dec count, no report text.",
+      "detail": "No real site errors in the last day (checked 12 Dec; 1 harmless warning from the reminders job dropped). Crash reports: 2 open at the 7 Dec count, no report text.",
       "name": "Errors and crash reports",
       "status": "ok"
     },
@@ -776,7 +722,7 @@
       "status": "warn"
     },
     {
-      "detail": "6 open, all checks pass (checked 11 Dec): PR #202 (live session bar) ready; #199 (sign-up form check), #200 and #178 (status notes), #177 (sign-up counts), #95 (agent runs). #177 and #178 need updating from main first.",
+      "detail": "6 open, all checks pass (checked 12 Dec): PR #202 (live session bar) ready; #199 (sign-up form check), #200 and #178 (status notes), #177 (sign-up counts), #95 (agent runs). #177 and #178 need updating from main first.",
       "name": "Code changes",
       "status": "ok"
     }
@@ -821,13 +767,18 @@
   ],
   "log": [
     {
-      "at": "2026-12-11T16:12:05Z",
-      "text": "Learning digest: 7 new lessons (builder 2, activation analyst, marketing, player outreach, safety reviewer, support triage 1 each). Research refresh due for 6 agents: club growth, release checker, marketing, player outreach, QA tester, video editor; each has an approve card.",
+      "at": "2026-12-12T08:09:05Z",
+      "text": "Morning check: site live on the newest change (PR #201), no real site errors in the last day (1 harmless warning), 6 pull requests all passing checks. Nothing urgent.",
       "tone": "ok"
     },
     {
-      "at": "2026-12-11T09:01:16Z",
-      "text": "To-do list rebuilt from STATUS (main 04cb232): 25 open (6 pull requests), 0 new, 0 gone since the last update.",
+      "at": "2026-12-11T19:01:19Z",
+      "text": "To-do list rebuilt from STATUS (main 04cb232): 25 open (6 pull requests), 0 new, 6 gone since the last update.",
+      "tone": "ok"
+    },
+    {
+      "at": "2026-12-11T16:12:05Z",
+      "text": "Learning digest: 7 new lessons (builder 2, activation analyst, marketing, player outreach, safety reviewer, support triage 1 each). Research refresh due for 6 agents: club growth, release checker, marketing, player outreach, QA tester, video editor; each has an approve card.",
       "tone": "ok"
     },
     {
@@ -914,11 +865,6 @@
       "at": "2026-12-03T13:56:38Z",
       "text": "PR #192 (tracker on slow phones) re-checked after main was merged in: safety PASS, all checks pass, no migrations or env vars. Ready for merge 192.",
       "tone": "ok"
-    },
-    {
-      "at": "2026-12-03T13:43:45Z",
-      "text": "PR #192 (tracker on slow phones) checked: safety PASS, all checks pass, no migrations or env vars. Ready for merge 192.",
-      "tone": "ok"
     }
   ],
   "scoreboard": {
@@ -935,6 +881,6 @@
     "setup": 30,
     "third": 0
   },
-  "updatedAt": "2026-12-11T16:12:05Z",
-  "updatedBy": "Learning digest"
+  "updatedAt": "2026-12-12T08:09:05Z",
+  "updatedBy": "Morning check"
 }
